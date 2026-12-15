@@ -17,7 +17,7 @@
 
 ## Installation and use
 
-1. Run `FStrap-Setup.exe` from the project's `dist` folder.
+1. Download and run [FStrap-Setup.exe](https://github.com/pixel60/FStrap/releases/latest/download/FStrap-Setup.exe).
 2. Open FStrap after installation. The protocol registration needed to launch Roblox links from a browser is configured by the installer. If needed, you can also register it with `FStrap.exe --register`.
 3. Click **Play** in FStrap or launch an experience from the Roblox website. The client may need to download its packages the first time.
 4. Change settings and FastFlags in the app. Changes are saved locally.
@@ -115,7 +115,7 @@ FStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only)
 
 ## Kurulum ve kullanım
 
-1. Projenin `dist` klasöründeki `FStrap-Setup.exe` dosyasını çalıştırın.
+1. [FStrap-Setup.exe](https://github.com/pixel60/FStrap/releases/latest/download/FStrap-Setup.exe) dosyasını indirip çalıştırın.
 2. Kurulumdan sonra FStrap'i açın. Roblox bağlantılarını tarayıcıdan başlatmak için gereken protokol kaydını kurulum sihirbazı yapılandırır. Gerekirse `FStrap.exe --register` komutuyla da kayıt yapabilirsiniz.
 3. FStrap'teki **Oyna** düğmesini kullanın veya Roblox web sitesinden bir oyun başlatın. İlk açılışta istemci paketlerinin indirilmesi gerekebilir.
 4. Ayarları ve FastFlag'leri uygulamadan değiştirin. Değişiklikler yerel olarak kaydedilir.
