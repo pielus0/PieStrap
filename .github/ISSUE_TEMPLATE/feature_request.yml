@@ -1,0 +1,33 @@
+name: Feature request / Özellik önerisi
+description: Suggest an improvement for FStrap / FStrap için geliştirme önerin
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check existing issues for similar suggestions before submitting.
+        Göndermeden önce benzer öneriler için mevcut sorunları kontrol edin.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Is your suggestion related to a problem? / Öneriniz bir sorunla mı ilgili?
+      description: Describe the problem or limitation you have encountered. / Karşılaştığınız sorunu veya kısıtlamayı açıklayın.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Suggested solution / Önerilen çözüm
+      description: Explain what you would like FStrap to do. / FStrap'in ne yapmasını istediğinizi açıklayın.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or additional context / Alternatifler veya ek bilgi
+      description: Optional. Add other approaches you considered or examples. / İsteğe bağlı. Düşündüğünüz diğer yaklaşımları veya örnekleri ekleyin.
+    validations:
+      required: false

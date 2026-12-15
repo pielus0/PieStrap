@@ -1,0 +1,63 @@
+name: Bug report / Hata bildirimi
+description: Report a problem with FStrap / FStrap ile ilgili bir sorunu bildirin
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, check whether this issue has already been reported.
+        Göndermeden önce bu sorunun daha önce bildirilip bildirilmediğini kontrol edin.
+
+  - type: input
+    id: fstrap-version
+    attributes:
+      label: FStrap version / FStrap sürümü
+      description: Find the version on the About page. / Sürümü Hakkında sayfasında bulabilirsiniz.
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version / Windows sürümü
+      description: Include the version and build if known. / Biliyorsanız sürüm ve derleme numarasını ekleyin.
+      placeholder: e.g. Windows 11 24H2
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Yeniden oluşturma adımları
+      description: List the actions that lead to the problem. / Soruna yol açan adımları sıralayın.
+      placeholder: |
+        1. Open FStrap...
+        2. Select...
+        3. See the problem...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / Beklenen davranış
+      description: What did you expect to happen? / Ne olmasını bekliyordunuz?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / Gerçekleşen davranış
+      description: What happened instead? Include error text if available. / Bunun yerine ne oldu? Varsa hata metnini ekleyin.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Logs or screenshots / Günlükler veya ekran görüntüleri
+      description: Optional. Remove personal information before sharing. Logs may contain a Roblox user ID or server IP; never share account cookies or passwords. / İsteğe bağlı. Paylaşmadan önce kişisel bilgileri kaldırın. Günlüklerde Roblox kullanıcı kimliği veya sunucu IP adresi bulunabilir; hesap çerezlerini ya da parolaları asla paylaşmayın.
+    validations:
+      required: false
