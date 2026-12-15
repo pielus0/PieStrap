@@ -29,4 +29,5 @@ jobs:
           path: |
             publish/FStrap.exe
             dist/FStrap-Setup.exe
+            dist/SHA256SUMS.txt
           if-no-files-found: error

@@ -135,7 +135,11 @@ if ($LASTEXITCODE -ne 0) { throw "WPF kurulum arayüzü derlemesi başarısız o
 
 $setupExe = Join-Path $setupPublish "FStrap-Setup.exe"
 if (-not (Test-Path -LiteralPath $setupExe)) { throw "Kurulum arayüzü EXE dosyası oluşturulamadı." }
-Copy-Item -LiteralPath $setupExe -Destination (Join-Path $root "dist\FStrap-Setup.exe") -Force
+$setupOutput = Join-Path $root "dist\FStrap-Setup.exe"
+Copy-Item -LiteralPath $setupExe -Destination $setupOutput -Force
+$setupHash = (Get-FileHash -LiteralPath $setupOutput -Algorithm SHA256).Hash.ToLowerInvariant()
+$checksumPath = Join-Path $root "dist\SHA256SUMS.txt"
+"$setupHash  FStrap-Setup.exe" | Set-Content -LiteralPath $checksumPath -Encoding ascii
 
 # MSI and WPF publish output are embedded in the final setup EXE; don't keep duplicate ~150 MB artifacts.
 Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\FStrap-Product.wixpdb"), $setupPublish -Recurse -Force -ErrorAction SilentlyContinue
@@ -143,5 +147,6 @@ Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\FStrap-Product.wixpdb"
 Write-Host ""
 Write-Host "Hazır:"
 Write-Host "  $(Join-Path $publishOutput 'FStrap.exe')"
-Write-Host "  $root\dist\FStrap-Setup.exe"
+Write-Host "  $setupOutput"
+Write-Host "  $checksumPath"
 

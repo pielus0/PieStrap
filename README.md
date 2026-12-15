@@ -26,9 +26,10 @@
 ## Installation and use
 
 1. Download and run [FStrap-Setup.exe](https://github.com/pixel60/FStrap/releases/latest/download/FStrap-Setup.exe).
-2. Open FStrap after installation. The protocol registration needed to launch Roblox links from a browser is configured by the installer. If needed, you can also register it with `FStrap.exe --register`.
-3. Click **Play** in FStrap or launch an experience from the Roblox website. The client may need to download its packages the first time.
-4. Change settings and FastFlags in the app. Changes are saved locally.
+2. To verify the download, get `SHA256SUMS.txt` from the same [release](https://github.com/pixel60/FStrap/releases/latest), then compare its hash with `Get-FileHash .\FStrap-Setup.exe -Algorithm SHA256`.
+3. Open FStrap after installation. The protocol registration needed to launch Roblox links from a browser is configured by the installer. If needed, you can also register it with `FStrap.exe --register`.
+4. Click **Play** in FStrap or launch an experience from the Roblox website. The client may need to download its packages the first time.
+5. Change settings and FastFlags in the app. Changes are saved locally.
 
 To remove FStrap's protocol registration, run `FStrap.exe --unregister`. This restores the previous link handler. Starting the app without arguments opens its main window.
 
@@ -64,12 +65,13 @@ The default build requires the .NET 10 SDK and downloads WiX Toolset 5.0.2 to a 
 | --- | --- |
 | `publish/FStrap.exe` | Single-file app with the .NET runtime included |
 | `dist/FStrap-Setup.exe` | Windows setup wizard containing the app |
+| `dist/SHA256SUMS.txt` | SHA-256 checksum for the setup file |
 | `publish-fd/FStrap.exe` | Smaller app created with `-FrameworkDependent` |
 | `dist/FStrap-src-<version>.zip` | Source archive created with `-SourceZip` |
 
 The `<Version>` field in `src/FStrap/FStrap.csproj` is the single source of the app version. If `publish/FStrap.exe` is running during a build, the new app is written to a folder such as `publish-next`.
 
-The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and manual runs. On Windows, it builds the app and setup wizard and publishes them in an artifact named `FStrap`.
+The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and manual runs. On Windows, it builds the app and setup wizard and publishes them with the setup checksum in an artifact named `FStrap`.
 
 ## Privacy and security
 
@@ -87,6 +89,10 @@ The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and m
 
 App data is stored under the current Windows user's `%LOCALAPPDATA%\FStrap` folder. Roblox versions are in `Versions`, logs in `logs`, and experience/icon cache in `cache`. Settings and FastFlag profiles are stored locally as JSON.
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and pull request guidelines. Report security issues privately as described in [SECURITY.md](SECURITY.md); do not post vulnerability details in public issues.
+
 ## Project structure
 
 ```text
@@ -96,6 +102,9 @@ tests/             Automated tests
 assets/            App and installer assets
 .github/workflows/ CI build and artifact workflow
 build.ps1          Local build and packaging script
+CONTRIBUTING.md    Contribution and pull request guidelines
+SECURITY.md        Private vulnerability reporting policy
+CHANGELOG.md       User-facing release history
 ```
 
 ## License and trademarks
@@ -124,9 +133,10 @@ FStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only)
 ## Kurulum ve kullanım
 
 1. [FStrap-Setup.exe](https://github.com/pixel60/FStrap/releases/latest/download/FStrap-Setup.exe) dosyasını indirip çalıştırın.
-2. Kurulumdan sonra FStrap'i açın. Roblox bağlantılarını tarayıcıdan başlatmak için gereken protokol kaydını kurulum sihirbazı yapılandırır. Gerekirse `FStrap.exe --register` komutuyla da kayıt yapabilirsiniz.
-3. FStrap'teki **Oyna** düğmesini kullanın veya Roblox web sitesinden bir oyun başlatın. İlk açılışta istemci paketlerinin indirilmesi gerekebilir.
-4. Ayarları ve FastFlag'leri uygulamadan değiştirin. Değişiklikler yerel olarak kaydedilir.
+2. İndirmeyi doğrulamak için aynı [sürüm sayfasındaki](https://github.com/pixel60/FStrap/releases/latest) `SHA256SUMS.txt` dosyasını indirin ve içindeki hash değerini `Get-FileHash .\FStrap-Setup.exe -Algorithm SHA256` komutunun sonucuyla karşılaştırın.
+3. Kurulumdan sonra FStrap'i açın. Roblox bağlantılarını tarayıcıdan başlatmak için gereken protokol kaydını kurulum sihirbazı yapılandırır. Gerekirse `FStrap.exe --register` komutuyla da kayıt yapabilirsiniz.
+4. FStrap'teki **Oyna** düğmesini kullanın veya Roblox web sitesinden bir oyun başlatın. İlk açılışta istemci paketlerinin indirilmesi gerekebilir.
+5. Ayarları ve FastFlag'leri uygulamadan değiştirin. Değişiklikler yerel olarak kaydedilir.
 
 FStrap'in protokol kaydını kaldırmak için `FStrap.exe --unregister` komutunu çalıştırın. Önceki bağlantı işleyicisi geri yüklenir. Uygulamayı argümansız açmak ana pencereyi gösterir.
 
@@ -162,12 +172,13 @@ Varsayılan derleme .NET 10 SDK'ya ek olarak WiX Toolset 5.0.2'yi geçici araç 
 | --- | --- |
 | `publish/FStrap.exe` | .NET çalışma zamanı dahil tek dosyalı uygulama |
 | `dist/FStrap-Setup.exe` | Uygulamayı içeren Windows kurulum sihirbazı |
+| `dist/SHA256SUMS.txt` | Kurulum dosyasının SHA-256 checksum değeri |
 | `publish-fd/FStrap.exe` | `-FrameworkDependent` ile oluşturulan küçük uygulama |
 | `dist/FStrap-src-<version>.zip` | `-SourceZip` ile oluşturulan kaynak arşivi |
 
 Uygulama sürümünün tek kaynağı `src/FStrap/FStrap.csproj` içindeki `<Version>` alanıdır. Derleme sırasında `publish/FStrap.exe` çalışıyorsa yeni uygulama `publish-next` benzeri bir klasöre yazılır.
 
-GitHub Actions iş akışı `main` dalına push, pull request ve elle çalıştırma durumlarında testleri çalıştırır. Windows üzerinde uygulama ve kurulum sihirbazını derleyip `FStrap` adlı artifact olarak yayımlar.
+GitHub Actions iş akışı `main` dalına push, pull request ve elle çalıştırma durumlarında testleri çalıştırır. Windows üzerinde uygulama ve kurulum sihirbazını derleyip kurulum checksum'ıyla birlikte `FStrap` adlı artifact olarak yayımlar.
 
 ## Gizlilik ve güvenlik
 
@@ -185,6 +196,10 @@ GitHub Actions iş akışı `main` dalına push, pull request ve elle çalışt�
 
 Uygulama verileri geçerli Windows kullanıcısının `%LOCALAPPDATA%\FStrap` klasöründe tutulur. Roblox sürümleri `Versions`, günlükler `logs`, oyun ve simge önbelleği `cache` altındadır. Ayarlar ve FastFlag profilleri yerel JSON dosyalarında saklanır.
 
+## Katkı ve güvenlik
+
+Geliştirme ortamı ve pull request yönergeleri için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın. Güvenlik sorunlarını [SECURITY.md](SECURITY.md) içindeki yönergelere göre özel olarak bildirin; güvenlik açığı ayrıntılarını herkese açık issue'larda paylaşmayın.
+
 ## Proje yapısı
 
 ```text
@@ -194,6 +209,9 @@ tests/             Otomatik testler
 assets/            Uygulama ve kurulum varlıkları
 .github/workflows/ CI derleme ve artifact iş akışı
 build.ps1          Yerel derleme ve paketleme betiği
+CONTRIBUTING.md    Katkı ve pull request yönergeleri
+SECURITY.md        Güvenlik açığı bildirme politikası
+CHANGELOG.md       Kullanıcıya dönük sürüm geçmişi
 ```
 
 ## Lisans ve marka
