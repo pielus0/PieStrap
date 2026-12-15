@@ -4,6 +4,10 @@
 
 > FStrap is not developed, published, or supported by Roblox Corporation. It does not modify the Roblox client, inject code into it, or interfere with anti-cheat systems.
 
+## Screenshots / Ekran görüntüleri
+
+![FStrap FastFlags settings / FStrap FastFlag ayarları](assets/screenshots/fastflags.jpg)
+
 ## Features
 
 - Finds the current Roblox version, downloads required packages, verifies them against the manifest's MD5 values, and extracts them to a local version folder.
