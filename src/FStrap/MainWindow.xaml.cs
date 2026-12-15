@@ -83,6 +83,12 @@ public partial class MainWindow : Window
         ShowPingOverlayCheck.IsChecked = _settings.ShowPingOverlay;
         PingOverlayPositionBox.SelectedValue = string.IsNullOrWhiteSpace(_settings.PingOverlayPosition) ? "BottomLeft" : _settings.PingOverlayPosition;
         PingOverlayPositionBox.IsEnabled = _settings.ShowPingOverlay;
+        var musicSourceItem = MusicSourceBox.Items.OfType<System.Windows.Controls.ComboBoxItem>()
+            .FirstOrDefault(i => (string?)i.Tag == _settings.MusicSourceApp)
+            ?? MusicSourceBox.Items.OfType<System.Windows.Controls.ComboBoxItem>()
+                .FirstOrDefault(i => (string?)i.Tag == "Spotify");
+        MusicSourceBox.SelectedItem = musicSourceItem;
+        _settings.MusicSourceApp = musicSourceItem?.Tag?.ToString() ?? "Spotify";
         ShowSpotifyToastCheck.IsChecked = _settings.ShowSpotifySongToast;
         ShowSpotifyOverlayCheck.IsChecked = _settings.ShowSpotifyOverlay;
         SpotifyOverlayPositionBox.SelectedValue = string.IsNullOrWhiteSpace(_settings.SpotifyOverlayPosition) ? "TopLeft" : _settings.SpotifyOverlayPosition;

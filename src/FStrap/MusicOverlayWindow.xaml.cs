@@ -7,8 +7,8 @@ using FStrap.Services;
 
 namespace FStrap;
 
-/// <summary>Ekranda o an çalınan Spotify şarkısını şeffaf olarak gösterir.</summary>
-public partial class SpotifyOverlayWindow : Window
+/// <summary>Ekranda seçili müzik uygulamasında çalan şarkıyı gösterir.</summary>
+public partial class MusicOverlayWindow : Window
 {
     private const int GwlExStyle = -20;
     private const int WsExTransparent = 0x00000020;
@@ -20,7 +20,7 @@ public partial class SpotifyOverlayWindow : Window
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
 
-    private static readonly Brush PlayingBrush = CreateFrozenBrush(0x1D, 0xB9, 0x54);
+    private static readonly Brush PlayingBrush = CreateFrozenBrush(0x92, 0x75, 0xFF);
     private static readonly Brush PausedBrush = CreateFrozenBrush(0x9C, 0xA3, 0xAF);
 
     private static Brush CreateFrozenBrush(byte r, byte g, byte b)
@@ -37,7 +37,9 @@ public partial class SpotifyOverlayWindow : Window
 
     public event Func<Task>? PlaybackActionRequested;
 
-    public SpotifyOverlayWindow()
+    public string MusicSourceApp { get; set; } = "Spotify";
+
+    public MusicOverlayWindow()
     {
         InitializeComponent();
         _hideControlsTimer.Tick += (_, _) =>
@@ -69,10 +71,10 @@ public partial class SpotifyOverlayWindow : Window
         ApplyWindowStyles();
     }
 
-    public void UpdateTrack(SpotifyTrackInfo track)
+    public void UpdateTrack(NowPlayingTrackInfo track)
     {
         TrackText.Text = track.DisplayText;
-        SpotifyDot.Fill = track.IsPlaying ? PlayingBrush : PausedBrush;
+        MusicDot.Fill = track.IsPlaying ? PlayingBrush : PausedBrush;
         PlayPauseIcon.Data = Geometry.Parse(track.IsPlaying
             ? "M2,1 H6 V15 H2 Z M10,1 H14 V15 H10 Z"
             : "M4,2 L14,8 L4,14 Z");
@@ -102,17 +104,17 @@ public partial class SpotifyOverlayWindow : Window
 
     private async void Prev_Click(object sender, RoutedEventArgs e)
     {
-        await RunPlaybackActionAsync(SpotifyNowPlayingService.SkipPreviousAsync);
+        await RunPlaybackActionAsync(() => MusicNowPlayingService.SkipPreviousAsync(MusicSourceApp));
     }
 
     private async void PlayPause_Click(object sender, RoutedEventArgs e)
     {
-        await RunPlaybackActionAsync(SpotifyNowPlayingService.TogglePlayPauseAsync);
+        await RunPlaybackActionAsync(() => MusicNowPlayingService.TogglePlayPauseAsync(MusicSourceApp));
     }
 
     private async void Next_Click(object sender, RoutedEventArgs e)
     {
-        await RunPlaybackActionAsync(SpotifyNowPlayingService.SkipNextAsync);
+        await RunPlaybackActionAsync(() => MusicNowPlayingService.SkipNextAsync(MusicSourceApp));
     }
 
     private async Task RunPlaybackActionAsync(Func<Task> action)
@@ -129,7 +131,7 @@ public partial class SpotifyOverlayWindow : Window
         }
         catch (Exception ex)
         {
-            AppLog.Write("Spotify kontrolü çalıştırılamadı.", ex);
+            AppLog.Write("Müzik kontrolü çalıştırılamadı.", ex);
         }
         finally
         {

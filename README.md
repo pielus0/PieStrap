@@ -19,7 +19,7 @@
 - Manages supported FastFlags through settings cards or an advanced editor, with profiles, search, JSON import/export, and automatic saving.
 - Lists recently played experiences from Roblox logs, with options to join, pin favorites, and create desktop shortcuts.
 - Shows download progress, the installed version, live game status, and a local session summary.
-- Reads Spotify playback through the Windows media session, shows an album-art toast for new tracks, and offers an optional on-screen overlay with playback controls.
+- Follows Spotify, Apple Music, SoundCloud, or YouTube Music through Windows media sessions. The selected app can show album-art notifications and an optional playback overlay with controls.
 - Includes optional integrations such as Discord Rich Presence, an FPS/ping display, server location, and experience names and icons. Some features are off by default.
 - Provides tools to open log folders and create diagnostic reports.
 
@@ -81,7 +81,7 @@ The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and m
 - Client packages are downloaded from Roblox infrastructure. When experience names and icons are enabled, only the public place ID is sent to Roblox API endpoints; no session cookie or account information is sent.
 - Server location lookup is off by default. If enabled, ipinfo.io is used to estimate location from the IP address.
 - Diagnostic reports mask the Windows username. Roblox's latest log is included only with user approval; it may contain a user ID or server IP address.
-- Spotify track details and available album art are read from the local Windows media session and displayed locally by FStrap.
+- Track details and available album art from the selected music app are read from the local Windows media session and displayed locally by FStrap.
 - The FPS/ping display is off by default. OCR processes screenshots locally in memory and does not normally save them. Setting `FSTRAP_OCR_DEBUG=1` writes debug screenshots and OCR text to `%LOCALAPPDATA%\FStrap\logs\ocr-debug`.
 - FastFlags are restricted to Roblox's allowlist. Since Roblox may change the list, compare `FastFlagService.AllowedFlags` with the current list periodically.
 
@@ -126,7 +126,7 @@ FStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only)
 - Desteklenen FastFlag'leri ayar kartları veya gelişmiş düzenleyici üzerinden yönetir. Profiller, arama, JSON içe/dışa aktarma ve otomatik kaydetme sunar.
 - Roblox günlüklerinden son oynanan oyunları listeler; oyuna katılma, favorileri sabitleme ve masaüstü kısayolu oluşturma seçenekleri sunar.
 - İndirme ilerlemesini, kurulu sürümü, canlı oyun durumunu ve yerel oturum özetini gösterir.
-- Spotify bilgisini Windows medya oturumundan okur; yeni şarkılarda albüm kapaklı bildirim gösterir ve isteğe bağlı ekranda oynatma kontrolleri sunar.
+- Spotify, Apple Music, SoundCloud veya YouTube Music'i Windows medya oturumları üzerinden takip eder. Seçilen uygulama için albüm kapaklı bildirim ve oynatma kontrolleri olan isteğe bağlı ekran katmanı sunar.
 - Discord Rich Presence, FPS/ping göstergesi, sunucu konumu, oyun adı ve simgesi gibi isteğe bağlı entegrasyonlar içerir. Bazı özellikler varsayılan olarak kapalıdır.
 - Günlük klasörlerini açma ve tanılama raporu oluşturma araçları sağlar.
 
@@ -188,7 +188,7 @@ GitHub Actions iş akışı `main` dalına push, pull request ve elle çalışt�
 - İstemci paketleri Roblox altyapısından indirilir. Oyun adı ve simgesi özelliği açıkken yalnızca herkese açık place numarası Roblox API uç noktalarına gönderilir; oturum çerezi veya hesap bilgisi gönderilmez.
 - Sunucu konumu sorgusu varsayılan olarak kapalıdır. Etkinleştirilirse IP adresinden yaklaşık konum belirlemek için ipinfo.io kullanılır.
 - Tanılama raporlarında Windows kullanıcı adı maskelenir. Roblox'un son günlüğü yalnızca kullanıcı onaylarsa eklenir; günlük kullanıcı numarası veya sunucu IP adresi içerebilir.
-- Spotify şarkı bilgisi ve mevcut albüm kapağı yerel Windows medya oturumundan okunur; FStrap içinde yerel olarak gösterilir.
+- Seçilen müzik uygulamasının şarkı bilgisi ve mevcut albüm kapağı yerel Windows medya oturumundan okunur; FStrap içinde yerel olarak gösterilir.
 - FPS/ping göstergesi varsayılan olarak kapalıdır. OCR ekran görüntülerini yerel bellekte işler ve normal kullanımda kaydetmez. `FSTRAP_OCR_DEBUG=1` ayarlanırsa hata ayıklama görüntüleri ve OCR metni `%LOCALAPPDATA%\FStrap\logs\ocr-debug` konumuna yazılır.
 - FastFlag'ler Roblox'un izin listesiyle sınırlandırılır. Roblox listeyi değiştirebileceğinden `FastFlagService.AllowedFlags` değerini güncel listeyle düzenli olarak karşılaştırın.
 

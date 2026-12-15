@@ -790,9 +790,28 @@
                                 <ComboBoxItem Tag="BottomLeft" Content="{DynamicResource UiText_F5A57B969150}" />
                                 <ComboBoxItem Tag="BottomRight" Content="{DynamicResource UiText_B4B7CB63BC9B}" />
                             </ComboBox>
-                            <CheckBox x:Name="ShowSpotifyToastCheck" Content="Spotify'da yeni şarkıya geçildiğinde bildirim göster"
+                            <Border x:Name="MusicSourceSelectorFrame" Background="{DynamicResource CardBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1"
+                                    CornerRadius="8" Padding="10" Margin="0,0,0,12" Opacity="1">
+                                <Border.RenderTransform><TranslateTransform x:Name="MusicSourceSelectorTranslate" /></Border.RenderTransform>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource UiText_371D1564863D}" FontWeight="SemiBold" />
+                                    <ComboBox x:Name="MusicSourceBox" SelectedValuePath="Tag"
+                                              SelectionChanged="MusicSourceBox_SelectionChanged"
+                                              Width="220" HorizontalAlignment="Left" Margin="0,7,0,5">
+                                        <ComboBoxItem Tag="Spotify" Content="Spotify" />
+                                        <ComboBoxItem Tag="AppleMusic" Content="Apple Music" />
+                                        <ComboBoxItem Tag="SoundCloud" Content="SoundCloud" />
+                                        <ComboBoxItem Tag="YouTubeMusic" Content="YouTube Music" />
+                                    </ComboBox>
+                                    <TextBlock Text="{DynamicResource UiText_4FB3DD49E6BC}"
+                                               Foreground="{DynamicResource TextMuted}" FontSize="11"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <CheckBox x:Name="ShowSpotifyToastCheck" Content="{DynamicResource UiText_A6421E978602}"
                                       Checked="ShowSpotifyToastCheck_Changed" Unchecked="ShowSpotifyToastCheck_Changed" Margin="0,0,0,6" />
-                            <CheckBox x:Name="ShowSpotifyOverlayCheck" Content="O an çalınan Spotify şarkısını ekranda şeffaf göster"
+                            <CheckBox x:Name="ShowSpotifyOverlayCheck" Content="{DynamicResource UiText_FDB374CFEC5F}"
                                       Checked="ShowSpotifyOverlayCheck_Changed" Unchecked="ShowSpotifyOverlayCheck_Changed" Margin="0,0,0,6" />
                             <ComboBox x:Name="SpotifyOverlayPositionBox" SelectedValuePath="Tag" SelectionChanged="SpotifyOverlayPositionBox_SelectionChanged"
                                       IsEnabled="False" Width="190" HorizontalAlignment="Left" Margin="22,0,0,8">
@@ -801,7 +820,7 @@
                                 <ComboBoxItem Tag="BottomLeft" Content="{DynamicResource UiText_F5A57B969150}" />
                                 <ComboBoxItem Tag="BottomRight" Content="{DynamicResource UiText_B4B7CB63BC9B}" />
                             </ComboBox>
-                            <CheckBox x:Name="SpotifyOverlayControlsCheck" Content="Spotify göstergesinde fareyle kontrol tuşlarını göster"
+                            <CheckBox x:Name="SpotifyOverlayControlsCheck" Content="{DynamicResource UiText_19595E6670DC}"
                                       Checked="SpotifyOverlayControlsCheck_Changed" Unchecked="SpotifyOverlayControlsCheck_Changed"
                                       IsEnabled="False" Margin="22,0,0,12" />
                             <CheckBox x:Name="EnableNotificationsCheck" Content="{DynamicResource UiText_AE2E54533A3B}"
@@ -878,7 +897,7 @@
                                                   Content="Alt satırda tahmini sunucu bölgesini göster"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" Margin="0,6,0,0" />
                                         <CheckBox x:Name="DiscordShowSpotifyCheck"
-                                                  Content="Alt satırda Spotify'da çalan şarkıyı göster"
+                                                  Content="{DynamicResource UiText_F199B598D883}"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" Margin="0,6,0,0" />
                                         <CheckBox x:Name="DiscordShowProfileCheck"
                                                   Content="Alt satırda aktif FastFlag profilini göster"

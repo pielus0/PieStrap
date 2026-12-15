@@ -36,6 +36,7 @@ public class AppSettings
 
     public bool ShowSpotifySongToast { get; set; }
     public bool ShowSpotifyOverlay { get; set; }
+    public string MusicSourceApp { get; set; } = "Spotify";
     public string SpotifyOverlayPosition { get; set; } = "TopLeft";
     public bool SpotifyOverlayControls { get; set; } = true;
 

@@ -1682,5 +1682,33 @@
   "UiText_A0EDA50FB155": { "tr": "Sol üst", "en": "Top left" },
   "UiText_D83CBEF9DB1B": { "tr": "Sağ üst", "en": "Top right" },
   "UiText_F5A57B969150": { "tr": "Sol alt", "en": "Bottom left" },
-  "UiText_B4B7CB63BC9B": { "tr": "Sağ alt", "en": "Bottom right" }
+  "UiText_B4B7CB63BC9B": { "tr": "Sağ alt", "en": "Bottom right" },
+  "UiText_371D1564863D": {
+    "tr": "Müzik uygulamasını takip et",
+    "en": "Music app to follow"
+  },
+  "UiText_4FB3DD49E6BC": {
+    "tr": "Seçilen uygulama Windows medya oturumu yayımlamalıdır. YouTube Music için masaüstü uygulamasını veya tarayıcı PWA'sını kullanın; normal sekmeler tarayıcı kimliğiyle görünebilir.",
+    "en": "The app must publish a Windows media session. For YouTube Music, use its desktop app or an installed browser PWA; regular tabs may appear only as the browser."
+  },
+  "UiText_A6421E978602": {
+    "tr": "Seçili uygulamada yeni şarkı başladığında bildirim göster",
+    "en": "Show a notification when a new song starts in the selected app"
+  },
+  "UiText_FDB374CFEC5F": {
+    "tr": "Seçili uygulamada çalan şarkıyı ekranda şeffaf göster",
+    "en": "Show the selected app's current song in a transparent overlay"
+  },
+  "UiText_F199B598D883": {
+    "tr": "Seçili müzik uygulamasını Discord durumunda göster",
+    "en": "Show the selected music app in Discord status"
+  },
+  "UiText_19595E6670DC": {
+    "tr": "Müzik göstergesinde fareyle kontrol tuşlarını göster",
+    "en": "Show playback controls on the music overlay"
+  },
+  "UiText_B2DB86102AD3": {
+    "tr": "ŞİMDİ ÇALIYOR",
+    "en": "NOW PLAYING"
+  }
 }

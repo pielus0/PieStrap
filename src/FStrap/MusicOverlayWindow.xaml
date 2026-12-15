@@ -1,4 +1,4 @@
-<Window x:Class="FStrap.SpotifyOverlayWindow"
+<Window x:Class="FStrap.MusicOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
@@ -46,8 +46,8 @@
             <Setter Property="Width" Value="32" />
             <Setter Property="Height" Value="32" />
             <Setter Property="Margin" Value="3,0" />
-            <Setter Property="Background" Value="#FF1DB954" />
-            <Setter Property="BorderBrush" Value="#FF1DB954" />
+            <Setter Property="Background" Value="#FF9275FF" />
+            <Setter Property="BorderBrush" Value="#FF9275FF" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -81,8 +81,8 @@
         <Border Background="#D916171D" BorderBrush="#654D4D58" BorderThickness="1"
                 CornerRadius="9" Padding="12,7" Margin="2" MaxWidth="380">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Ellipse x:Name="SpotifyDot" Width="7" Height="7" Fill="#1DB954" Margin="0,0,8,0" />
-                <TextBlock x:Name="TrackText" Text="Spotify" Foreground="#F4F4F7"
+                <Ellipse x:Name="MusicDot" Width="7" Height="7" Fill="#9275FF" Margin="0,0,8,0" />
+                <TextBlock x:Name="TrackText" Text="Music" Foreground="#F4F4F7"
                            FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" />
             </StackPanel>

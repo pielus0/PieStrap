@@ -7,20 +7,20 @@ using FStrap.Services;
 
 namespace FStrap;
 
-public partial class SpotifyToastWindow : Window
+public partial class MusicToastWindow : Window
 {
     private readonly DispatcherTimer _dismissTimer = new() { Interval = TimeSpan.FromSeconds(6) };
 
-    public SpotifyToastWindow(SpotifyTrackInfo track)
+    public MusicToastWindow(NowPlayingTrackInfo track)
     {
         var settings = new FStrap.Models.AppSettings();
         try { settings = new SettingsService().Load(); } catch { }
         UiLocalization.SetLanguage(settings.Language);
         InitializeComponent();
 
-        HeaderText.Text = UiLocalization.Translate("SPOTIFY · ŞİMDİ ÇALIYOR");
+        HeaderText.Text = $"{track.SourceApp.ToUpperInvariant()} · {UiLocalization.Translate("ŞİMDİ ÇALIYOR")}";
         TitleText.Text = track.Title;
-        ArtistText.Text = string.IsNullOrWhiteSpace(track.Artist) ? "Spotify" : track.Artist;
+        ArtistText.Text = string.IsNullOrWhiteSpace(track.Artist) ? track.SourceApp : track.Artist;
         SetArtwork(track.Artwork);
 
         _dismissTimer.Tick += (_, _) => Close();

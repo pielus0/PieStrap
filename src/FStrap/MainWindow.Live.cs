@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Collections.Concurrent;
 using FStrap.Services;
 
@@ -39,11 +40,12 @@ public partial class MainWindow
     private string? _lastNotifiedServerIp;
     private ServerLocationToastWindow? _serverLocationToast;
     private PingOverlayWindow? _pingOverlay;
-    private SpotifyToastWindow? _spotifyToast;
-    private SpotifyOverlayWindow? _spotifyOverlay;
-    private SpotifyTrackInfo? _latestSpotifyTrack;
+    private MusicToastWindow? _spotifyToast;
+    private MusicOverlayWindow? _spotifyOverlay;
+    private NowPlayingTrackInfo? _latestSpotifyTrack;
     private bool _spotifyPolling;
     private string? _lastSpotifyTrackKey;
+    private int _musicSelectionVersion;
     private bool _geoLookupInFlight;
 
     private static readonly Brush LiveDotBrush = CreateFrozenBrush(0x4A, 0xDE, 0x80);
@@ -250,6 +252,31 @@ public partial class MainWindow
         SaveSettingsNow();
     }
 
+    private async void MusicSourceBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_loading || MusicSourceBox.SelectedValue is not string sourceApp) return;
+
+        _settings.MusicSourceApp = sourceApp;
+        _musicSelectionVersion++;
+        _lastSpotifyTrackKey = null;
+        _latestSpotifyTrack = null;
+        _spotifyToast?.Close();
+        _spotifyToast = null;
+        CloseSpotifyOverlay();
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        MusicSourceSelectorFrame.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0.68, 1, TimeSpan.FromMilliseconds(190)) { EasingFunction = ease });
+        if (MusicSourceSelectorFrame.RenderTransform is TranslateTransform translate)
+        {
+            translate.BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(5, 0, TimeSpan.FromMilliseconds(190)) { EasingFunction = ease });
+        }
+
+        SaveSettingsNow();
+        await PollSpotifyAsync();
+    }
+
     private async Task PollSpotifyAsync()
     {
         if (_spotifyPolling) return;
@@ -263,9 +290,13 @@ public partial class MainWindow
         }
 
         _spotifyPolling = true;
+        var selectedSource = _settings.MusicSourceApp;
+        var selectionVersion = _musicSelectionVersion;
         try
         {
-            var track = await SpotifyNowPlayingService.GetCurrentTrackAsync(includeArtwork: _settings.ShowSpotifySongToast);
+            var track = await MusicNowPlayingService.GetCurrentTrackAsync(
+                selectedSource, includeArtwork: _settings.ShowSpotifySongToast);
+            if (selectionVersion != _musicSelectionVersion) return;
             _latestSpotifyTrack = track;
             if (track is null)
             {
@@ -280,7 +311,7 @@ public partial class MainWindow
                 if (_settings.ShowSpotifySongToast)
                 {
                     _spotifyToast?.Close();
-                    _spotifyToast = new SpotifyToastWindow(track) { Owner = this };
+                    _spotifyToast = new MusicToastWindow(track) { Owner = this };
                     _spotifyToast.Show();
                 }
             }
@@ -289,13 +320,14 @@ public partial class MainWindow
             {
                 if (_spotifyOverlay is null)
                 {
-                    _spotifyOverlay = new SpotifyOverlayWindow();
+                    _spotifyOverlay = new MusicOverlayWindow();
                     _spotifyOverlay.PlaybackActionRequested += async () =>
                     {
                         await Task.Delay(250);
                         await PollSpotifyAsync();
                     };
                 }
+                _spotifyOverlay.MusicSourceApp = selectedSource;
                 _spotifyOverlay.SetPosition(_settings.SpotifyOverlayPosition);
                 _spotifyOverlay.SetControlsEnabled(_settings.SpotifyOverlayControls);
                 _spotifyOverlay.UpdateTrack(track);
@@ -308,7 +340,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            AppLog.Write("Spotify şarkı bilgisi okunamadı.", ex);
+            AppLog.Write("Seçili müzik uygulamasının bilgisi okunamadı.", ex);
         }
         finally
         {
