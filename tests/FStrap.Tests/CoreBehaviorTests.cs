@@ -1,0 +1,575 @@
+using System.IO.Compression;
+using FStrap.Services;
+using Xunit;
+
+namespace FStrap.Tests;
+
+public sealed class CoreBehaviorTests
+{
+    [Fact]
+    public void PackageMap_IncludesSharedCompressionDictionaries()
+    {
+        Assert.Equal(
+            @"PlatformContent\pc\shared_compression_dictionaries\",
+            RobloxVersionService.PackageMap["content-platform-dictionaries.zip"]);
+    }
+
+    [Fact]
+    public void SavedAccountNames_AreOptInAndEmptyByDefault()
+    {
+        var settings = new FStrap.Models.AppSettings();
+
+        Assert.False(settings.SaveAccountNames);
+        Assert.Empty(settings.SavedAccountNames);
+        Assert.True(settings.TrackGameActivity);
+    }
+
+    [Fact]
+    public void SavedAccountNames_TrimsAndRejectsDuplicatesWithoutCaseSensitivity()
+    {
+        var names = new List<string>();
+
+        Assert.True(SavedAccountNames.TryAdd(names, "  Eymen_2 ", out var added, out _));
+        Assert.Equal("Eymen_2", added);
+        Assert.False(SavedAccountNames.TryAdd(names, "eymen_2", out _, out var error));
+        Assert.Contains("zaten kayıtlı", error);
+    }
+
+    [Theory]
+    [InlineData("ab")]
+    [InlineData("has space")]
+    [InlineData("ğüşi")]
+    [InlineData("abcdefghijklmnopqrstu")]
+    public void SavedAccountNames_RejectsInvalidUsernames(string username)
+    {
+        Assert.False(SavedAccountNames.TryAdd(new List<string>(), username, out _, out _));
+    }
+
+    [Fact]
+    public void SavedAccountNames_LimitsSavedNamesToFive()
+    {
+        var names = new List<string> { "Alpha", "Bravo", "Charlie", "Delta", "Echo" };
+
+        Assert.False(SavedAccountNames.TryAdd(names, "Foxtrot", out _, out var error));
+        Assert.Equal(5, names.Count);
+        Assert.Contains("beş", error);
+    }
+
+    [Fact]
+    public void ParseManifest_PreservesInstallerEntryForNonZipSkipLogic()
+    {
+        const string manifest = "v0\ncontent-platform-dictionaries.zip\n0123456789abcdef0123456789abcdef\n1024\n2048\nRobloxPlayerInstaller.exe\nnot-a-hash\n0\n0";
+
+        var packages = RobloxVersionService.ParseManifest(manifest);
+
+        Assert.Equal(2, packages.Count);
+        var package = packages[0];
+        Assert.Equal("content-platform-dictionaries.zip", package.Name);
+        Assert.Equal("0123456789abcdef0123456789abcdef", package.Md5);
+        Assert.Equal(1024L, package.Size);
+        Assert.Equal("RobloxPlayerInstaller.exe", packages[1].Name);
+        Assert.False(RobloxVersionService.PackageMap.ContainsKey("RobloxPlayerInstaller.exe"));
+    }
+
+    [Fact]
+    public void ExtractZip_RejectsPathTraversal()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "FStrap.Tests", Guid.NewGuid().ToString("N"));
+        var archivePath = Path.Combine(root, "payload.zip");
+        var targetDir = Path.Combine(root, "safe");
+        var escapedPath = Path.Combine(root, "escaped.txt");
+        Directory.CreateDirectory(root);
+
+        try
+        {
+            using (var file = new FileStream(archivePath, FileMode.CreateNew))
+            using (var archive = new ZipArchive(file, ZipArchiveMode.Create))
+            using (var writer = new StreamWriter(archive.CreateEntry("../escaped.txt").Open()))
+                writer.Write("not allowed");
+
+            Assert.Throws<InvalidDataException>(() => RobloxVersionService.ExtractZip(archivePath, targetDir));
+            Assert.False(File.Exists(escapedPath));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void FastFlagFilter_RejectsKeysOutsideAllowlist()
+    {
+        var flags = new Dictionary<string, object>
+        {
+            ["FFlagDebugGraphicsPreferD3D11"] = true,
+            ["DFIntUnknownFlag"] = 60L,
+        };
+
+        var accepted = new FastFlagService().Filter(flags, out var rejected);
+
+        Assert.Single(accepted);
+        Assert.Contains("FFlagDebugGraphicsPreferD3D11", accepted.Keys);
+        Assert.Equal(new[] { "DFIntUnknownFlag" }, rejected);
+    }
+
+    [Fact]
+    public void RecentPlaces_OrdersLatestJoinFirstAndRemovesEarlierDuplicates()
+    {
+        var ordered = ServerRegionService.MostRecentUniqueFirst(new[] { "place-a", "place-b", "place-a", "place-c" });
+
+        Assert.Equal(new[] { "place-c", "place-a", "place-b" }, ordered);
+    }
+
+    [Fact]
+    public void ProtocolOwnership_RequiresExactExecutablePathAndArguments()
+    {
+        var currentExe = Path.Combine(Path.GetTempPath(), "FStrap.exe");
+        var otherExe = Path.Combine(Path.GetTempPath(), "Other", "FStrap.exe");
+
+        Assert.True(ProtocolRegistrar.IsCommandFor($"\"{currentExe}\" \"%1\"", currentExe));
+        Assert.False(ProtocolRegistrar.IsCommandFor($"\"{otherExe}\" \"%1\"", currentExe));
+        Assert.False(ProtocolRegistrar.IsCommandFor($"\"{currentExe}\" --other \"%1\"", currentExe));
+    }
+
+    [Theory]
+    [InlineData("0.650.0.6500707", "0.649.0.6490000", true)]
+    [InlineData("0.650.0.6500707", "0.650.0.6500707", false)]
+    [InlineData("0.649.0.1", "0.650.0.1", false)]
+    [InlineData("0.650.0.6500707", "version-abc123", true)]   // ayrıştırılamayan etiket: "güncel" sayılmaz
+    public void VersionCompare_DecidesWhetherAnUpdateExists(string latest, string installed, bool expected)
+    {
+        Assert.Equal(expected, VersionCompare.IsNewer(latest, installed));
+    }
+
+    [Theory]
+    [InlineData("128.116.4.33", true)]
+    [InlineData("10.0.0.5", false)]
+    [InlineData("192.168.1.10", false)]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("not-an-ip", false)]
+    public void ServerRegion_OnlyPublicAddressesAreLookedUp(string ip, bool expected)
+    {
+        Assert.Equal(expected, ServerRegionService.IsPublic(ip));
+    }
+
+    [Theory]
+    [InlineData("RobloxApp.zip", RobloxVersionService.PackageKind.Known)]
+    [InlineData("robloxapp.ZIP", RobloxVersionService.PackageKind.Known)]
+    [InlineData("content-brand-new.zip", RobloxVersionService.PackageKind.UnknownArchive)]
+    [InlineData("RobloxPlayerInstaller.exe", RobloxVersionService.PackageKind.NonArchive)]
+    public void ClassifyPackage_SkipsUnknownPackagesInsteadOfAbortingTheInstall(string name, RobloxVersionService.PackageKind expected)
+    {
+        Assert.Equal(expected, RobloxVersionService.ClassifyPackage(name));
+    }
+
+    // ---------- WebView2 kurucusu imza doğrulaması ----------
+
+    [Theory]
+    [InlineData("CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US", true)]
+    [InlineData("O=Microsoft Corporation, CN=Microsoft Corporation", true)]
+    [InlineData("CN=\"Microsoft Corporation\", O=Microsoft Corporation", true)]
+    [InlineData("CN=Microsoft Corporation Fake, O=Evil", false)]
+    [InlineData("CN=Not Microsoft Corporation", false)]
+    [InlineData("O=Microsoft Corporation, CN=Someone Else", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void IsMicrosoftSubject_RequiresExactCommonName(string? subject, bool expected)
+    {
+        Assert.Equal(expected, AuthenticodeVerifier.IsMicrosoftSubject(subject));
+    }
+
+    [Fact]
+    public void Authenticode_RejectsUnsignedFilesAndMissingFiles()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"fstrap-unsigned-{Guid.NewGuid():N}.exe");
+        File.WriteAllText(path, "MZ not really an executable");
+        try
+        {
+            Assert.False(AuthenticodeVerifier.IsTrusted(path));
+            Assert.Throws<InvalidDataException>(() => AuthenticodeVerifier.EnsureMicrosoftSigned(path));
+        }
+        finally { File.Delete(path); }
+
+        Assert.False(AuthenticodeVerifier.IsTrusted(Path.Combine(Path.GetTempPath(), "does-not-exist.exe")));
+    }
+
+    // ---------- Model ayrıntısı kaydırıcısı ----------
+
+    [Theory]
+    [InlineData(250, 100, 250)]
+    [InlineData(250, 400, 1000)]
+    [InlineData(1000, 25, 250)]
+    [InlineData(1000, 5, 250)]      // sınırın altı %25'e sıkıştırılır
+    [InlineData(1000, 900, 4000)]   // sınırın üstü %400'e sıkıştırılır
+    public void FlagMath_ScalesLodDistancesAndClampsPercent(long def, double percent, long expected)
+    {
+        Assert.Equal(expected, FlagMath.ScaleLod(def, percent));
+    }
+
+    [Fact]
+    public void FlagMath_PercentRoundTripsForEverySliderStep()
+    {
+        for (var percent = FlagMath.MinPercent; percent <= FlagMath.MaxPercent; percent += FlagMath.Step)
+        {
+            var value = FlagMath.ScaleLod(1000, percent);
+            Assert.Equal(percent, FlagMath.PercentFromLod(value, 1000));
+        }
+        Assert.Equal(100, FlagMath.PercentFromLod(123, 0)); // geçersiz varsayılan: %100
+    }
+
+    // ---------- FastFlag verisi ----------
+
+    [Fact]
+    public void FastFlagDefaults_MatchTheAllowlistAndEveryFlagHasTags()
+    {
+        Assert.Equal(FastFlagService.Defaults.Keys.OrderBy(x => x), FastFlagService.AllowedFlags.OrderBy(x => x));
+        foreach (var name in FastFlagService.AllowedFlags)
+            Assert.DoesNotContain("Bilinmiyor", FastFlagService.TagsFor(name));
+        Assert.Equal(new[] { "Bilinmiyor" }, FastFlagService.TagsFor("SomethingElse"));
+    }
+
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("FALSE", false)]
+    [InlineData("144", 144L)]
+    [InlineData(" -5 ", -5L)]
+    [InlineData("1.5", 1.5)]
+    [InlineData("abc", "abc")]
+    public void ParseValue_InterpretsBoolIntegerDecimalAndText(string text, object expected)
+    {
+        Assert.Equal(expected, FastFlagService.ParseValue(text));
+    }
+
+    [Theory]
+    [InlineData(true, "true")]
+    [InlineData(false, "false")]
+    [InlineData(250L, "250")]
+    [InlineData(1.5, "1.5")]
+    public void FormatValue_UsesInvariantLowercaseRepresentation(object value, string expected)
+    {
+        Assert.Equal(expected, FastFlagService.FormatValue(value));
+    }
+
+    [Fact]
+    public void Normalize_ConvertsJsonElementsLoadedFromSettingsToPlainValues()
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse(
+            "{\"a\":true,\"b\":false,\"c\":250,\"d\":1.5,\"e\":\"text\"}");
+        var raw = doc.RootElement.EnumerateObject()
+            .ToDictionary(p => p.Name, p => (object)p.Value.Clone());
+
+        var flags = new FastFlagService().Normalize(raw);
+
+        Assert.Equal(true, flags["a"]);
+        Assert.Equal(false, flags["b"]);
+        Assert.Equal(250L, flags["c"]);
+        Assert.Equal(1.5, flags["d"]);
+        Assert.Equal("text", flags["e"]);
+    }
+
+    // ---------- Düzenleyici satırı ----------
+
+    [Fact]
+    public void FlagRow_EditParsesValueAndNotifiesOnlyOnRealChanges()
+    {
+        var edits = new List<string>();
+        var row = new FStrap.Models.FlagRow("FIntDebugForceMSAASamples", 0L, true, r => edits.Add(r.Name));
+
+        row.ValueText = "4";
+        Assert.Equal(4L, row.Value);
+        Assert.Equal("4", row.ValueText);
+
+        row.ValueText = "4";    // aynı değer: bildirim yok
+        row.ValueText = "   ";  // boş: reddedilir, değer korunur
+        Assert.Equal(4L, row.Value);
+        Assert.Single(edits);
+
+        row.ValueText = "true";
+        Assert.Equal(true, row.Value);
+        Assert.Equal(2, edits.Count);
+    }
+
+    [Fact]
+    public void FlagRow_ReportsWhetherRobloxWillReadTheFlag()
+    {
+        var known = new FStrap.Models.FlagRow("DFFlagDisableDPIScale", true, true, _ => { });
+        var unknown = new FStrap.Models.FlagRow("DFIntTaskSchedulerTargetFps", 144L, true, _ => { });
+
+        Assert.True(known.Allowed);
+        Assert.Equal("✓", known.AllowedMark);
+        Assert.False(unknown.Allowed);
+        Assert.Equal("✕", unknown.AllowedMark);
+        Assert.Equal(new[] { "Bilinmiyor" }, unknown.Tags);
+    }
+
+    // ---------- Tanılama maskelemesi ----------
+
+    [Fact]
+    public void DiagnosticsRedact_MasksUserProfileWithoutCorruptingFlagsOrLogTerms()
+    {
+        const string input = @"Exe: C:\Users\app\AppData\Local\FStrap\FStrap.exe | Flag: ClientAppSettings.json | RobloxApp.zip";
+
+        var redacted = DiagnosticsService.Redact(input, "app", @"C:\Users\app");
+
+        Assert.Equal(
+            @"Exe: C:\Users\<kullanici>\AppData\Local\FStrap\FStrap.exe | Flag: ClientAppSettings.json | RobloxApp.zip",
+            redacted);
+    }
+
+    [Fact]
+    public void GameInfoService_ReadsLegacyNameCacheAndFlagsStaleRefresh()
+    {
+        var cacheDir = Path.Combine(Path.GetTempPath(), "FStrap.Tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(cacheDir);
+        try
+        {
+            File.WriteAllText(Path.Combine(cacheDir, "game-names.json"), "{\"1818\":\"Crossroads\"}");
+            using var http = new HttpClient();
+            var service = new GameInfoService(http, cacheDir);
+
+            var cached = service.GetCached("1818");
+            Assert.Equal("Crossroads", cached.Name);
+            Assert.Null(cached.IconPath);
+            Assert.True(service.NeedsRefresh("1818"));
+        }
+        finally
+        {
+            if (Directory.Exists(cacheDir)) Directory.Delete(cacheDir, recursive: true);
+        }
+    }
+
+    // ---------- FastFlag profil yeniden adlandırma & yok sayılanları temizleme ----------
+
+    [Fact]
+    public void TryRenameProfile_RenamesActiveProfileAndPreservesFlags()
+    {
+        var settings = new FStrap.Models.AppSettings
+        {
+            ActiveFastFlagProfile = "Varsayılan",
+            FastFlags = new Dictionary<string, object> { ["FFlagDebugGraphicsPreferD3D11"] = true },
+            FastFlagProfiles = new Dictionary<string, Dictionary<string, object>>
+            {
+                ["Varsayılan"] = new() { ["FFlagDebugGraphicsPreferD3D11"] = true }
+            }
+        };
+
+        var ok = FastFlagService.TryRenameProfile(settings, "Varsayılan", "  Oyun  ", out var renamed, out var error);
+
+        Assert.True(ok);
+        Assert.Equal(string.Empty, error);
+        Assert.Equal("Oyun", renamed);
+        Assert.Equal("Oyun", settings.ActiveFastFlagProfile);
+        Assert.False(settings.FastFlagProfiles.ContainsKey("Varsayılan"));
+        Assert.True(settings.FastFlagProfiles.ContainsKey("Oyun"));
+        Assert.Equal(true, settings.FastFlagProfiles["Oyun"]["FFlagDebugGraphicsPreferD3D11"]);
+    }
+
+    [Fact]
+    public void TryRenameProfile_RejectsEmptyAndDuplicateNamesCaseInsensitively()
+    {
+        var settings = new FStrap.Models.AppSettings
+        {
+            ActiveFastFlagProfile = "Varsayılan",
+            FastFlagProfiles = new Dictionary<string, Dictionary<string, object>>
+            {
+                ["Varsayılan"] = new() { ["FFlagDebugGraphicsPreferD3D11"] = true },
+                ["Profil 1"] = new()
+            }
+        };
+
+        Assert.False(FastFlagService.TryRenameProfile(settings, "Varsayılan", "   ", out _, out _));
+        Assert.False(FastFlagService.TryRenameProfile(settings, "Varsayılan", new string('a', 51), out _, out _));
+        Assert.False(FastFlagService.TryRenameProfile(settings, "Varsayılan", "profil 1", out _, out var dupError));
+        Assert.Contains("zaten var", dupError);
+        Assert.Equal("Varsayılan", settings.ActiveFastFlagProfile);
+        Assert.True(settings.FastFlagProfiles.ContainsKey("Varsayılan"));
+    }
+
+    [Fact]
+    public void RemoveIgnoredFlags_RemovesOnlyKeysOutsideAllowlist()
+    {
+        var flags = new Dictionary<string, object>
+        {
+            ["FFlagDebugGraphicsPreferD3D11"] = true,
+            ["FIntDebugForceMSAASamples"] = 4L,
+            ["DFIntTaskSchedulerTargetFps"] = 144L,
+            ["FFlagCustomIgnoredFlag"] = false
+        };
+
+        var removed = FastFlagService.RemoveIgnoredFlags(flags);
+
+        Assert.Equal(2, removed);
+        Assert.Equal(2, flags.Count);
+        Assert.True(flags.ContainsKey("FFlagDebugGraphicsPreferD3D11"));
+        Assert.True(flags.ContainsKey("FIntDebugForceMSAASamples"));
+        Assert.False(flags.ContainsKey("DFIntTaskSchedulerTargetFps"));
+        Assert.False(flags.ContainsKey("FFlagCustomIgnoredFlag"));
+    }
+
+    // ---------- Favoriler, masaüstü kısayolu, oturum özeti ve Discord IPC ----------
+
+    [Fact]
+    public void DesktopShortcut_SanitizesFileNameAndGuardsReservedNames()
+    {
+        Assert.Equal("Brookhaven RP", DesktopShortcutService.SanitizeFileName("Brookhaven: RP? / *", "4924922222"));
+        Assert.Equal("Roblox 1818", DesktopShortcutService.SanitizeFileName("Roblox oyunu", "1818"));
+        Assert.Equal("Roblox CON", DesktopShortcutService.SanitizeFileName("CON", "1818"));
+        Assert.True(DesktopShortcutService.SanitizeFileName(new string('X', 100), "1818").Length <= 64);
+    }
+
+    [Fact]
+    public void DesktopShortcut_BuildsValidLaunchSpecAndRejectsBadPlaceId()
+    {
+        var spec = DesktopShortcutService.BuildShortcutSpec(
+            "1818",
+            "Crossroads",
+            @"C:\Apps\FStrap.exe",
+            @"C:\Users\Test\Desktop");
+
+        Assert.Equal(@"C:\Users\Test\Desktop\Crossroads.lnk", spec.ShortcutPath);
+        Assert.Equal(@"C:\Apps\FStrap.exe", spec.TargetPath);
+        Assert.Equal("roblox://experiences/start?placeId=1818", spec.Arguments);
+        Assert.Equal(@"C:\Apps\FStrap.exe,0", spec.IconLocation);
+        Assert.Throws<ArgumentException>(() =>
+            DesktopShortcutService.BuildShortcutSpec("1818&evil=1", "Bad", @"C:\Apps\FStrap.exe", @"C:\Desktop"));
+    }
+
+    [Fact]
+    public void RecentGameItem_MergePlacesPinsFavoritesFirstAndDeduplicates()
+    {
+        var now = DateTime.Now;
+        var merged = FStrap.Models.RecentGameItem.MergePlaces(
+            new[] { "999", "1818", "invalid-id", "999" },
+            new[]
+            {
+                new RecentPlace("1818", now.AddMinutes(-10)),
+                new RecentPlace("2222", now.AddHours(-2)),
+            });
+
+        Assert.Equal(3, merged.Count);
+        Assert.Equal("999", merged[0].PlaceId);
+        Assert.True(merged[0].IsPinned);
+        Assert.Equal("Sabitlenen oyun", merged[0].RelativeTime);
+
+        Assert.Equal("1818", merged[1].PlaceId);
+        Assert.True(merged[1].IsPinned);
+        Assert.NotNull(merged[1].PlayedAt);
+
+        Assert.Equal("2222", merged[2].PlaceId);
+        Assert.False(merged[2].IsPinned);
+    }
+
+    [Fact]
+    public void SessionTracker_RecordsAndResetsHistoryIgnoringBriefRuns()
+    {
+        var settings = new FStrap.Models.AppSettings();
+
+        Assert.False(SessionTrackerService.RecordCompletedSession(settings, TimeSpan.FromSeconds(3), "1818", DateTime.UtcNow));
+        Assert.Equal(0, settings.TotalSessionCount);
+
+        Assert.True(SessionTrackerService.RecordCompletedSession(settings, TimeSpan.FromMinutes(12), "1818", DateTime.UtcNow));
+        Assert.True(SessionTrackerService.RecordCompletedSession(settings, TimeSpan.FromMinutes(63), "2222", DateTime.UtcNow));
+
+        Assert.Equal(2, settings.TotalSessionCount);
+        Assert.Equal(4500, settings.TotalTrackedSeconds);
+        Assert.Equal("2222", settings.LastSessionPlaceId);
+
+        var summary = SessionTrackerService.FormatSessionSummary(settings, "Crossroads");
+        Assert.NotNull(summary);
+        Assert.Contains("Crossroads (1 sa 3 dk)", summary);
+        Assert.Contains("Toplam: 1 sa 15 dk (2 oturum)", summary);
+
+        SessionTrackerService.ResetHistory(settings);
+        Assert.Equal(0, settings.TotalSessionCount);
+        Assert.Equal(0, settings.TotalTrackedSeconds);
+        Assert.Null(SessionTrackerService.FormatSessionSummary(settings, "Crossroads"));
+    }
+
+    [Fact]
+    public void SessionTracker_FormatsClockAndShortDurations()
+    {
+        Assert.Equal("01:05:09", SessionTrackerService.FormatElapsedClock(new TimeSpan(1, 5, 9)));
+        Assert.Equal("45 sn", SessionTrackerService.FormatDurationShort(45));
+        Assert.Equal("12 dk", SessionTrackerService.FormatDurationShort(720));
+        Assert.Equal("2 sa", SessionTrackerService.FormatDurationShort(7200));
+    }
+
+    [Fact]
+    public void FastFlagProfiles_ResolvePerGameAndFallBackWhenMappingIsMissing()
+    {
+        var settings = new FStrap.Models.AppSettings
+        {
+            ActiveFastFlagProfile = "Genel",
+            FastFlagProfiles = new()
+            {
+                ["Genel"] = new() { ["FFlagDebugGraphicsPreferD3D11"] = true },
+                ["Akıcı"] = new() { ["FFlagDebugGraphicsPreferD3D11"] = false },
+            },
+            GameFastFlagProfiles = new() { ["12345"] = "Akıcı" },
+        };
+        var service = new FastFlagService();
+
+        Assert.Equal("Akıcı", service.ResolveProfileForGame(settings, "12345"));
+        Assert.False((bool)service.BuildEffectiveFlags(settings,
+            service.ResolveProfileForGame(settings, "12345"))["FFlagDebugGraphicsPreferD3D11"]);
+        Assert.Equal("Genel", service.ResolveProfileForGame(settings, "67890"));
+        Assert.Equal("Genel", service.ResolveProfileForGame(settings, "invalid"));
+    }
+
+    [Fact]
+    public void SessionTracker_PeriodTotalsClipSessionsAtPeriodBoundary()
+    {
+        var monday = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc);
+        var settings = new FStrap.Models.AppSettings
+        {
+            GameSessions = new()
+            {
+                new FStrap.Models.GameSessionRecord
+                {
+                    PlaceId = "1818",
+                    StartedAtUtc = monday.AddDays(6).AddMinutes(-5),
+                    EndedAtUtc = monday.AddDays(7).AddMinutes(5),
+                    DurationSeconds = 600,
+                },
+            },
+        };
+
+        var totals = SessionTrackerService.GetPeriodTotals(settings, monday.AddDays(7), monday.AddDays(8));
+        var game = Assert.Single(SessionTrackerService.GetGameTotals(settings, monday.AddDays(7), monday.AddDays(8)));
+        Assert.Equal((300L, 1), totals);
+        Assert.Equal("1818", game.PlaceId);
+        Assert.Equal(300, game.Seconds);
+    }
+
+    [Fact]
+    public void DiscordIpc_ValidatesClientIdAndFramesPayloadRoundTrip()
+    {
+        Assert.True(DiscordIpcCodec.IsValidClientId("123456789012345678"));
+        Assert.False(DiscordIpcCodec.IsValidClientId("12345"));
+        Assert.False(DiscordIpcCodec.IsValidClientId("12345678901234567a"));
+
+        var json = DiscordIpcCodec.BuildSetActivityJson(42, "Crossroads", "Roblox'ta oynuyor", 1700000000L, "n1");
+        var frame = DiscordIpcCodec.EncodeFrame(DiscordIpcCodec.OpFrame, json);
+
+        Assert.True(DiscordIpcCodec.TryDecodeHeader(frame.AsSpan(0, 8), out var op, out var len));
+        Assert.Equal(DiscordIpcCodec.OpFrame, op);
+        Assert.Equal(frame.Length - 8, len);
+
+        var decoded = System.Text.Encoding.UTF8.GetString(frame, 8, len);
+        Assert.Contains("\"cmd\":\"SET_ACTIVITY\"", decoded);
+        Assert.Contains("\"details\":\"Crossroads\"", decoded);
+
+        var clearJson = DiscordIpcCodec.BuildSetActivityJson(42, null, null, null, "n2");
+        Assert.Contains("\"activity\":null", clearJson);
+    }
+
+    [Fact]
+    public void AppSettings_OptInDefaultsForDiscordAndSession()
+    {
+        var settings = new FStrap.Models.AppSettings();
+        Assert.False(settings.EnableDiscordRpc);
+        Assert.True(settings.ShowLiveStatus);
+        Assert.Empty(settings.FavoritePlaceIds);
+    }
+}

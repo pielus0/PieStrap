@@ -1,0 +1,180 @@
+﻿‹ Ayarlar
+×
+✓: Roblox bu bayrağı okur. ✕: izin listesinde yok, yok sayılır.
+1x
+2x
+4x
+8x
+Açıkken son oyunlar yerel günlüklerden okunur ve oturum süreleri kaydedilir. Kapalıyken günlükler okunmaz, oyun geçmişi gizlenir ve yeni oturum süreleri kaydedilmez. Canlı durum açıksa süre yalnızca ekranda görünür.
+Alt+Enter ile tam ekran
+Ana sayfa
+Ana sayfada canlı oturum durumu ve süre özetini göster
+Ayarlar
+Aydınlatma voxelizer güncellemelerini duraklatır; ışıklandırma donmuş görünebilir.
+Ayrıntılı modellerin uzakta hangi kalitede görüneceğini belirler (dört LOD mesafesi, varsayılanın yüzdesi olarak ölçeklenir).
+Bağlantı durumu
+Bağlantı yönlendirme
+Başla
+Başlamadan önce iki tercihini belirle. Bunları daha sonra Ayarlar'dan değiştirebilirsin.
+Başlatma profili
+Bayrak adı (ör. FIntDebugForceMSAASamples)
+Bayrak adına göre ara
+Bayrakları kopyala
+Bir sorunu incelemek veya paylaşmak için günlük klasörlerini aç.
+Bu uygulamada desteklenmeyen istemci kontrolleri
+Burada olmayan izinli bayraklar için Düzenleyici sekmesini kullan. Değişiklikler otomatik kaydedilir.
+Çim hareketi katsayısı
+Çimin hareketini azaltır veya ölçekler. Roblox varsayılanı 5'tir; etkisi sürüme göre değişebilir.
+Değer
+Değer: true / false / sayı / metin
+Devre dışı.
+Direct3D 11
+Discord
+Discord bağlantısını test et
+Discord Rich Presence
+Discord'da FStrap ve oyun etkinliğini göster
+Doku kalitesini geçersiz kıl
+Doku kalitesini oyun ayarından bağımsız sabitler.
+Dosyalar indirilip doğrulanır.
+DPI ölçeklemeyi devre dışı bırak
+Düşük (1)
+Düzenleyici (gelişmiş)
+Ekle
+En düşük (0)
+En düşük kalite
+En son resmi sürüm, oyunda Oyna'ya bastığında otomatik indirilip doğrulanır.
+En yüksek kalite
+Entegrasyonlar
+Eski haline döndür
+Etiketler
+Etkin
+Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken FStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.
+Etkinlik
+Etkinlik takibini etkinleştir
+Etkinlik, hesaplar ve dış uygulama bağlantıları.
+FastFlags
+Favoriler
+FPS sınırını aşma, Snap Tap ve telemetri engelleme Roblox istemcisi veya sistem ayarlarını değiştirir; bu uygulama bunları değiştirmez.
+FRM kalite düzeyini sabitler (1–21). Düzey sınırlarını Roblox sürümleri değiştirebilir.
+FStrap
+FStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.
+FStrap klasörünü aç
+FStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.
+FStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.
+FStrap'e hoş geldin
+FStrap'i varsayılan yap
+FStrap'in FastFlag'leri yönetmesine izin ver
+Gece
+Gece mavisi
+Geçen oturum süresini göster
+Genel
+Gökyüzü dokusunu düz griye çevirir.
+Gökyüzünü gri yap (hata ayıklama)
+Gölge/işleme kalitesi (FRM) geçersiz kıl
+Görüntü
+Görünüm
+Görünüm ve vurgu rengini değiştir
+Grafik API'si
+Güncelle
+Günlükler
+Hakkında
+Hazır profiller yalnızca Roblox'un izin verdiği grafik FastFlag'lerini ayarlar, grafik API'sini varsayılanda bırakır ve tüm oyunlara uygulanır. Oyun içi efekt ayarlarını değiştirmez.
+Hazır.
+Hazırlanıyor…
+Henüz favori oyunun yok. Yukarıya oyun sayfası bağlantısı veya Place ID ekle.
+Hesap verilerine dokunulmaz.
+Hesaplar ve oyun geçmişi
+İptal
+İsim
+İsteğe bağlı olarak en fazla beş kullanıcı adını bu cihazda sakla. Parola ve oturum bilgisi kaydedilmez.
+İzin listesinde olmayan (✕) tüm bayrakları bu profilden kaldırır
+İzinli bayrak ekle:
+JSON'u dışa aktar
+JSON'u içe aktar
+Kaldır
+Kapalıyken Roblox'a hiçbir FastFlag yazılmaz. Ayarların silinmez, yalnızca uygulanmaz.
+Katıl
+Kaydet
+Kaydet ve Roblox'u başlat
+Kenar yumuşatma düzeyini zorlar. Varsayılan: Roblox kendi ayarını kullanır.
+Kısayol
+Klasörü değiştir…
+Konumu göster (IP adresi ipinfo.io servisine gönderilir)
+Kömür
+Kullanıcı adlarını bu cihazda kaydet
+Kurulum klasörü
+Liste yalnızca kullanıcı adlarını hatırlatır; hesabı otomatik değiştirmez. Roblox.com hesap menüsünden seçip oyunu Oyna ile başlat.
+Masaüstüne oyun kısayolu oluştur
+Mavi
+Model ayrıntısı
+Mor
+Motor ayarları
+MSAA örnek sayısı
+Onar / yeniden kur
+OpenGL
+Orta (2)
+Oturum geçmişini sıfırla
+Oyna
+Oynamaya devam et
+Oyun adını Discord'da göster (kapalıysa yalnızca 'Roblox' görünür)
+Oyun adını ve simgesini göster (Roblox'un herkese açık API'lerine istek gönderir)
+Oyun sayfası bağlantısı veya Place ID. Oyun Roblox tarafından katılırken yüklenir.
+Oyunlar günlük oluşunca burada görünür. Tarayıcıdan Oyna'ya bastığında da listeye eklenir.
+Oyunu ekle
+Profil:
+Profili sil
+Resmi istemci Roblox sunucularından indirilir.
+Resmi Roblox istemcisini aç
+Roblox
+Roblox açıkken geçen süreyi ve izin verildiyse tahmini sunucu bölgesini gösterir; kapandığında yerel oturum sayacını günceller.
+Roblox başlatılıyor
+Roblox bir sonraki açıldığında kullanılacak kayıtlı FastFlags profili
+Roblox günlük klasörünü aç
+Roblox hesapları
+Roblox hesaplarını yönet
+Roblox ilk 30 saniyede hata koduyla kapanırsa otomatik yeniden başlat (en çok 5 kez)
+Roblox istemcisi
+Roblox istemcisinin kurulacağı klasör
+Roblox kullanıcı adı
+Roblox okuyor
+Roblox oyun sayfası bağlantısını veya Place ID numarasını gir
+Roblox Player ve başlatıcı işlemlerini kapatır
+ROBLOX SUNUCU KONUMU
+Roblox sürümü denetleniyor
+Roblox varsayılanı açıktır. Kapatırsan Alt+Enter ile tam ekrana geçilmez.
+Roblox'a yalnızca place numarası gönderilir; CDN alan adı Google veya Cloudflare DNS-over-HTTPS ile çözülür. Hesap bilgisi gönderilmez; sonuçlar bu bilgisayarda önbelleğe alınır.
+Roblox'u başlat
+Roblox'u kapat
+Roblox'u şimdi kur / güncelle
+Roblox'un resmi istemcisini yalnızca Roblox'un kendi sunucularından indirir. İstemciye enjeksiyon yapmaz, belleği değiştirmez, anti-cheat'e müdahale etmez ve hesap verilerine dokunmaz.
+Roblox'un tercih edeceği işleme arayüzü. Yeniden başlatma gerekir.
+Roblox'un yazdığı günlükten son bağlanılan sunucunun IP adresi okunur. İstemciye dokunulmaz.
+Roblox'un yerel yapılandırmada resmi olarak izin verdiği FastFlag'ler
+Seç…
+Seçili adı sil
+Silmek için kayıtlı kullanıcı adını seç
+Son sunucuyu göster
+Sorun giderme
+Sunucu bilgisi
+Sürüm, sistem ve kurulum bilgilerini tek bir zip dosyasına toplar. Kullanıcı adın yollardan ve günlüklerden maskelenir.
+Tanılama raporu
+Tanılama raporunu dışa aktar…
+Tarayıcı yönlendirmesi denetleniyor
+Tarayıcıdaki “Oyna” bağlantılarını FStrap üzerinden aç
+Tema
+Turuncu
+Tümü
+Tümünü sil
+Varsayılan
+Voxelizer'ı duraklat (hata ayıklama)
+Vulkan
+Vurgu rengi
+Windows ekran ölçeklemesinin Roblox'a uygulanmasını kapatır.
+Yeni ekle
+Yeni profil
+Yeni profil adı
+Yeniden adlandır
+Yeşil
+Yok sayılanlar
+Yok sayılanları temizle
+Yüksek (3)

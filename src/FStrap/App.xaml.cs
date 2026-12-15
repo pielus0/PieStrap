@@ -1,0 +1,101 @@
+using System.Windows;
+using System.Windows.Media;
+using FStrap.Services;
+
+namespace FStrap;
+
+public partial class App : Application
+{
+    public static void ApplyAppearance(string theme, string accent)
+    {
+        var (bg, card, subCard, inputBg, border, primary, muted, button, buttonHover, buttonBorder, tabSelected, tabHover, rowHover, rowSelected, rowAlt, tag) = theme switch
+        {
+            "Mor" => (
+                "#170B20", "#21142B", "#1C1026", "#1B1024", "#32243E",
+                "#F7F4FA", "#C0B7C9", "#24152F", "#2A1B36", "#3B2948",
+                "#2A1B36", "#24182E", "#281A35", "#322047", "#1D1225", "#342249"),
+            "OLED" => (
+                "#000000", "#080808", "#0D0D0D", "#030303", "#202020",
+                "#F5F5F5", "#A1A1A1", "#101010", "#1B1B1B", "#303030",
+                "#151515", "#101010", "#171717", "#252525", "#050505", "#292929"),
+            "Kömür" => (
+                "#101010", "#1B1B1B", "#222222", "#0B0B0B", "#303030",
+                "#F5F5F5", "#A0A0A0", "#292929", "#3A3A3A", "#4B4B4B",
+                "#2B2B2B", "#222222", "#262626", "#333333", "#181818", "#343434"),
+            "Gece mavisi" => (
+                "#101721", "#192432", "#1F2C3D", "#0B1119", "#2B3A4D",
+                "#F0F5FA", "#A5B4C5", "#243244", "#31445B", "#415671",
+                "#27374B", "#202D3E", "#233245", "#2E435E", "#16202D", "#2B3F59"),
+            _ => (
+                "#121318", "#1B1D24", "#20222A", "#0E1015", "#2C303C",
+                "#F3F4F6", "#9CA3AF", "#282B34", "#363A45", "#4A4F5D",
+                "#292B34", "#22242B", "#23262F", "#2E3350", "#1A1C23", "#2F3550")
+        };
+        var color = accent switch
+        {
+            "Mavi" => "#3B9EFF", "Yeşil" => "#32C48D", "Turuncu" => "#FF9F43", _ => "#7565FF"
+        };
+        SetBrush("BgBrush", bg); SetBrush("CardBrush", card); SetBrush("SubCardBrush", subCard); SetBrush("InputBgBrush", inputBg);
+        SetBrush("BorderBrushColor", border);
+        SetBrush("ButtonBrush", button); SetBrush("ButtonHoverBrush", buttonHover); SetBrush("ButtonBorderBrush", buttonBorder);
+        SetBrush("TabSelectedBrush", tabSelected); SetBrush("TabHoverBrush", tabHover);
+        SetBrush("RowHoverBrush", rowHover); SetBrush("RowSelectedBrush", rowSelected); SetBrush("RowAltBrush", rowAlt); SetBrush("TagBrush", tag);
+        SetBrush("TextPrimary", primary); SetBrush("TextMuted", muted); SetBrush("AccentBrush", color);
+    }
+
+    private static void SetBrush(string key, string hex) { Current.Resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
+
+    
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            AppLog.Write("Yakalanmayan arayüz hatası.", args.Exception);
+            args.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+                AppLog.Write("Yakalanmayan uygulama hatası.", ex);
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            AppLog.Write("Gözlemlenmeyen görev hatası.", args.Exception);
+            args.SetObserved();
+        };
+
+        base.OnStartup(e);
+
+        var exePath = Environment.ProcessPath ?? string.Empty;
+        var arg = e.Args.FirstOrDefault();
+
+        // Kurulum/kaldırma betiklerinin kullandığı sessiz modlar.
+        if (arg is "--register" or "--unregister")
+        {
+            try
+            {
+                if (arg == "--register") ProtocolRegistrar.Register(exePath);
+                else ProtocolRegistrar.Unregister();
+                Shutdown(0);
+            }
+            catch
+            {
+                Shutdown(1);
+            }
+            return;
+        }
+
+        // Tarayıcıdan gelen roblox-player: / roblox: bağlantısı -> başlatma modu.
+        if (arg is not null && RobloxLauncher.IsRobloxUri(arg))
+        {
+            new BootstrapWindow(arg).Show();
+            return;
+        }
+
+        new MainWindow().Show();
+    }
+}
+
+
+

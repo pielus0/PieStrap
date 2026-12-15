@@ -1,0 +1,833 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Media;
+using System.Collections.Concurrent;
+using FStrap.Services;
+
+namespace FStrap;
+
+public partial class MainWindow
+{
+    private readonly WindowsNotificationService _windowsNotifications = new();
+    private string? _notifiedUpdateVersion;
+    private readonly Dictionary<int, Process> _observedRobloxProcesses = new();
+    private readonly ConcurrentDictionary<int, byte> _intentionalRobloxShutdowns = new();
+    private readonly System.Windows.Threading.DispatcherTimer _livePollTimer = new()
+    {
+        Interval = TimeSpan.FromSeconds(5),
+    };
+    private readonly System.Windows.Threading.DispatcherTimer _spotifyPollTimer = new()
+    {
+        Interval = TimeSpan.FromSeconds(2),
+    };
+
+    private readonly DiscordRichPresenceService _discordRpc = new();
+    private bool _livePolling;
+    private bool _discordInstallPresenceActive;
+    private bool _discordProgressTrackingAllowed;
+    private DateTime _discordInstallStartedUtc;
+    private DateTime _lastDiscordInstallPresenceUpdateUtc;
+    private string? _lastDiscordInstallPhase;
+    private int _lastDiscordInstallProgressBucket = -1;
+    private bool _wasRobloxRunning;
+    private DateTime? _activeSessionStartUtc;
+    private string? _activePlaceId;
+    private string? _lastResolvedPlaceId;
+    private string? _lastResolvedGameTitle;
+    private string? _lastGeoIp;
+    private string? _lastGeoRegion;
+    private string? _lastNotifiedServerIp;
+    private ServerLocationToastWindow? _serverLocationToast;
+    private PingOverlayWindow? _pingOverlay;
+    private SpotifyToastWindow? _spotifyToast;
+    private SpotifyOverlayWindow? _spotifyOverlay;
+    private SpotifyTrackInfo? _latestSpotifyTrack;
+    private bool _spotifyPolling;
+    private string? _lastSpotifyTrackKey;
+    private bool _geoLookupInFlight;
+
+    private static readonly Brush LiveDotBrush = CreateFrozenBrush(0x4A, 0xDE, 0x80);
+    private static readonly Brush IdleDotBrush = CreateFrozenBrush(0x9C, 0xA3, 0xAF);
+
+    private static Brush CreateFrozenBrush(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+
+    private void InitLiveTracking()
+    {
+        _livePollTimer.Tick += async (_, _) => await PollLiveStateAsync();
+        _livePollTimer.Start();
+        _spotifyPollTimer.Tick += async (_, _) => await PollSpotifyAsync();
+        _spotifyPollTimer.Start();
+        Loaded += async (_, _) =>
+        {
+            await PollLiveStateAsync();
+            await PollSpotifyAsync();
+        };
+    }
+
+    private async Task CleanupLiveServicesAsync()
+    {
+        _livePollTimer.Stop();
+        _spotifyPollTimer.Stop();
+        ClosePingOverlay();
+        CloseSpotifyOverlay();
+        _spotifyToast?.Close();
+        _spotifyToast = null;
+        foreach (var process in _observedRobloxProcesses.Values) process.Dispose();
+        _observedRobloxProcesses.Clear();
+        _windowsNotifications.Dispose();
+        await _discordRpc.DisposeAsync();
+    }
+
+    private void NotifyRobloxInstalled()
+    {
+        if (_settings.EnableNotifications)
+            _windowsNotifications.Show(UiLocalization.Translate("Roblox kuruldu"),
+                UiLocalization.Translate("Roblox başarıyla kuruldu ve başlatılmaya hazır."));
+    }
+
+    private async Task PollLiveStateAsync()
+    {
+        if (_livePolling) return;
+        _livePolling = true;
+        try
+        {
+            var snapshot = await Task.Run(() => SessionTrackerService.ReadSnapshot(
+                _settings.TrackGameActivity,
+                includeServerIp: _settings.ShowPingOverlay));
+            ObserveRobloxProcesses();
+            KillRobloxButton.IsEnabled = IsRobloxProcessRunning();
+            var nowUtc = DateTime.UtcNow;
+
+            if (snapshot.IsRunning)
+            {
+                _wasRobloxRunning = true;
+                _activeSessionStartUtc ??= snapshot.StartedAtUtc ?? nowUtc;
+                if (!string.IsNullOrWhiteSpace(snapshot.PlaceId))
+                    _activePlaceId = snapshot.PlaceId;
+
+                if (_settings.ShowPingOverlay)
+                {
+                    UpdatePingOverlay(snapshot.ServerIp, snapshot.FallbackServerIp);
+                }
+                else
+                {
+                    ClosePingOverlay();
+                }
+
+                var gameTitle = await ResolveGameTitleAsync(_activePlaceId);
+                var region = await ResolveRegionIfAllowedAsync(snapshot.ServerIp);
+
+                TryShowServerLocationNotification(snapshot.ServerIp, region, gameTitle);
+
+                UpdateLiveStatusCardRunning(snapshot.Elapsed, _activePlaceId, gameTitle, snapshot.ServerIp, region);
+                await SyncDiscordPresenceAsync(isRunning: true, gameTitle);
+            }
+            else
+            {
+                ClosePingOverlay();
+                if (_wasRobloxRunning && _activeSessionStartUtc is DateTime startedUtc)
+                {
+                    var elapsed = nowUtc > startedUtc ? nowUtc - startedUtc : TimeSpan.Zero;
+                    if (_settings.TrackGameActivity &&
+                        SessionTrackerService.RecordCompletedSession(_settings, elapsed, _activePlaceId, nowUtc))
+                    {
+                        SaveSettingsNow();
+                        RefreshSessionStatsUi();
+                        await LoadRecentPlacesAsync();
+                    }
+                }
+
+                _wasRobloxRunning = false;
+                _activeSessionStartUtc = null;
+                _activePlaceId = null;
+                _lastGeoIp = null;
+                _lastGeoRegion = null;
+                _lastNotifiedServerIp = null;
+
+                await UpdateLiveStatusCardIdleAsync();
+                await SyncDiscordPresenceAsync(isRunning: false, gameTitle: null);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("Canlı durum yoklaması başarısız", ex);
+        }
+        finally
+        {
+            _livePolling = false;
+        }
+    }
+
+    private void UpdatePingOverlay(string? serverIp, string? fallbackServerIp = null)
+    {
+        try
+        {
+            IntPtr targetHandle = IntPtr.Zero;
+            foreach (var process in Process.GetProcessesByName("RobloxPlayerBeta"))
+            {
+                try
+                {
+                    if (!process.HasExited && process.MainWindowHandle != IntPtr.Zero)
+                        targetHandle = process.MainWindowHandle;
+                }
+                catch { }
+                finally { process.Dispose(); }
+            }
+
+            if (targetHandle == IntPtr.Zero) { ClosePingOverlay(); return; }
+
+            _pingOverlay ??= new PingOverlayWindow();
+            _pingOverlay.SetTarget(targetHandle);
+            _pingOverlay.SetPosition(_settings.PingOverlayPosition);
+            _pingOverlay.SetServerIp(serverIp, fallbackServerIp);
+            if (!_pingOverlay.IsVisible) _pingOverlay.Show();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("Ping göstergesi güncellenemedi.", ex);
+        }
+    }
+
+    private void ClosePingOverlay()
+    {
+        _pingOverlay?.Close();
+        _pingOverlay = null;
+    }
+
+    private async void ShowPingOverlayCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.ShowPingOverlay = ShowPingOverlayCheck.IsChecked == true;
+        PingOverlayPositionBox.IsEnabled = _settings.ShowPingOverlay;
+        SaveSettingsNow();
+        await PollLiveStateAsync();
+    }
+
+    private void PingOverlayPositionBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_loading || PingOverlayPositionBox.SelectedValue is not string position) return;
+        _settings.PingOverlayPosition = position;
+        _pingOverlay?.SetPosition(position);
+        SaveSettingsNow();
+    }
+
+    private async void ShowSpotifyToastCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.ShowSpotifySongToast = ShowSpotifyToastCheck.IsChecked == true;
+        SaveSettingsNow();
+        await PollSpotifyAsync();
+    }
+
+    private async void ShowSpotifyOverlayCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.ShowSpotifyOverlay = ShowSpotifyOverlayCheck.IsChecked == true;
+        SpotifyOverlayPositionBox.IsEnabled = _settings.ShowSpotifyOverlay;
+        SpotifyOverlayControlsCheck.IsEnabled = _settings.ShowSpotifyOverlay;
+        SaveSettingsNow();
+        await PollSpotifyAsync();
+    }
+
+    private void SpotifyOverlayControlsCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.SpotifyOverlayControls = SpotifyOverlayControlsCheck.IsChecked == true;
+        _spotifyOverlay?.SetControlsEnabled(_settings.SpotifyOverlayControls);
+        SaveSettingsNow();
+    }
+
+    private void SpotifyOverlayPositionBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_loading || SpotifyOverlayPositionBox.SelectedValue is not string position) return;
+        _settings.SpotifyOverlayPosition = position;
+        _spotifyOverlay?.SetPosition(position);
+        SaveSettingsNow();
+    }
+
+    private async Task PollSpotifyAsync()
+    {
+        if (_spotifyPolling) return;
+        var needForDiscord = _settings.EnableDiscordRpc && _settings.DiscordShowSpotify;
+        if (!_settings.ShowSpotifySongToast && !_settings.ShowSpotifyOverlay && !needForDiscord)
+        {
+            CloseSpotifyOverlay();
+            _lastSpotifyTrackKey = null;
+            _latestSpotifyTrack = null;
+            return;
+        }
+
+        _spotifyPolling = true;
+        try
+        {
+            var track = await SpotifyNowPlayingService.GetCurrentTrackAsync(includeArtwork: _settings.ShowSpotifySongToast);
+            _latestSpotifyTrack = track;
+            if (track is null)
+            {
+                CloseSpotifyOverlay();
+                _lastSpotifyTrackKey = null;
+                return;
+            }
+
+            if (track.IsPlaying && !string.Equals(track.TrackKey, _lastSpotifyTrackKey, StringComparison.Ordinal))
+            {
+                _lastSpotifyTrackKey = track.TrackKey;
+                if (_settings.ShowSpotifySongToast)
+                {
+                    _spotifyToast?.Close();
+                    _spotifyToast = new SpotifyToastWindow(track) { Owner = this };
+                    _spotifyToast.Show();
+                }
+            }
+
+            if (_settings.ShowSpotifyOverlay)
+            {
+                if (_spotifyOverlay is null)
+                {
+                    _spotifyOverlay = new SpotifyOverlayWindow();
+                    _spotifyOverlay.PlaybackActionRequested += async () =>
+                    {
+                        await Task.Delay(250);
+                        await PollSpotifyAsync();
+                    };
+                }
+                _spotifyOverlay.SetPosition(_settings.SpotifyOverlayPosition);
+                _spotifyOverlay.SetControlsEnabled(_settings.SpotifyOverlayControls);
+                _spotifyOverlay.UpdateTrack(track);
+                if (!_spotifyOverlay.IsVisible) _spotifyOverlay.Show();
+            }
+            else
+            {
+                CloseSpotifyOverlay();
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("Spotify şarkı bilgisi okunamadı.", ex);
+        }
+        finally
+        {
+            _spotifyPolling = false;
+        }
+    }
+
+    private void CloseSpotifyOverlay()
+    {
+        _spotifyOverlay?.Close();
+        _spotifyOverlay = null;
+    }
+
+    private void RefreshSessionStatsUi()
+    {
+        if (SessionStatsText is null) return;
+        var nowLocal = DateTime.Now;
+        var monday = nowLocal.Date.AddDays(-(((int)nowLocal.DayOfWeek + 6) % 7));
+        var monthStart = new DateTime(nowLocal.Year, nowLocal.Month, 1);
+        var weekStartUtc = TimeZoneInfo.ConvertTimeToUtc(monday, TimeZoneInfo.Local);
+        var monthStartUtc = TimeZoneInfo.ConvertTimeToUtc(monthStart, TimeZoneInfo.Local);
+        var nowUtc = DateTime.UtcNow;
+        var week = SessionTrackerService.GetPeriodTotals(_settings, weekStartUtc, nowUtc.AddTicks(1));
+        var month = SessionTrackerService.GetPeriodTotals(_settings, monthStartUtc, nowUtc.AddTicks(1));
+        if ((_settings.GameSessions?.Count ?? 0) == 0)
+        {
+            SessionStatsText.Text = UiLocalization.Translate("No playtime has been recorded yet.");
+            return;
+        }
+
+        var lines = new List<string>
+        {
+            UiLocalization.FormatKey("UiText_WeekStats", SessionTrackerService.FormatDurationShort(week.Seconds), week.Sessions),
+            UiLocalization.FormatKey("UiText_MonthStats", SessionTrackerService.FormatDurationShort(month.Seconds), month.Sessions),
+            UiLocalization.Translate("Most played games:")
+        };
+        foreach (var game in SessionTrackerService.GetGameTotals(_settings, monthStartUtc, nowUtc.AddTicks(1)).Take(5))
+        {
+            var title = game.PlaceId;
+            if (!string.IsNullOrWhiteSpace(game.PlaceId))
+                title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
+            lines.Add($"• {title ?? UiLocalization.Translate("Unknown game")} — {SessionTrackerService.FormatDurationShort(game.Seconds)} ({game.Sessions})");
+        }
+        SessionStatsText.Text = string.Join(Environment.NewLine, lines);
+    }
+
+    private void ObserveRobloxProcesses()
+    {
+        foreach (var process in Process.GetProcessesByName("RobloxPlayerBeta"))
+        {
+            int processId;
+            try
+            {
+                processId = process.Id;
+            }
+            catch
+            {
+                process.Dispose();
+                continue;
+            }
+
+            if (_observedRobloxProcesses.ContainsKey(processId)) { process.Dispose(); continue; }
+            _observedRobloxProcesses[processId] = process;
+            process.EnableRaisingEvents = true;
+            process.Exited += (_, _) =>
+            {
+                try
+                {
+                    var exitCode = process.ExitCode;
+                    if (exitCode != 0 && !_intentionalRobloxShutdowns.ContainsKey(processId) && _settings.EnableNotifications)
+                        Dispatcher.BeginInvoke(() => _windowsNotifications.Show(
+                            UiLocalization.Translate("Roblox beklenmedik şekilde kapandı"),
+                            UiLocalization.FormatKey("Status_RobloxExitCode", exitCode)));
+                }
+                catch (InvalidOperationException) { }
+                finally
+                {
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        if (_observedRobloxProcesses.Remove(processId, out var exited)) exited.Dispose();
+                        _intentionalRobloxShutdowns.TryRemove(processId, out _);
+                    });
+                }
+            };
+        }
+    }
+
+    private async void KillRoblox_Click(object sender, RoutedEventArgs e)
+    {
+        var answer = MessageBox.Show(
+            this,
+            UiLocalization.Translate("Roblox Player ve başlatıcı işlemleri zorla kapatılacak. Devam eden oyundaki ilerlemen kaybolabilir. Devam edilsin mi?"),
+            UiLocalization.Translate("Roblox'u tamamen kapat"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        foreach (var process in Process.GetProcessesByName("RobloxPlayerBeta"))
+        {
+            _intentionalRobloxShutdowns.TryAdd(process.Id, 0);
+            process.Dispose();
+        }
+        KillRobloxButton.IsEnabled = false;
+        try
+        {
+            var summary = await Task.Run(KillRobloxProcesses);
+            await PollLiveStateAsync();
+
+            if (summary.Killed == 0 && summary.Failed == 0)
+                SetStatus("Çalışan Roblox işlemi bulunamadı.");
+            else if (summary.Failed == 0)
+                SetStatus("Roblox tamamen kapatıldı.");
+            else
+                SetStatusKey("Status_RobloxProcessesClosed", summary.Killed, summary.Failed);
+        }
+        catch (Exception ex)
+        {
+            ShowError("Roblox kapatılamadı", "Hata", ex);
+        }
+        finally
+        {
+            KillRobloxButton.IsEnabled = IsRobloxProcessRunning();
+        }
+    }
+
+    private static (int Killed, int Failed) KillRobloxProcesses()
+    {
+        var killed = 0;
+        var failed = 0;
+        foreach (var name in new[] { "RobloxPlayerBeta", "RobloxPlayerLauncher" })
+        {
+            foreach (var process in Process.GetProcessesByName(name))
+            {
+                using (process)
+                {
+                    try
+                    {
+                        if (process.HasExited) continue;
+                        process.Kill(entireProcessTree: true);
+                        if (process.WaitForExit(5000)) killed++;
+                        else failed++;
+                    }
+                    catch
+                    {
+                        failed++;
+                    }
+                }
+            }
+        }
+        return (killed, failed);
+    }
+
+    private static bool IsRobloxProcessRunning()
+    {
+        foreach (var name in new[] { "RobloxPlayerBeta", "RobloxPlayerLauncher" })
+        {
+            var processes = Process.GetProcessesByName(name);
+            try
+            {
+                if (processes.Any(process =>
+                {
+                    try { return !process.HasExited; }
+                    catch { return false; }
+                })) return true;
+            }
+            finally
+            {
+                foreach (var process in processes) process.Dispose();
+            }
+        }
+        return false;
+    }
+
+    private void TryShowServerLocationNotification(string? ip, string? location, string? gameTitle)
+    {
+        if (string.IsNullOrWhiteSpace(ip) || string.IsNullOrWhiteSpace(location) ||
+            string.Equals(_lastNotifiedServerIp, ip, StringComparison.Ordinal))
+            return;
+
+        var country = ServerRegionService.GetCountryName(location);
+        if (string.IsNullOrWhiteSpace(country)) return;
+
+        _lastNotifiedServerIp = ip;
+        try
+        {
+            _serverLocationToast?.Close();
+            var countryCode = ServerRegionService.GetCountryCode(location);
+            _serverLocationToast = new ServerLocationToastWindow(country, countryCode, gameTitle) { Owner = this };
+            _serverLocationToast.Show();
+        }
+        catch (InvalidOperationException ex)
+        {
+            AppLog.Write("Sunucu konumu bildirimi gösterilemedi.", ex);
+        }
+    }
+
+    private async Task<string?> ResolveGameTitleAsync(string? placeId)
+    {
+        if (!_settings.TrackGameActivity || !DesktopShortcutService.IsValidPlaceId(placeId))
+            return null;
+
+        if (string.Equals(_lastResolvedPlaceId, placeId, StringComparison.Ordinal) &&
+            !string.IsNullOrWhiteSpace(_lastResolvedGameTitle))
+            return _lastResolvedGameTitle;
+
+        var games = new GameInfoService(AppHttp.Shared);
+        var cached = games.GetCached(placeId!);
+        if (!string.IsNullOrWhiteSpace(cached.Name))
+        {
+            _lastResolvedPlaceId = placeId;
+            _lastResolvedGameTitle = cached.Name;
+            return cached.Name;
+        }
+
+        if (!_settings.FetchGameInfo) return null;
+
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var fresh = await games.FetchAsync(placeId!, cts.Token);
+            if (!string.IsNullOrWhiteSpace(fresh.Name))
+            {
+                _lastResolvedPlaceId = placeId;
+                _lastResolvedGameTitle = fresh.Name;
+                return fresh.Name;
+            }
+        }
+        catch
+        {
+            // Oyun adı alınamazsa place numarası ile devam edilir.
+        }
+        return null;
+    }
+
+    private async Task<string?> ResolveRegionIfAllowedAsync(string? ip)
+    {
+        if (!_settings.TrackGameActivity || !_settings.LookupServerLocation || string.IsNullOrWhiteSpace(ip))
+            return null;
+
+        if (string.Equals(_lastGeoIp, ip, StringComparison.Ordinal))
+            return _lastGeoRegion;
+
+        if (_geoLookupInFlight) return _lastGeoRegion;
+        _geoLookupInFlight = true;
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var region = await ServerRegionService.LookupAsync(ip, AppHttp.Shared, cts.Token);
+            _lastGeoIp = ip;
+            _lastGeoRegion = region;
+            return region;
+        }
+        catch
+        {
+            _lastGeoIp = ip;
+            _lastGeoRegion = null;
+            return null;
+        }
+        finally
+        {
+            _geoLookupInFlight = false;
+        }
+    }
+
+    private void UpdateLiveStatusCardRunning(
+        TimeSpan elapsed,
+        string? placeId,
+        string? gameTitle,
+        string? serverIp,
+        string? region)
+    {
+        if (!_settings.ShowLiveStatus)
+        {
+            LiveStatusCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        LiveStatusCard.Visibility = Visibility.Visible;
+        LiveStatusDot.Fill = LiveDotBrush;
+
+        var titlePart = !string.IsNullOrWhiteSpace(gameTitle) ? gameTitle
+            : DesktopShortcutService.IsValidPlaceId(placeId) ? $"Place {placeId}"
+            : null;
+        LiveStatusTitleText.Text = titlePart is null ? UiLocalization.Translate("Roblox çalışıyor")
+            : UiLocalization.FormatKey("Status_RobloxPlaying", titlePart);
+
+        var details = new List<string>();
+        if (!string.IsNullOrWhiteSpace(region))
+            details.Add(UiLocalization.FormatKey("Status_EstimatedRegion", region));
+        else if (!string.IsNullOrWhiteSpace(serverIp))
+            details.Add(_settings.LookupServerLocation ? UiLocalization.Translate("Sunucu: ") + serverIp : UiLocalization.Translate("Konum gizli (Etkinlik ayarından açılabilir)"));
+        else
+            details.Add(UiLocalization.Translate(_settings.TrackGameActivity ? "Aktif oturum izleniyor" : "Etkinlik takibi kapalı"));
+
+        LiveStatusDetailText.Text = string.Join(" · ", details);
+        LiveStatusElapsedText.Text = SessionTrackerService.FormatElapsedClock(elapsed);
+        LiveStatusElapsedText.Visibility = Visibility.Visible;
+    }
+
+    private async Task UpdateLiveStatusCardIdleAsync()
+    {
+        if (!_settings.ShowLiveStatus || _settings.TotalSessionCount <= 0)
+        {
+            LiveStatusCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var lastTitle = await ResolveGameTitleAsync(_settings.LastSessionPlaceId);
+        var summary = SessionTrackerService.FormatSessionSummary(_settings, lastTitle);
+        if (string.IsNullOrWhiteSpace(summary))
+        {
+            LiveStatusCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        LiveStatusCard.Visibility = Visibility.Visible;
+        LiveStatusDot.Fill = IdleDotBrush;
+        LiveStatusTitleText.Text = UiLocalization.Translate("Oturum özeti");
+        LiveStatusDetailText.Text = UiLocalization.Translate(summary);
+        LiveStatusElapsedText.Visibility = Visibility.Collapsed;
+    }
+
+    private async void ShowLiveStatusCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.ShowLiveStatus = ShowLiveStatusCheck.IsChecked == true;
+        SaveSettingsNow();
+        await PollLiveStateAsync();
+    }
+
+    private async void ResetSessionHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settings.TotalSessionCount == 0 && _settings.TotalTrackedSeconds == 0 && (_settings.GameSessions?.Count ?? 0) == 0)
+        {
+            SetStatus("Kayıtlı oturum geçmişi zaten boş.");
+            return;
+        }
+        SessionTrackerService.ResetHistory(_settings);
+        SaveSettingsNow();
+        RefreshSessionStatsUi();
+        await PollLiveStateAsync();
+        SetStatus("Oturum geçmişi sıfırlandı.");
+    }
+
+    private async Task SyncDiscordPresenceAsync(bool isRunning, string? gameTitle)
+    {
+        if (!_settings.EnableDiscordRpc)
+        {
+            await _discordRpc.DisableAsync("Devre dışı.");
+            DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+            return;
+        }
+
+        if (!DiscordIpcCodec.IsValidClientId(AppInfo.DiscordApplicationId))
+        {
+            await _discordRpc.DisableAsync("FStrap Discord Application ID geçersiz.");
+            DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+            return;
+        }
+
+        if (_discordInstallPresenceActive) return;
+
+        if (!isRunning)
+        {
+            var installed = new RobloxVersionService(AppHttp.Shared, InstallRoot).GetInstalledVersion() is not null;
+            var idleState = !installed
+                ? "FStrap launcher is open"
+                : !_settings.ApplyFastFlagsOnLaunch
+                    ? "Roblox installed · FastFlags disabled"
+                    : $"Roblox installed · {_fastFlagService.BuildEffectiveFlags(_settings).Keys.Count(FastFlagService.AllowedFlags.Contains)} active FastFlags";
+            await _discordRpc.UpdatePresenceAsync(
+                AppInfo.DiscordApplicationId,
+                "FStrap",
+                idleState,
+                startedAtUtc: null);
+            DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+            return;
+        }
+
+        var showTitle = _settings.DiscordShowGameName && _settings.TrackGameActivity && !string.IsNullOrWhiteSpace(gameTitle);
+        var gameBase = showTitle ? gameTitle! : "Roblox";
+        var (details, state, largeText) = BuildDiscordRunningLines(gameBase, showTitle);
+        var started = _settings.DiscordShowElapsed ? _activeSessionStartUtc : null;
+
+        await _discordRpc.UpdatePresenceAsync(AppInfo.DiscordApplicationId, details, state, started, largeText: largeText);
+        DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+    }
+
+    private (string Details, string State, string LargeText) BuildDiscordRunningLines(string gameBase, bool showTitle)
+    {
+        var detailsText = _settings.DiscordShowServerRegion && !string.IsNullOrWhiteSpace(_lastGeoRegion)
+            ? $"{gameBase} · {_lastGeoRegion}"
+            : gameBase;
+
+        var hoverParts = new List<string>();
+        if (_settings.DiscordShowProfile)
+        {
+            var profile = !string.IsNullOrWhiteSpace(_activePlaceId)
+                ? _fastFlagService.ResolveProfileForGame(_settings, _activePlaceId)
+                : _settings.ActiveFastFlagProfile;
+            if (!string.IsNullOrWhiteSpace(profile))
+                hoverParts.Add($"Profil: {profile}");
+        }
+        if (_settings.DiscordShowPerf && _pingOverlay?.CurrentPerfSummary is string perf)
+            hoverParts.Add(perf);
+
+        var largeText = hoverParts.Count > 0
+            ? TruncateDiscordField($"FStrap · {string.Join(" · ", hoverParts)}")
+            : "FStrap";
+
+        string stateText;
+        if (_settings.DiscordShowSpotify && _latestSpotifyTrack is { IsPlaying: true } track)
+        {
+            stateText = $"♫ {track.DisplayText}";
+        }
+        else if (hoverParts.Count > 0)
+        {
+            stateText = string.Join(" · ", hoverParts);
+        }
+        else
+        {
+            stateText = showTitle ? "Playing Roblox" : "Game session is active";
+        }
+
+        return (TruncateDiscordField(detailsText), TruncateDiscordField(stateText), largeText);
+    }
+
+    private static string TruncateDiscordField(string value) =>
+        value.Length > 128 ? value[..125] + "..." : value;
+
+    private async Task UpdateDiscordInstallPresenceAsync(InstallProgress progress)
+    {
+        if (!_discordProgressTrackingAllowed || !_settings.EnableDiscordRpc || !DiscordIpcCodec.IsValidClientId(AppInfo.DiscordApplicationId) ||
+            progress.Percent <= 0 || progress.Percent >= 100)
+            return;
+
+        var phase = progress.Percent < 80 ? "download" : "install";
+        var percentBucket = Math.Clamp((int)progress.Percent / 10, 0, 9);
+        var now = DateTime.UtcNow;
+        var phaseChanged = !string.Equals(_lastDiscordInstallPhase, phase, StringComparison.Ordinal);
+        if (_discordInstallPresenceActive && !phaseChanged &&
+            (percentBucket == _lastDiscordInstallProgressBucket ||
+             now - _lastDiscordInstallPresenceUpdateUtc < TimeSpan.FromSeconds(15)))
+            return;
+
+        if (!_discordInstallPresenceActive)
+        {
+            _discordInstallPresenceActive = true;
+            _discordInstallStartedUtc = now;
+            _lastDiscordInstallPresenceUpdateUtc = DateTime.MinValue;
+            _lastDiscordInstallPhase = null;
+            _lastDiscordInstallProgressBucket = -1;
+            phaseChanged = true;
+        }
+
+        _lastDiscordInstallPhase = phase;
+        _lastDiscordInstallProgressBucket = percentBucket;
+        _lastDiscordInstallPresenceUpdateUtc = now;
+        var percent = Math.Clamp((int)Math.Round(progress.Percent), 0, 99);
+        var details = phase == "download" ? "Downloading Roblox" : "Installing Roblox";
+        var state = phase == "download" ? $"Downloading · {percent}%" : $"Installing · {percent}%";
+        try
+        {
+            await _discordRpc.UpdatePresenceAsync(AppInfo.DiscordApplicationId, details, state,
+                _settings.DiscordShowElapsed ? _discordInstallStartedUtc : null);
+            DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+        }
+        catch (Exception ex) { AppLog.Write("Discord indirme durumu güncellenemedi.", ex); }
+    }
+
+    private async Task FinishDiscordInstallPresenceAsync()
+    {
+        if (!_discordInstallPresenceActive) return;
+        _discordInstallPresenceActive = false;
+        _lastDiscordInstallPhase = null;
+        _lastDiscordInstallProgressBucket = -1;
+        try
+        {
+            await SyncDiscordPresenceAsync(IsRobloxProcessRunning(), _lastResolvedGameTitle);
+        }
+        catch (Exception ex) { AppLog.Write("Discord kurulum sonrası durumu güncellenemedi.", ex); }
+    }
+
+    private async void DiscordRpcSetting_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.EnableDiscordRpc = EnableDiscordRpcCheck.IsChecked == true;
+        _settings.DiscordShowGameName = DiscordShowGameNameCheck.IsChecked == true;
+        _settings.DiscordShowElapsed = DiscordShowElapsedCheck.IsChecked == true;
+        _settings.DiscordShowServerRegion = DiscordShowServerRegionCheck.IsChecked == true;
+        _settings.DiscordShowSpotify = DiscordShowSpotifyCheck.IsChecked == true;
+        _settings.DiscordShowProfile = DiscordShowProfileCheck.IsChecked == true;
+        _settings.DiscordShowPerf = DiscordShowPerfCheck.IsChecked == true;
+        SaveSettingsNow();
+
+        if (_settings.EnableDiscordRpc && !DiscordIpcCodec.IsValidClientId(AppInfo.DiscordApplicationId))
+        {
+            SetStatus("FStrap Discord Application ID geçersiz.");
+        }
+        await PollLiveStateAsync();
+    }
+
+    private async void TestDiscordRpc_Click(object sender, RoutedEventArgs e)
+    {
+        var id = AppInfo.DiscordApplicationId;
+
+        if (!DiscordIpcCodec.IsValidClientId(id))
+        {
+            DiscordRpcStatusText.Text = UiLocalization.Translate("FStrap Discord Application ID geçersiz.");
+            SetStatus(DiscordRpcStatusText.Text);
+            return;
+        }
+
+        DiscordRpcStatusText.Text = UiLocalization.Translate("Discord istemcisine bağlanılıyor...");
+        var ok = await _discordRpc.TestConnectionAsync(id);
+        DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+        SetStatus(_discordRpc.StatusText);
+
+        if (ok && _wasRobloxRunning)
+            await PollLiveStateAsync();
+    }
+}

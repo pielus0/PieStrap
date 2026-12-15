@@ -1,0 +1,529 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using FStrap.Services;
+
+namespace FStrap.Services;
+
+public sealed record InstallProgress(string Status, double Percent);
+
+/// <summary>
+/// Resmi Roblox istemcisini yalnızca Roblox'un kendi sunucularından indirir ve doğrular.
+/// İstemci dosyalarını değiştirmez.
+/// </summary>
+public sealed class RobloxVersionService
+{
+    private const string VersionApi = "https://clientsettings.roblox.com/v2/client-version/WindowsPlayer";
+    private const string CdnBase = "https://setup.rbxcdn.com";
+
+    // Paket adı -> kurulum alt klasörü.
+    // 15 Aralık 2026'da WindowsPlayer üretim manifestindeki tüm ZIP paketleriyle
+    // ve Bloxstrap'in güncel paket klasörleriyle karşılaştırıldı. Roblox bu listeyi
+    // değiştirebilir; bilinmeyen ZIP paketleri uyarıyla atlanır.
+    internal static readonly Dictionary<string, string> PackageMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["RobloxApp.zip"] = "",
+        ["shaders.zip"] = @"shaders\",
+        ["ssl.zip"] = @"ssl\",
+        ["WebView2.zip"] = "",
+        ["WebView2RuntimeInstaller.zip"] = @"WebView2RuntimeInstaller\",
+        ["content-avatar.zip"] = @"content\avatar\",
+        ["content-configs.zip"] = @"content\configs\",
+        ["content-fonts.zip"] = @"content\fonts\",
+        ["content-sky.zip"] = @"content\sky\",
+        ["content-sounds.zip"] = @"content\sounds\",
+        ["content-textures2.zip"] = @"content\textures\",
+        ["content-models.zip"] = @"content\models\",
+        ["content-textures3.zip"] = @"PlatformContent\pc\textures\",
+        ["content-terrain.zip"] = @"PlatformContent\pc\terrain\",
+        ["content-platform-fonts.zip"] = @"PlatformContent\pc\fonts\",
+        ["content-platform-dictionaries.zip"] = @"PlatformContent\pc\shared_compression_dictionaries\",
+        ["extracontent-luapackages.zip"] = @"ExtraContent\LuaPackages\",
+        ["extracontent-translations.zip"] = @"ExtraContent\translations\",
+        ["extracontent-models.zip"] = @"ExtraContent\models\",
+        ["extracontent-textures.zip"] = @"ExtraContent\textures\",
+        ["extracontent-places.zip"] = @"ExtraContent\places\",
+    };
+
+    private const string AppSettingsXml =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n" +
+        "<Settings>\r\n" +
+        "\t<ContentFolder>content</ContentFolder>\r\n" +
+        "\t<BaseUrl>http://www.roblox.com</BaseUrl>\r\n" +
+        "</Settings>\r\n";
+
+    private static readonly Regex VersionGuidPattern = new(@"^version-[0-9a-fA-F]+$", RegexOptions.Compiled);
+
+    private readonly HttpClient _http;
+    private readonly string _versionsRoot;
+
+    /// <summary>Son kurulumda tanınmadığı için atlanan zip paketlerinin adları.</summary>
+    public List<string> Warnings { get; } = new();
+
+    public enum PackageKind { Known, NonArchive, UnknownArchive }
+
+    internal static PackageKind ClassifyPackage(string name) =>
+        PackageMap.ContainsKey(name) ? PackageKind.Known
+        : name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? PackageKind.UnknownArchive
+        : PackageKind.NonArchive;
+
+    private const string SkippedFileName = ".skipped-packages";
+    private readonly string _installLockPath;
+
+    public RobloxVersionService(HttpClient http, string baseDir)
+    {
+        _http = http;
+        _versionsRoot = Path.Combine(baseDir, "Versions");
+        Directory.CreateDirectory(_versionsRoot);
+        _installLockPath = Path.Combine(_versionsRoot, ".fstrap-install.lock");
+    }
+
+    private sealed record ClientVersion(
+        [property: JsonPropertyName("version")] string Version,
+        [property: JsonPropertyName("clientVersionUpload")] string ClientVersionUpload);
+
+    /// <summary>Gerekirse indirir/kurar ve RobloxPlayerBeta.exe yolunu döndürür.</summary>
+    public async Task<string> EnsureLatestInstalledAsync(
+        IProgress<InstallProgress>? progress = null, CancellationToken ct = default)
+    {
+        await using var installLock = await AcquireInstallLockAsync(ct);
+        return await EnsureLatestInstalledCoreAsync(progress, ct);
+    }
+
+    private async Task<FileStream> AcquireInstallLockAsync(CancellationToken ct)
+    {
+        var deadline = DateTimeOffset.UtcNow.AddMinutes(5);
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                return new FileStream(_installLockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException ex) when ((ex.HResult & 0xFFFF) is 32 or 33)
+            {
+                if (DateTimeOffset.UtcNow >= deadline)
+                    throw new TimeoutException("Başka bir Roblox kurulumu kilidi bırakmadı; süre sınırına ulaşıldı.", ex);
+                await Task.Delay(250, ct);
+            }
+        }
+    }
+
+    private async Task<string> EnsureLatestInstalledCoreAsync(
+        IProgress<InstallProgress>? progress, CancellationToken ct)
+    {
+        Warnings.Clear();
+        progress?.Report(new InstallProgress("Sürüm bilgisi alınıyor...", 0));
+
+        ClientVersion? info;
+        try
+        {
+            info = await _http.GetFromJsonAsync<ClientVersion>(VersionApi, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested && ex is HttpRequestException or TaskCanceledException or IOException)
+        {
+            var installedExe = FindInstalledExe();
+            if (installedExe is null)
+                throw new HttpRequestException("Roblox sürüm sunucusuna ulaşılamadı ve kullanılabilecek kurulu bir sürüm bulunamadı.", ex);
+
+            var installedDir = Path.GetDirectoryName(installedExe)!;
+            var skippedFile = Path.Combine(installedDir, SkippedFileName);
+            if (File.Exists(skippedFile))
+                Warnings.AddRange((await File.ReadAllLinesAsync(skippedFile, ct)).Where(l => l.Length > 0));
+            AppLog.Write("Roblox sürüm sunucusuna ulaşılamadı; kurulu sürümle başlatılıyor.", ex);
+            progress?.Report(new InstallProgress("Sunucuya ulaşılamadı; kurulu Roblox sürümü kullanılıyor.", 100));
+            await EnsureWebView2RuntimeAsync(installedDir, progress, ct);
+            return installedExe;
+        }
+
+        if (info is null) throw new InvalidOperationException("Sürüm bilgisi alınamadı.");
+
+        var guid = info.ClientVersionUpload; // "version-xxxxxxxxxxxxxxxx"
+        if (!VersionGuidPattern.IsMatch(guid))
+            throw new InvalidDataException("Beklenmeyen sürüm kimliği alındı.");
+
+        var dir = Path.Combine(_versionsRoot, guid);
+        CleanupStaleDownloadCaches(guid);
+        var marker = Path.Combine(dir, ".complete");
+        var exe = Path.Combine(dir, "RobloxPlayerBeta.exe");
+
+        if (File.Exists(marker) && File.Exists(exe))
+        {
+            var skippedFile = Path.Combine(dir, SkippedFileName);
+            if (File.Exists(skippedFile))
+                Warnings.AddRange((await File.ReadAllLinesAsync(skippedFile, ct)).Where(l => l.Length > 0));
+            await EnsureWebView2RuntimeAsync(dir, progress, ct);
+            progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_InstalledCurrent", info.Version), 100));
+            CleanupOldVersions(guid);
+            return exe;
+        }
+
+        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Directory.CreateDirectory(dir);
+
+        var manifest = await _http.GetStringAsync($"{CdnBase}/{guid}-rbxPkgManifest.txt", ct);
+        var packages = ParseManifest(manifest);
+
+        // Keep verified package archives across cancellation or a failed install so a retry can reuse them.
+        var tmp = Path.Combine(_versionsRoot, ".downloads", guid);
+        Directory.CreateDirectory(tmp);
+
+        var knownPackages = new List<(string Name, string Md5, long Size, string SubDir)>();
+        foreach (var (name, md5, size) in packages)
+        {
+            var kind = ClassifyPackage(name);
+            if (kind == PackageKind.NonArchive)
+            {
+                AppLog.Write($"Manifestte arşiv olmayan paket atlandı: {name}");
+                continue; // RobloxPlayerInstaller.exe gibi yürütülebilir paketler arşiv değildir.
+            }
+            if (kind == PackageKind.UnknownArchive)
+            {
+                // Roblox yeni bir paket eklemiş olabilir. Kurulumu durdurmak yerine paketi indirmeden atla,
+                // kullanıcıyı uyar; istemci dosyası (RobloxPlayerBeta.exe) yoksa kurulum zaten aşağıda başarısız olur.
+                AppLog.Write($"Manifestte tanınmayan zip paketi atlandı: {name}");
+                Warnings.Add(name);
+                continue;
+            }
+            knownPackages.Add((name, md5, size, PackageMap[name]));
+        }
+
+        // Gerçek ilerleme: yalnızca kurulacak (PackageMap'te olan) paketlerin sıkıştırılmış boyutu toplanır.
+        long totalBytes = knownPackages.Sum(p => p.Size);
+        long downloaded = 0;
+        int completed = 0;
+        var clock = Stopwatch.StartNew();
+        var progressLock = new object();
+        try
+        {
+            await Parallel.ForEachAsync(
+                knownPackages,
+                new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct },
+                async (pkg, token) =>
+                {
+                    var zipPath = Path.Combine(tmp, pkg.Name);
+                    if (File.Exists(zipPath))
+                    {
+                        try { VerifyMd5(zipPath, pkg.Md5, pkg.Name); }
+                        catch (InvalidDataException) { File.Delete(zipPath); }
+                    }
+
+                    if (!File.Exists(zipPath))
+                    {
+                        var partialPath = zipPath + ".partial";
+                        await DownloadWithRetriesAsync($"{CdnBase}/{guid}-{pkg.Name}", partialPath, zipPath, pkg.Md5,
+                            pkg.Name, token, n =>
+                        {
+                            var currentBytes = Interlocked.Add(ref downloaded, n);
+                            lock (progressLock)
+                            {
+                                if (clock.ElapsedMilliseconds < 100) return;
+                                clock.Restart();
+                                var doneCount = Volatile.Read(ref completed);
+                                var pct = totalBytes > 0
+                                    ? Math.Min(80, currentBytes * 80.0 / totalBytes)
+                                    : doneCount * 80.0 / Math.Max(1, knownPackages.Count);
+                                var text = totalBytes > 0
+                                    ? UiLocalization.FormatKey("Status_DownloadPackageWithSize", doneCount, knownPackages.Count, pkg.Name, currentBytes / 1048576, totalBytes / 1048576)
+                                    : UiLocalization.FormatKey("Status_DownloadPackage", doneCount, knownPackages.Count, pkg.Name);
+                                progress?.Report(new InstallProgress(text, pct));
+                            }
+                        }, progress, () => totalBytes > 0
+                            ? Math.Min(80, Interlocked.Read(ref downloaded) * 80.0 / totalBytes)
+                            : Volatile.Read(ref completed) * 80.0 / Math.Max(1, knownPackages.Count));
+                    }
+                    else
+                    {
+                        Interlocked.Add(ref downloaded, pkg.Size);
+                    }
+
+                    Interlocked.Increment(ref completed);
+                });
+
+            // All archives are now complete and MD5-verified. If extraction fails, keep them for the next attempt.
+            completed = 0;
+            foreach (var pkg in knownPackages)
+            {
+                ct.ThrowIfCancellationRequested();
+                var zipPath = Path.Combine(tmp, pkg.Name);
+                var pct = 80 + 19.0 * completed / Math.Max(1, knownPackages.Count);
+                progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_ExtractPackage", pkg.Name), pct));
+                ExtractZip(zipPath, Path.Combine(dir, pkg.SubDir.Replace('\\', Path.DirectorySeparatorChar)));
+                Interlocked.Increment(ref completed);
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(dir, "AppSettings.xml"), AppSettingsXml, ct);
+
+            if (!File.Exists(exe))
+                throw new FileNotFoundException("Kurulum tamamlandı ama RobloxPlayerBeta.exe bulunamadı.", exe);
+
+            if (Warnings.Count > 0)
+                await File.WriteAllLinesAsync(Path.Combine(dir, SkippedFileName), Warnings, ct);
+            await File.WriteAllTextAsync(marker, info.Version, ct);
+        }
+        catch
+        {
+            // Yarım kalan kurulumu temizle, bir sonraki açılışta baştan denensin.
+            try { Directory.Delete(dir, recursive: true); } catch { /* yoksay */ }
+            throw;
+        }
+        // WebView2 kurulumu başarısız olursa indirilen istemci silinmez; bir sonraki başlatmada yalnızca bu adım yeniden denenir.
+        await EnsureWebView2RuntimeAsync(dir, progress, ct);
+
+        progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_InstallComplete", info.Version), 100));
+        try { Directory.Delete(tmp, recursive: true); } catch { /* cache cleanup is best-effort */ }
+        CleanupOldVersions(guid);
+        return exe;
+    }
+
+    private static async Task EnsureWebView2RuntimeAsync(
+        string versionDir, IProgress<InstallProgress>? progress, CancellationToken ct)
+    {
+        if (IsWebView2RuntimeInstalled()) return;
+
+        var installer = Path.Combine(versionDir, "WebView2RuntimeInstaller", "MicrosoftEdgeWebview2Setup.exe");
+        if (!File.Exists(installer))
+            throw new FileNotFoundException("WebView2 Runtime bulunamadı ve Roblox paketindeki kurucu eksik.", installer);
+
+        // MD5 yalnızca indirmenin bozulmadığını gösterir; çalıştırmadan önce Microsoft imzası da doğrulanır.
+        AuthenticodeVerifier.EnsureMicrosoftSigned(installer);
+
+        progress?.Report(new InstallProgress("WebView2 Runtime kuruluyor…", 99));
+        var startInfo = new ProcessStartInfo(installer)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(installer)!,
+        };
+        startInfo.ArgumentList.Add("/silent");
+        startInfo.ArgumentList.Add("/install");
+
+        using var process = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("WebView2 Runtime kurucusu başlatılamadı.");
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromMinutes(5));
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new TimeoutException("WebView2 Runtime kurulumu 5 dakika içinde tamamlanmadı.");
+        }
+
+        if (process.ExitCode is not (0 or 3010) || !IsWebView2RuntimeInstalled())
+            throw new InvalidOperationException($"WebView2 Runtime kurulumu tamamlanamadı (çıkış kodu: {process.ExitCode}).");
+    }
+
+    private static bool IsWebView2RuntimeInstalled()
+    {
+        const string clientKey = @"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+        var machinePaths = new[]
+        {
+            $@"SOFTWARE\WOW6432Node\{clientKey}",
+            $@"SOFTWARE\{clientKey}",
+        };
+        foreach (var path in machinePaths)
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(path);
+            if (HasInstalledVersion(key?.GetValue("pv") as string)) return true;
+        }
+
+        using var userKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey($@"Software\{clientKey}");
+        return HasInstalledVersion(userKey?.GetValue("pv") as string);
+    }
+
+    private static bool HasInstalledVersion(string? value) =>
+        Version.TryParse(value, out var version) && version > new Version(0, 0, 0, 0);
+
+    // Çalışan bir Roblox istemcisi varsa hiçbir şey silinmez.
+    private void CleanupOldVersions(string keepGuid)
+    {
+        try
+        {
+            if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) return;
+
+            foreach (var d in Directory.GetDirectories(_versionsRoot))
+            {
+                if (Path.GetFileName(d).Equals(".downloads", StringComparison.OrdinalIgnoreCase)) continue;
+                if (Path.GetFileName(d).Equals(keepGuid, StringComparison.OrdinalIgnoreCase)) continue;
+                try { Directory.Delete(d, recursive: true); } catch { /* yoksay */ }
+            }
+        }
+        catch { /* temizlik başarısız olursa sorun değil */ }
+    }
+
+    private void CleanupStaleDownloadCaches(string keepGuid)
+    {
+        var cacheRoot = Path.Combine(_versionsRoot, ".downloads");
+        if (!Directory.Exists(cacheRoot)) return;
+        foreach (var cacheDir in Directory.GetDirectories(cacheRoot))
+        {
+            if (Path.GetFileName(cacheDir).Equals(keepGuid, StringComparison.OrdinalIgnoreCase)) continue;
+            try { Directory.Delete(cacheDir, recursive: true); }
+            catch (Exception ex) { AppLog.Write("Eski Roblox indirme önbelleği temizlenemedi.", ex); }
+        }
+    }
+
+    // Manifest biçimi: ilk satır "v0", sonra her paket için 4 satır:
+    // ad, md5, sıkıştırılmış boyut, açılmış boyut
+    internal static List<(string Name, string Md5, long Size)> ParseManifest(string text)
+    {
+        var lines = text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+        var result = new List<(string, string, long)>();
+        for (int i = 1; i + 3 < lines.Length; i += 4)
+        {
+            long.TryParse(lines[i + 2].Trim(), out var size);
+            result.Add((lines[i].Trim(), lines[i + 1].Trim(), size));
+        }
+        return result;
+    }
+
+    private async Task DownloadAsync(string url, string path, CancellationToken ct, Action<int>? onBytes = null)
+    {
+        using var resp = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        resp.EnsureSuccessStatusCode();
+        await using var src = await resp.Content.ReadAsStreamAsync(ct);
+        await using var dst = File.Create(path);
+
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await src.ReadAsync(buffer, ct)) > 0)
+        {
+            await dst.WriteAsync(buffer.AsMemory(0, read), ct);
+            onBytes?.Invoke(read);
+        }
+    }
+
+    private async Task DownloadWithRetriesAsync(
+        string url, string partialPath, string finalPath, string expectedMd5, string packageName,
+        CancellationToken ct, Action<int>? onBytes = null,
+        IProgress<InstallProgress>? progress = null, Func<double>? currentPercent = null)
+    {
+        const int maxAttempts = 3;
+        for (var attempt = 1; ; attempt++)
+        {
+            long attemptBytes = 0;
+            try
+            {
+                if (File.Exists(partialPath)) File.Delete(partialPath);
+                await DownloadAsync(url, partialPath, ct, bytes =>
+                {
+                    attemptBytes += bytes;
+                    onBytes?.Invoke(bytes);
+                });
+                VerifyMd5(partialPath, expectedMd5, packageName);
+                File.Move(partialPath, finalPath, overwrite: true);
+                return;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                if (File.Exists(partialPath)) File.Delete(partialPath);
+                throw;
+            }
+            catch (Exception ex) when (attempt < maxAttempts && ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException)
+            {
+                if (attemptBytes > 0) onBytes?.Invoke(-(int)Math.Min(int.MaxValue, attemptBytes));
+                if (File.Exists(partialPath)) File.Delete(partialPath);
+                AppLog.Write($"Paket indirme denemesi {attempt}/{maxAttempts} başarısız: {packageName}", ex);
+                progress?.Report(new InstallProgress(
+                    UiLocalization.FormatKey("Status_RetryingPackage", attempt + 1, maxAttempts, packageName),
+                    currentPercent?.Invoke() ?? 0));
+                await Task.Delay(TimeSpan.FromMilliseconds(500 * Math.Pow(2, attempt - 1)), ct);
+            }
+            catch
+            {
+                if (File.Exists(partialPath)) File.Delete(partialPath);
+                throw;
+            }
+        }
+    }
+
+    /// <summary>Kurulu sürümün etiketini (ör. "version-abc...") yerel olarak okur; kurulu değilse null.</summary>
+    public string? GetInstalledVersion()
+    {
+        try
+        {
+            var dir = new DirectoryInfo(_versionsRoot).GetDirectories()
+                .Where(d => File.Exists(Path.Combine(d.FullName, ".complete")) &&
+                            File.Exists(Path.Combine(d.FullName, "RobloxPlayerBeta.exe")))
+                .OrderByDescending(d => d.LastWriteTimeUtc).FirstOrDefault();
+            if (dir is null) return null;
+            var v = File.ReadAllText(Path.Combine(dir.FullName, ".complete")).Trim();
+            return string.IsNullOrEmpty(v) ? dir.Name : v;
+        }
+        catch { return null; }
+    }
+
+    private string? FindInstalledExe()
+    {
+        try
+        {
+            return new DirectoryInfo(_versionsRoot).GetDirectories()
+                .Where(d => File.Exists(Path.Combine(d.FullName, ".complete")) &&
+                            File.Exists(Path.Combine(d.FullName, "RobloxPlayerBeta.exe")))
+                .OrderByDescending(d => d.LastWriteTimeUtc)
+                .Select(d => Path.Combine(d.FullName, "RobloxPlayerBeta.exe"))
+                .FirstOrDefault();
+        }
+        catch { return null; }
+    }
+
+    public async Task<string> GetLatestVersionAsync(CancellationToken ct = default)
+    {
+        var info = await _http.GetFromJsonAsync<ClientVersion>(VersionApi, ct)
+                   ?? throw new InvalidOperationException("Roblox sürüm bilgisi alınamadı.");
+        return info.Version;
+    }
+
+    /// <summary>Kurulu tüm sürümleri kilit altında siler (Onar). Roblox çalışıyorsa false döner.</summary>
+    public async Task<bool> RemoveAllInstalledAsync(CancellationToken ct = default)
+    {
+        await using var installLock = await AcquireInstallLockAsync(ct);
+        return await Task.Run(() =>
+        {
+            if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) return false;
+            foreach (var d in Directory.GetDirectories(_versionsRoot))
+                Directory.Delete(d, recursive: true);
+            return true;
+        }, ct);
+    }
+
+    private static void VerifyMd5(string path, string expected, string name)
+    {
+        using var md5 = MD5.Create();
+        using var fs = File.OpenRead(path);
+        var actual = Convert.ToHexString(md5.ComputeHash(fs));
+        if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"{name} doğrulanamadı (MD5 uyuşmuyor). İndirme bozuk olabilir.");
+    }
+
+    internal static void ExtractZip(string zipPath, string targetDir)
+    {
+        Directory.CreateDirectory(targetDir);
+        var root = Path.GetFullPath(targetDir);
+
+        using var zip = ZipFile.OpenRead(zipPath);
+        foreach (var entry in zip.Entries)
+        {
+            var rel = entry.FullName.Replace('\\', '/');
+            if (rel.EndsWith('/')) continue; // klasör girişi
+
+            var dest = Path.GetFullPath(Path.Combine(targetDir, rel));
+
+            // Zip-slip koruması: hedef klasörün dışına yazmayı engelle.
+            var relativeDest = Path.GetRelativePath(root, dest);
+            if (Path.IsPathRooted(relativeDest) || relativeDest == ".." ||
+                relativeDest.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                relativeDest.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
+                throw new InvalidDataException($"Güvenli olmayan zip girdisi: {entry.FullName}");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            entry.ExtractToFile(dest, overwrite: true);
+        }
+    }
+}

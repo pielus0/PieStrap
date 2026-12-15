@@ -1,0 +1,447 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using FStrap.Models;
+
+namespace FStrap.Services;
+
+public sealed record FastFlagProfileData(Dictionary<string, object> Flags, List<string> DisabledFlags);
+
+public class FastFlagService
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true
+    };
+
+    private sealed class ManagedFlagFileState
+    {
+        public int Version { get; set; } = 1;
+        public string? ManagedSha256 { get; set; }
+        public List<string> BackupFiles { get; set; } = new();
+    }
+
+    // Roblox, 29 Eylül 2025'ten beri yalnızca "Fast Flag Allowlist"teki anahtarları okur; diğerleri sessizce yok sayılır.
+    // Kaynak: Roblox DevForum duyurusu "Allowlist for local client configuration via Fast Flags" (3966569).
+    // Liste 15 Aralık 2026'da resmi duyuruyla karşılaştırıldı: 18 anahtar (4 geometri, 13 işleme, 1 arayüz).
+    // Roblox listeyi uyarı vermeden değiştirebilir (yeni anahtar eklemekten çok çıkarmayı hedeflediklerini belirtti);
+    // sürüm çıkarmadan önce duyuruyla karşılaştır. İstemci, listeyi kanal başına imzalı olarak da alıyor; bu yerel liste yalnızca
+    // kullanıcıyı etkisiz bayraklar konusunda uyarmak ve yazmamak içindir.
+
+    /// <summary>İzin listesindeki bayraklar ve Roblox'un varsayılan değerleri (yazılmayan bayrak bu değeri kullanır).</summary>
+    public static readonly IReadOnlyDictionary<string, object> Defaults = new Dictionary<string, object>(StringComparer.Ordinal)
+    {
+        // Geometri
+        ["DFIntCSGLevelOfDetailSwitchingDistance"] = 250L,
+        ["DFIntCSGLevelOfDetailSwitchingDistanceL12"] = 500L,
+        ["DFIntCSGLevelOfDetailSwitchingDistanceL23"] = 750L,
+        ["DFIntCSGLevelOfDetailSwitchingDistanceL34"] = 1000L,
+        // İşleme
+        ["FFlagHandleAltEnterFullscreenManually"] = true,
+        ["DFFlagTextureQualityOverrideEnabled"] = false,
+        ["DFIntTextureQualityOverride"] = 3L,
+        ["FIntDebugForceMSAASamples"] = 0L,
+        ["DFFlagDisableDPIScale"] = false,
+        ["FFlagDebugGraphicsPreferD3D11"] = false,
+        ["FFlagDebugSkyGray"] = false,
+        ["DFFlagDebugPauseVoxelizer"] = false,
+        ["DFIntDebugFRMQualityLevelOverride"] = 0L,
+        ["FIntFRMMaxGrassDistance"] = 290L,
+        ["FIntFRMMinGrassDistance"] = 100L,
+        ["FFlagDebugGraphicsPreferVulkan"] = false,
+        ["FFlagDebugGraphicsPreferOpenGL"] = false,
+        // Arayüz
+        ["FIntGrassMovementReducedMotionFactor"] = 5L,
+    };
+
+    public static readonly IReadOnlySet<string> AllowedFlags =
+        new HashSet<string>(Defaults.Keys, StringComparer.Ordinal);
+
+    /// <summary>Adds built-in, allowlist-only graphics presets without replacing user profiles.</summary>
+    public static bool AddRecommendedGameProfiles(AppSettings settings)
+    {
+        settings.FastFlagProfiles ??= new();
+        var added = false;
+
+        Add("Blue Lock Rivals · Akıcı", quality: 11, texture: 2);
+        Add("Jujutsu Shenanigans · Akıcı", quality: 6, texture: 1);
+        return added;
+
+        void Add(string name, long quality, long texture)
+        {
+            if (settings.FastFlagProfiles.Keys.Any(existing =>
+                    string.Equals(existing, name, StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            settings.FastFlagProfiles[name] = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["DFIntDebugFRMQualityLevelOverride"] = quality,
+                ["DFFlagTextureQualityOverrideEnabled"] = true,
+                ["DFIntTextureQualityOverride"] = texture,
+                ["FIntDebugForceMSAASamples"] = 0L,
+                ["FIntFRMMinGrassDistance"] = 0L,
+                ["FIntFRMMaxGrassDistance"] = 0L,
+            };
+            added = true;
+        }
+    }
+
+    /// <summary>Düzenleyicideki "Etiketler" sütunu için.</summary>
+    public static string[] TagsFor(string name) => name switch
+    {
+        _ when name.StartsWith("DFIntCSGLevelOfDetail", StringComparison.Ordinal) => new[] { "Grafik", "LOD" },
+        "FFlagHandleAltEnterFullscreenManually" or "DFFlagDisableDPIScale" => new[] { "Ekran" },
+        "DFFlagTextureQualityOverrideEnabled" or "DFIntTextureQualityOverride" => new[] { "Grafik", "Doku" },
+        "FIntDebugForceMSAASamples" => new[] { "Grafik", "MSAA" },
+        "FFlagDebugGraphicsPreferD3D11" or "FFlagDebugGraphicsPreferVulkan" or "FFlagDebugGraphicsPreferOpenGL"
+            => new[] { "Grafik", "API" },
+        "FFlagDebugSkyGray" => new[] { "Hata ayıklama" },
+        "DFFlagDebugPauseVoxelizer" => new[] { "Hata ayıklama", "Grafik" },
+        "DFIntDebugFRMQualityLevelOverride" => new[] { "Grafik", "Performans" },
+        "FIntFRMMaxGrassDistance" or "FIntFRMMinGrassDistance" => new[] { "Grafik", "Çim" },
+        "FIntGrassMovementReducedMotionFactor" => new[] { "Arayüz", "Çim" },
+        _ => new[] { "Bilinmiyor" },
+    };
+
+    /// <summary>Düzenleyicide yazılan metni bool / tamsayı / ondalık / metin olarak yorumlar.</summary>
+    public static object ParseValue(string text)
+    {
+        var t = text.Trim();
+        if (bool.TryParse(t, out var b)) return b;
+        if (long.TryParse(t, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var l)) return l;
+        if (double.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)) return d;
+        return t;
+    }
+
+    public static string FormatValue(object value) => value switch
+    {
+        bool b => b ? "true" : "false",
+        double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "",
+    };
+
+    /// <summary>settings.json'dan gelen JsonElement değerlerini bool/long/double/string'e çevirir.</summary>
+    public Dictionary<string, object> Normalize(IDictionary<string, object> flags)
+    {
+        var result = new Dictionary<string, object>();
+        foreach (var (key, value) in flags) result[key] = NormalizeValue(value);
+        return result;
+    }
+
+    private static object NormalizeValue(object value)
+    {
+        if (value is int i) return (long)i;
+        if (value is not JsonElement je) return value;
+        switch (je.ValueKind)
+        {
+            case JsonValueKind.True: return true;
+            case JsonValueKind.False: return false;
+            case JsonValueKind.Number: return je.TryGetInt64(out var l) ? (object)l : je.GetDouble();
+            default: return je.ToString();
+        }
+    }
+    /// <summary>Profiles supply the flags that are written at launch.</summary>
+    public Dictionary<string, object> BuildEffectiveFlags(AppSettings settings)
+    {
+        return BuildEffectiveFlags(settings, settings.ActiveFastFlagProfile);
+    }
+
+    public string ResolveProfileForGame(AppSettings settings, string? placeId)
+    {
+        if (!string.IsNullOrWhiteSpace(placeId) && DesktopShortcutService.IsValidPlaceId(placeId) &&
+            settings.GameFastFlagProfiles?.TryGetValue(placeId, out var mapped) == true &&
+            settings.FastFlagProfiles.ContainsKey(mapped))
+            return mapped;
+        return settings.ActiveFastFlagProfile;
+    }
+
+    public Dictionary<string, object> BuildEffectiveFlags(AppSettings settings, string? profileName)
+    {
+        var selected = profileName is not null && settings.FastFlagProfiles.TryGetValue(profileName, out var flags)
+            ? flags : settings.FastFlags;
+        var disabled = profileName is not null && settings.DisabledFastFlagProfiles?.TryGetValue(profileName, out var disabledNames) == true
+            ? new HashSet<string>(disabledNames, StringComparer.Ordinal)
+            : new HashSet<string>(StringComparer.Ordinal);
+        return selected.Where(pair => !disabled.Contains(pair.Key))
+            .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+    }
+
+    /// <summary>İzin listesindeki flag'leri döndürür; diğerlerinin adlarını rejected'a ekler.</summary>
+    public Dictionary<string, object> Filter(Dictionary<string, object> flags, out List<string> rejected)
+    {
+        rejected = new List<string>();
+        var accepted = new Dictionary<string, object>();
+        foreach (var (key, value) in flags)
+        {
+            if (AllowedFlags.Contains(key)) accepted[key] = value;
+            else rejected.Add(key);
+        }
+        return accepted;
+    }
+
+    /// <summary>
+    /// ClientSettings\ClientAppSettings.json dosyasını yönetir; önceden var olan içeriği yedekler.
+    /// İzinli flag yoksa FStrap'ın yönettiği dosyayı kaldırıp özgün içeriği geri yükler.
+    /// </summary>
+    public List<string> ApplyFlags(string executablePath, Dictionary<string, object> flags)
+    {
+        var exeDir = Path.GetDirectoryName(executablePath);
+        if (string.IsNullOrWhiteSpace(exeDir) || !Directory.Exists(exeDir))
+            throw new DirectoryNotFoundException("Geçerli bir uygulama klasörü bulunamadı.");
+
+        var accepted = Filter(flags, out var rejected);
+        var clientSettingsDir = Path.Combine(exeDir, "ClientSettings");
+        var flagFile = Path.Combine(clientSettingsDir, "ClientAppSettings.json");
+
+        if (accepted.Count == 0)
+        {
+            RemoveFlags(executablePath);
+            return rejected;
+        }
+
+        Directory.CreateDirectory(clientSettingsDir);
+        var statePath = GetStatePath(flagFile);
+        var state = LoadManagedState(statePath);
+        if (File.Exists(flagFile) && !IsCurrentManagedFile(flagFile, state))
+            AddBackup(flagFile, state);
+
+        var content = JsonSerializer.Serialize(accepted, JsonOptions);
+        WriteAtomically(flagFile, content);
+        state.ManagedSha256 = ComputeSha256(File.ReadAllBytes(flagFile));
+        WriteAtomically(statePath, JsonSerializer.Serialize(state, JsonOptions));
+        return rejected;
+    }
+
+    /// <summary>FStrap'ın yönettiği FastFlag dosyasını kaldırır ve önceden yedeklenen içeriği geri yükler.</summary>
+    public void RemoveFlags(string executablePath)
+    {
+        var exeDir = Path.GetDirectoryName(executablePath);
+        if (string.IsNullOrWhiteSpace(exeDir) || !Directory.Exists(exeDir))
+            throw new DirectoryNotFoundException("Geçerli bir uygulama klasörü bulunamadı.");
+
+        var flagFile = Path.Combine(exeDir, "ClientSettings", "ClientAppSettings.json");
+        var statePath = GetStatePath(flagFile);
+        if (!File.Exists(statePath)) return; // Sahipliği doğrulayamadığımız kullanıcı dosyasına dokunma.
+
+        var state = LoadManagedState(statePath);
+        if (state.ManagedSha256 is not null && File.Exists(flagFile) && !IsCurrentManagedFile(flagFile, state))
+        {
+            // Kullanıcı FStrap'ın yönettiği dosyayı sonradan düzenlemiş. Değişikliklerine dokunma.
+            File.Delete(statePath);
+            return;
+        }
+
+        var backupPath = FindLatestBackup(flagFile, state);
+        if (backupPath is not null)
+            WriteAtomically(flagFile, File.ReadAllBytes(backupPath));
+        else if (File.Exists(flagFile) && state.ManagedSha256 is not null && IsCurrentManagedFile(flagFile, state))
+            File.Delete(flagFile);
+
+        File.Delete(statePath);
+    }
+
+    private static string GetStatePath(string flagFile) => flagFile + ".fstrap-state.json";
+
+    private static ManagedFlagFileState LoadManagedState(string statePath)
+    {
+        if (!File.Exists(statePath)) return new ManagedFlagFileState();
+        try
+        {
+            var state = JsonSerializer.Deserialize<ManagedFlagFileState>(File.ReadAllText(statePath), JsonOptions);
+            if (state is { Version: 1 })
+            {
+                state.BackupFiles ??= new List<string>();
+                state.BackupFiles = state.BackupFiles.Where(IsSafeBackupName).Distinct(StringComparer.Ordinal).ToList();
+                return state;
+            }
+        }
+        catch (JsonException) { }
+        catch (IOException) { }
+        return new ManagedFlagFileState();
+    }
+
+    private static bool IsSafeBackupName(string name) =>
+        !string.IsNullOrWhiteSpace(name) &&
+        string.Equals(Path.GetFileName(name), name, StringComparison.Ordinal) &&
+        name.StartsWith("ClientAppSettings.json.fstrap-backup-", StringComparison.Ordinal);
+
+    private static bool IsCurrentManagedFile(string flagFile, ManagedFlagFileState state)
+    {
+        if (state.ManagedSha256 is null || !File.Exists(flagFile)) return false;
+        return string.Equals(state.ManagedSha256, ComputeSha256(File.ReadAllBytes(flagFile)), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void AddBackup(string flagFile, ManagedFlagFileState state)
+    {
+        var backupName = $"ClientAppSettings.json.fstrap-backup-{DateTime.UtcNow:yyyyMMddHHmmssfffffff}-{Guid.NewGuid():N}.json";
+        var backupPath = Path.Combine(Path.GetDirectoryName(flagFile)!, backupName);
+        File.Copy(flagFile, backupPath, overwrite: false);
+        state.BackupFiles.Add(backupName);
+    }
+
+    private static string? FindLatestBackup(string flagFile, ManagedFlagFileState state)
+    {
+        for (var i = state.BackupFiles.Count - 1; i >= 0; i--)
+        {
+            var name = state.BackupFiles[i];
+            if (!IsSafeBackupName(name)) continue;
+            var path = Path.Combine(Path.GetDirectoryName(flagFile)!, name);
+            if (File.Exists(path)) return path;
+        }
+        return null;
+    }
+
+    private static string ComputeSha256(byte[] content) => Convert.ToHexString(SHA256.HashData(content));
+
+    private static void WriteAtomically(string path, string content)
+        => WriteAtomically(path, System.Text.Encoding.UTF8.GetBytes(content));
+
+    private static void WriteAtomically(string path, byte[] content)
+    {
+        var tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                stream.Write(content);
+                stream.Flush(flushToDisk: true);
+            }
+            File.Move(tempPath, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+
+    public string FormatFlagsJson(Dictionary<string, object> flags) =>
+        JsonSerializer.Serialize(flags, JsonOptions);
+
+    public string FormatProfileJson(Dictionary<string, object> flags, IEnumerable<string> disabledFlags)
+    {
+        var format = "FStrap.FastFlagProfile";
+        const int version = 1;
+        var disabled = disabledFlags.Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+        return JsonSerializer.Serialize(new { format, version, flags, disabled }, JsonOptions);
+    }
+
+    /// <summary>Reads the versioned FStrap profile format and legacy raw flag objects.</summary>
+    public FastFlagProfileData ParseProfileJson(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("FastFlags JSON bir nesne ({ ... }) olmalıdır.");
+
+        if (root.TryGetProperty("format", out var formatElement))
+        {
+            if (formatElement.GetString() != "FStrap.FastFlagProfile" ||
+                !root.TryGetProperty("version", out var versionElement) || !versionElement.TryGetInt32(out var version) || version != 1 ||
+                !root.TryGetProperty("flags", out var flagsElement))
+                throw new InvalidDataException("Desteklenmeyen FStrap FastFlag profil dosyası.");
+
+            var flags = ParseFlagObject(flagsElement);
+            var disabled = root.TryGetProperty("disabled", out var disabledElement) && disabledElement.ValueKind == JsonValueKind.Array
+                ? disabledElement.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String)
+                    .Select(item => item.GetString()!).Where(name => flags.ContainsKey(name))
+                    .Distinct(StringComparer.Ordinal).ToList()
+                : new List<string>();
+            return new FastFlagProfileData(flags, disabled);
+        }
+
+        return new FastFlagProfileData(ParseFlagObject(root), new List<string>());
+    }
+
+    public Dictionary<string, object> ParseFlagsJson(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        return ParseFlagObject(doc.RootElement);
+    }
+
+    private static Dictionary<string, object> ParseFlagObject(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("FastFlags JSON bir nesne ({ ... }) olmalıdır.");
+        var result = new Dictionary<string, object>();
+        foreach (var prop in root.EnumerateObject())
+        {
+            result[prop.Name] = prop.Value.ValueKind switch
+            {
+                JsonValueKind.True => true,
+                JsonValueKind.False => false,
+                JsonValueKind.Number when prop.Value.TryGetInt64(out var l) => l,
+                JsonValueKind.Number => prop.Value.GetDouble(),
+                _ => prop.Value.ToString()
+            };
+        }
+        return result;
+    }
+
+    /// <summary>İzin listesinde olmayan (Roblox'un yok sayacağı) bayrakları sözlükten temizler.</summary>
+    public static int RemoveIgnoredFlags(IDictionary<string, object> flags)
+    {
+        var ignored = flags.Keys.Where(k => !AllowedFlags.Contains(k)).ToList();
+        foreach (var key in ignored) flags.Remove(key);
+        return ignored.Count;
+    }
+
+    /// <summary>Bir FastFlag profilini doğrulayarak yeniden adlandırır; çakışma veya boş ad durumunda hata döndürür.</summary>
+    public static bool TryRenameProfile(
+        AppSettings settings,
+        string oldName,
+        string newName,
+        out string normalizedNewName,
+        out string error)
+    {
+        var trimmed = newName?.Trim() ?? string.Empty;
+        normalizedNewName = trimmed;
+        if (string.IsNullOrWhiteSpace(trimmed))
+        {
+            error = "Profil adı boş olamaz.";
+            return false;
+        }
+        if (trimmed.Length > 50)
+        {
+            error = "Profil adı en fazla 50 karakter olabilir.";
+            return false;
+        }
+
+        settings.FastFlagProfiles ??= new();
+        if (!settings.FastFlagProfiles.ContainsKey(oldName))
+        {
+            if (string.Equals(settings.ActiveFastFlagProfile, oldName, StringComparison.Ordinal))
+                settings.FastFlagProfiles[oldName] = new(settings.FastFlags);
+            else
+            {
+                error = "Yeniden adlandırılacak profil bulunamadı.";
+                return false;
+            }
+        }
+
+        var duplicate = settings.FastFlagProfiles.Keys.Any(k =>
+            !string.Equals(k, oldName, StringComparison.Ordinal) &&
+            string.Equals(k, trimmed, StringComparison.OrdinalIgnoreCase));
+        if (duplicate)
+        {
+            error = "Bu isimde bir profil zaten var.";
+            return false;
+        }
+
+        if (!string.Equals(oldName, trimmed, StringComparison.Ordinal))
+        {
+            var flags = settings.FastFlagProfiles[oldName];
+            settings.FastFlagProfiles.Remove(oldName);
+            settings.FastFlagProfiles[trimmed] = flags;
+            settings.DisabledFastFlagProfiles ??= new();
+            if (settings.DisabledFastFlagProfiles.Remove(oldName, out var disabled))
+                settings.DisabledFastFlagProfiles[trimmed] = disabled;
+            if (string.Equals(settings.ActiveFastFlagProfile, oldName, StringComparison.Ordinal))
+                settings.ActiveFastFlagProfile = trimmed;
+            settings.GameFastFlagProfiles ??= new();
+            foreach (var placeId in settings.GameFastFlagProfiles.Where(pair => pair.Value == oldName).Select(pair => pair.Key).ToList())
+                settings.GameFastFlagProfiles[placeId] = trimmed;
+        }
+
+        error = string.Empty;
+        return true;
+    }
+}

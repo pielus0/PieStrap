@@ -1,0 +1,35 @@
+<Window x:Class="FStrap.ServerLocationToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="360" SizeToContent="Height" MinHeight="112"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        ShowActivated="False" Topmost="True" AllowsTransparency="True"
+        Background="Transparent" WindowStartupLocation="Manual"
+        MouseLeftButtonUp="Window_MouseLeftButtonUp">
+    <Border Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+            CornerRadius="12" Padding="16" Margin="4">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{DynamicResource AccentBrush}" CornerRadius="2" Margin="0,2,0,2" />
+            <StackPanel Grid.Column="1" Margin="12,0,8,0">
+                <TextBlock Text="{DynamicResource UiText_7D7F51C52A07}" FontSize="10" FontWeight="Bold"
+                           Foreground="{DynamicResource TextMuted}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Image x:Name="CountryFlagImage" Width="28" Height="20" Stretch="UniformToFill"
+                           VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="CountryText" FontSize="17" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="GameText" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                           TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="×" FontSize="18" Foreground="{DynamicResource TextMuted}"
+                       VerticalAlignment="Top" />
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,113 @@
+<Window x:Class="FStrap.SpotifyOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="Manual">
+    <Window.Resources>
+        <Style x:Key="RoundMediaButton" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Foreground" Value="#F4F4F7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Background" Value="#E61B1D24" />
+            <Setter Property="BorderBrush" Value="#80565A66" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Circle" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Circle" Property="Background" Value="#303DBB67" />
+                                <Setter TargetName="Circle" Property="BorderBrush" Value="#7046C878" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Circle" Property="Background" Value="#6046C878" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Circle" Property="Opacity" Value="0.42" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryMediaButton" TargetType="Button" BasedOn="{StaticResource RoundMediaButton}">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Background" Value="#FF1DB954" />
+            <Setter Property="BorderBrush" Value="#FF1DB954" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Circle" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="16">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Circle" Property="Background" Value="#FF35C96A" />
+                                <Setter TargetName="Circle" Property="BorderBrush" Value="#FF35C96A" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Circle" Property="Background" Value="#FF159447" />
+                                <Setter TargetName="Circle" Property="BorderBrush" Value="#FF159447" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Circle" Property="Opacity" Value="0.42" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel x:Name="RootPanel" Background="Transparent"
+                MouseEnter="RootPanel_MouseEnter" MouseLeave="RootPanel_MouseLeave">
+        <Border Background="#D916171D" BorderBrush="#654D4D58" BorderThickness="1"
+                CornerRadius="9" Padding="12,7" Margin="2" MaxWidth="380">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="SpotifyDot" Width="7" Height="7" Fill="#1DB954" Margin="0,0,8,0" />
+                <TextBlock x:Name="TrackText" Text="Spotify" Foreground="#F4F4F7"
+                           FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel x:Name="ControlsPanel" Orientation="Horizontal" HorizontalAlignment="Center"
+                    Margin="0,5,0,2" Visibility="Collapsed">
+            <Button x:Name="PrevButton" Style="{StaticResource RoundMediaButton}"
+                    AutomationProperties.Name="Önceki şarkı" ToolTip="Önceki şarkı" Click="Prev_Click">
+                <Path Data="M6,4 L6,20 M19,4 L8,12 L19,20 Z" Stroke="#E8EAF0"
+                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Fill" />
+            </Button>
+            <Button x:Name="PlayPauseButton" Style="{StaticResource PrimaryMediaButton}"
+                    AutomationProperties.Name="Duraklat veya devam et" ToolTip="Duraklat / Devam et"
+                    Click="PlayPause_Click">
+                <Path x:Name="PlayPauseIcon" Data="M4,2 L14,8 L4,14 Z" Fill="White"
+                      Width="12" Height="13" Stretch="Fill" />
+            </Button>
+            <Button x:Name="NextButton" Style="{StaticResource RoundMediaButton}"
+                    AutomationProperties.Name="Sonraki şarkı" ToolTip="Sonraki şarkı" Click="Next_Click">
+                <Path Data="M18,4 L18,20 M5,4 L16,12 L5,20 Z" Stroke="#E8EAF0"
+                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Fill" />
+            </Button>
+        </StackPanel>
+    </StackPanel>
+</Window>

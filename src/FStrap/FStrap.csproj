@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>FStrap</AssemblyName>
+    <RootNamespace>FStrap</RootNamespace>
+    <ApplicationIcon>Assets\FStrap.ico</ApplicationIcon>
+    <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
+    <Version>0.1.0</Version>
+
+    <!-- Boyut: WPF'in diğer diller için yerelleştirilmiş kaynak klasörlerini paketleme. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\FStrap.ico" />
+    <Resource Include="Assets\ui.en.json" />
+    <EmbeddedResource Include="Assets\PresentMon\PresentMon.exe" LogicalName="FStrap.PresentMon.exe" />
+    <EmbeddedResource Include="Assets\PresentMon\LICENSE.txt" LogicalName="FStrap.PresentMon.LICENSE.txt" />
+  </ItemGroup>
+
+</Project>
+

@@ -1,0 +1,57 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="FStrap"
+           Manufacturer="FStrap"
+           Version="$(var.AppVersion)"
+           UpgradeCode="E94A481B-3C2B-4C2A-8C44-8E2EB7B61E49"
+           Scope="perUser"
+           InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of FStrap is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
+
+    <Property Id="DESKTOPSHORTCUT" Value="0" Secure="yes" />
+    <Property Id="STARTMENUSHORTCUT" Value="1" Secure="yes" />
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+
+    <Feature Id="FStrapFeature" Title="FStrap" Level="1">
+      <ComponentRef Id="FStrapExecutable" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <CustomAction Id="RestorePreviousProtocolHandler" FileRef="FStrapExe" ExeCommand="--unregister" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RestorePreviousProtocolHandler" Before="RemoveFiles" Condition="REMOVE = &quot;ALL&quot;" />
+    </InstallExecuteSequence>
+  </Fragment>
+
+  <Fragment>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="FStrap">
+          <Component Id="FStrapExecutable" Guid="8F3F4EA9-EEBB-4B37-9B0B-91DFB24BA0F4">
+            <File Id="FStrapExe" Source="$(var.AppExePath)" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="FStrapProgramMenuFolder" Name="FStrap">
+        <Component Id="StartMenuShortcut" Guid="4BC72A80-25C8-417B-A16C-F17E004F546B" Condition="STARTMENUSHORTCUT = 1">
+          <Shortcut Id="FStrapStartMenuShortcut" Name="FStrap" Target="[INSTALLFOLDER]FStrap.exe" WorkingDirectory="INSTALLFOLDER" />
+          <RemoveFolder Id="RemoveFStrapProgramMenuFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\FStrap\Installer" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="F25C1448-36EE-4F19-9153-E3B4F4F08396" Condition="DESKTOPSHORTCUT = 1">
+        <Shortcut Id="FStrapDesktopShortcut" Name="FStrap" Target="[INSTALLFOLDER]FStrap.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\FStrap\Installer" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+  </Fragment>
+</Wix>

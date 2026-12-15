@@ -1,0 +1,171 @@
+using System.Diagnostics;
+using FStrap.Models;
+
+namespace FStrap.Services;
+
+public sealed record LiveSessionSnapshot(
+    bool IsRunning,
+    DateTime? StartedAtUtc,
+    TimeSpan Elapsed,
+    string? PlaceId,
+    string? ServerIp,
+    string? FallbackServerIp = null);
+
+/// <summary>
+/// Roblox işleminin çalışıp çalışmadığını ve oturum süresini pasif olarak izler.
+/// İstemciye veya belleğine dokunmaz; günlükleri yalnızca TrackGameActivity açıksa okur.
+/// </summary>
+public static class SessionTrackerService
+{
+    public static DateTime? TryGetRunningRobloxStartUtc()
+    {
+        Process[] processes = Array.Empty<Process>();
+        try
+        {
+            processes = Process.GetProcessesByName("RobloxPlayerBeta");
+            DateTime? earliest = null;
+            foreach (var proc in processes)
+            {
+                try
+                {
+                    if (proc.HasExited) continue;
+                    var startUtc = proc.StartTime.ToUniversalTime();
+                    if (earliest is null || startUtc < earliest.Value)
+                        earliest = startUtc;
+                }
+                catch
+                {
+                    // İşlem kapanmış veya erişim reddedilmiş olabilir.
+                }
+            }
+            return earliest;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            foreach (var proc in processes) proc.Dispose();
+        }
+    }
+
+    public static LiveSessionSnapshot ReadSnapshot(bool trackGameActivity, DateTime? nowUtc = null, bool includeServerIp = false)
+    {
+        var now = nowUtc ?? DateTime.UtcNow;
+        var startedUtc = TryGetRunningRobloxStartUtc();
+        if (startedUtc is null)
+            return new LiveSessionSnapshot(false, null, TimeSpan.Zero, null, null);
+
+        var elapsed = now > startedUtc.Value ? now - startedUtc.Value : TimeSpan.Zero;
+        if (!trackGameActivity && !includeServerIp)
+            return new LiveSessionSnapshot(true, startedUtc, elapsed, null, null);
+
+        ServerInfo? server = null;
+        try
+        {
+            server = ServerRegionService.ReadLatest(startedUtc.Value.AddSeconds(-5));
+        }
+        catch
+        {
+            // Günlük geçici olarak kilitliyse canlı durum yine de gösterilir.
+        }
+
+        return new LiveSessionSnapshot(
+            true,
+            startedUtc,
+            elapsed,
+            trackGameActivity ? server?.PlaceId : null,
+            server?.Ip,
+            server?.FallbackIp);
+    }
+
+    public static bool RecordCompletedSession(
+        AppSettings settings,
+        TimeSpan elapsed,
+        string? placeId,
+        DateTime endedAtUtc)
+    {
+        var seconds = (long)Math.Round(elapsed.TotalSeconds);
+        if (seconds < 5) return false;
+
+        settings.TotalTrackedSeconds += seconds;
+        settings.TotalSessionCount += 1;
+        settings.LastSessionSeconds = seconds;
+        if (DesktopShortcutService.IsValidPlaceId(placeId))
+            settings.LastSessionPlaceId = placeId;
+        settings.LastSessionEndedUtc = endedAtUtc;
+        settings.GameSessions ??= new();
+        settings.GameSessions.Add(new GameSessionRecord
+        {
+            PlaceId = DesktopShortcutService.IsValidPlaceId(placeId) ? placeId : null,
+            StartedAtUtc = endedAtUtc - TimeSpan.FromSeconds(seconds),
+            EndedAtUtc = endedAtUtc,
+            DurationSeconds = seconds
+        });
+        if (settings.GameSessions.Count > 2000)
+            settings.GameSessions.RemoveRange(0, settings.GameSessions.Count - 2000);
+        return true;
+    }
+
+    public static void ResetHistory(AppSettings settings)
+    {
+        settings.TotalTrackedSeconds = 0;
+        settings.TotalSessionCount = 0;
+        settings.LastSessionSeconds = 0;
+        settings.LastSessionPlaceId = null;
+        settings.LastSessionEndedUtc = null;
+        settings.GameSessions = new();
+    }
+
+    public static (long Seconds, int Sessions) GetPeriodTotals(AppSettings settings, DateTime fromUtc, DateTime untilUtc)
+    {
+        var sessions = (settings.GameSessions ?? new()).Select(s => (Record: s, Seconds: OverlapSeconds(s, fromUtc, untilUtc)))
+            .Where(x => x.Seconds > 0).ToList();
+        return (sessions.Sum(s => s.Seconds), sessions.Count);
+    }
+
+    public static IEnumerable<(string? PlaceId, long Seconds, int Sessions)> GetGameTotals(AppSettings settings, DateTime fromUtc, DateTime untilUtc) =>
+        (settings.GameSessions ?? new()).Select(s => (Record: s, Seconds: OverlapSeconds(s, fromUtc, untilUtc)))
+            .Where(x => x.Seconds > 0).GroupBy(x => x.Record.PlaceId)
+            .Select(g => (g.Key, g.Sum(s => s.Seconds), g.Count()))
+            .OrderByDescending(g => g.Item2);
+
+    private static long OverlapSeconds(GameSessionRecord session, DateTime fromUtc, DateTime untilUtc)
+    {
+        var start = session.StartedAtUtc > fromUtc ? session.StartedAtUtc : fromUtc;
+        var end = session.EndedAtUtc < untilUtc ? session.EndedAtUtc : untilUtc;
+        return end > start ? (long)(end - start).TotalSeconds : 0;
+    }
+
+    public static string FormatElapsedClock(TimeSpan elapsed)
+    {
+        if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+        var totalHours = (int)elapsed.TotalHours;
+        return $"{totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+    }
+
+    public static string FormatDurationShort(long totalSeconds)
+    {
+        if (totalSeconds < 60) return UiLocalization.FormatKey("Time_Seconds", Math.Max(0, totalSeconds));
+        var ts = TimeSpan.FromSeconds(totalSeconds);
+        if (ts.TotalHours >= 1)
+        {
+            var hours = (int)ts.TotalHours;
+            return ts.Minutes > 0
+                ? UiLocalization.FormatKey("Time_HoursMinutes", hours, ts.Minutes)
+                : UiLocalization.FormatKey("Time_Hours", hours);
+        }
+        return UiLocalization.FormatKey("Time_Minutes", ts.Minutes);
+    }
+
+    public static string? FormatSessionSummary(AppSettings settings, string? lastGameTitle)
+    {
+        if (settings.TotalSessionCount <= 0) return null;
+
+        var lastDuration = FormatDurationShort(settings.LastSessionSeconds);
+        var totalDuration = FormatDurationShort(settings.TotalTrackedSeconds);
+        var gamePart = !string.IsNullOrWhiteSpace(lastGameTitle) ? $"{lastGameTitle} ({lastDuration})" : lastDuration;
+        return UiLocalization.FormatKey("Status_SessionSummary", gamePart, totalDuration, settings.TotalSessionCount);
+    }
+}

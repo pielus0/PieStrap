@@ -1,0 +1,16 @@
+<Window x:Class="FStrap.PingOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="Manual">
+    <Border Background="#D916171D" BorderBrush="#654D4D58" BorderThickness="1"
+            CornerRadius="9" Padding="12,7" Margin="2">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#70E39A" Margin="0,0,8,0" />
+            <TextBlock x:Name="PingText" Text="FPS: …" ToolTip="{DynamicResource UiText_2EE7211F9AB6}" Foreground="#F4F4F7"
+                       FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+    </Border>
+</Window>

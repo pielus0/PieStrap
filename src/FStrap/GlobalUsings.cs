@@ -1,0 +1,10 @@
+global using System.IO;
+global using System.Net.Http;
+global using Application = System.Windows.Application;
+global using Brush = System.Windows.Media.Brush;
+global using Clipboard = System.Windows.Clipboard;
+global using Color = System.Windows.Media.Color;
+global using ColorConverter = System.Windows.Media.ColorConverter;
+global using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+global using MessageBox = System.Windows.MessageBox;
+global using TextBox = System.Windows.Controls.TextBox;

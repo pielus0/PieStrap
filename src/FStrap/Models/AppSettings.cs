@@ -1,0 +1,86 @@
+namespace FStrap.Models;
+
+public class AppSettings
+{
+    public bool ApplyFastFlagsOnLaunch { get; set; } = true;
+
+    /// <summary>İlk 30 sn içinde hata koduyla kapanan istemciyi yeniden başlat (en çok 5). Varsayılan: kapalı.</summary>
+    public bool AutoRestartOnCrash { get; set; }
+
+    /// <summary>Oyun adı/simgesi için Roblox'un herkese açık API'lerine istek at. Varsayılan: açık.</summary>
+    public bool FetchGameInfo { get; set; } = true;
+
+    /// <summary>Read local Roblox session logs for the recent-games list.</summary>
+    public bool TrackGameActivity { get; set; } = true;
+
+    public string Theme { get; set; } = "Gece";
+    public string AccentColor { get; set; } = "Mor";
+    public string Language { get; set; } = "tr";
+
+    /// <summary>İlk açılış karşılama ekranı tamamlandı mı?</summary>
+    public bool FirstRunCompleted { get; set; }
+
+    /// <summary>Only save Roblox usernames locally when the user opts in. Never stores passwords or session cookies.</summary>
+    public bool SaveAccountNames { get; set; }
+    public List<string> SavedAccountNames { get; set; } = new();
+
+    /// <summary>Roblox istemcisinin kurulacağı kök klasör. Boşsa %LOCALAPPDATA%\FStrap kullanılır.</summary>
+    public string? InstallDir { get; set; }
+
+    /// <summary>Açıkça izin verilirse sunucu IP'si ipinfo.io'ya sorulup konum gösterilir. Varsayılan: kapalı.</summary>
+    public bool LookupServerLocation { get; set; }
+
+    /// <summary>Show an OCR-read FPS overlay while Roblox is running. Disabled by default.</summary>
+    public bool ShowPingOverlay { get; set; }
+    public string PingOverlayPosition { get; set; } = "BottomLeft";
+
+    public bool ShowSpotifySongToast { get; set; }
+    public bool ShowSpotifyOverlay { get; set; }
+    public string SpotifyOverlayPosition { get; set; } = "TopLeft";
+    public bool SpotifyOverlayControls { get; set; } = true;
+
+    public Dictionary<string, object> FastFlags { get; set; } = new()
+    {
+        ["FFlagDebugGraphicsPreferD3D11"] = true
+    };
+
+    public string ActiveFastFlagProfile { get; set; } = "Varsayılan";
+    public Dictionary<string, Dictionary<string, object>> FastFlagProfiles { get; set; } = new();
+    /// <summary>FastFlags that remain in a profile but are not written to Roblox.</summary>
+    public Dictionary<string, List<string>> DisabledFastFlagProfiles { get; set; } = new();
+    /// <summary>Place ID to FastFlag profile name; absent entries use the currently selected profile.</summary>
+    public Dictionary<string, string> GameFastFlagProfiles { get; set; } = new();
+
+    /// <summary>Ana ekranda "Oynamaya devam et" listesinin üstüne sabitlenen favori oyunların place numaraları.</summary>
+    public List<string> FavoritePlaceIds { get; set; } = new();
+
+    /// <summary>Ana sayfada canlı Roblox durumu ve oturum süresi özetini göster. Varsayılan: açık.</summary>
+    public bool ShowLiveStatus { get; set; } = true;
+
+    /// <summary>Show Windows notifications for launcher events.</summary>
+    public bool EnableNotifications { get; set; } = true;
+
+    public long TotalTrackedSeconds { get; set; }
+    public int TotalSessionCount { get; set; }
+    public long LastSessionSeconds { get; set; }
+    public string? LastSessionPlaceId { get; set; }
+    public DateTime? LastSessionEndedUtc { get; set; }
+    public List<GameSessionRecord> GameSessions { get; set; } = new();
+
+    /// <summary>Oynanan oyunu yerel Discord masaüstü istemcisine IPC üzerinden bildirir. Varsayılan: kapalı.</summary>
+    public bool EnableDiscordRpc { get; set; }
+    public bool DiscordShowGameName { get; set; } = true;
+    public bool DiscordShowElapsed { get; set; } = true;
+    public bool DiscordShowServerRegion { get; set; }
+    public bool DiscordShowSpotify { get; set; }
+    public bool DiscordShowProfile { get; set; }
+    public bool DiscordShowPerf { get; set; }
+}
+
+public sealed class GameSessionRecord
+{
+    public string? PlaceId { get; set; }
+    public DateTime StartedAtUtc { get; set; }
+    public DateTime EndedAtUtc { get; set; }
+    public long DurationSeconds { get; set; }
+}

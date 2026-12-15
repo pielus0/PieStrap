@@ -1,0 +1,196 @@
+﻿# FStrap
+
+**FStrap** is an independent Windows launcher that downloads, verifies, and starts the official Roblox client. It brings installation, FastFlag settings, recently played experiences, and session tools together in one WPF desktop app.
+
+> FStrap is not developed, published, or supported by Roblox Corporation. It does not modify the Roblox client, inject code into it, or interfere with anti-cheat systems.
+
+## Features
+
+- Finds the current Roblox version, downloads required packages, verifies them against the manifest's MD5 values, and extracts them to a local version folder.
+- Can register `roblox-player:` and `roblox:` links to open with FStrap. The previous handler is backed up and restored when FStrap is unregistered.
+- Manages supported FastFlags through settings cards or an advanced editor, with profiles, search, JSON import/export, and automatic saving.
+- Lists recently played experiences from Roblox logs, with options to join, pin favorites, and create desktop shortcuts.
+- Shows download progress, the installed version, live game status, and a local session summary.
+- Reads Spotify playback through the Windows media session, shows an album-art toast for new tracks, and offers an optional on-screen overlay with playback controls.
+- Includes optional integrations such as Discord Rich Presence, an FPS/ping display, server location, and experience names and icons. Some features are off by default.
+- Provides tools to open log folders and create diagnostic reports.
+
+## Installation and use
+
+1. Run `FStrap-Setup.exe` from the project's `dist` folder.
+2. Open FStrap after installation. The protocol registration needed to launch Roblox links from a browser is configured by the installer. If needed, you can also register it with `FStrap.exe --register`.
+3. Click **Play** in FStrap or launch an experience from the Roblox website. The client may need to download its packages the first time.
+4. Change settings and FastFlags in the app. Changes are saved locally.
+
+To remove FStrap's protocol registration, run `FStrap.exe --unregister`. This restores the previous link handler. Starting the app without arguments opens its main window.
+
+## Requirements
+
+- Windows 10 (build 19041) or later, x64
+- Internet access to download Roblox client packages and use online features such as experience information
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build the project
+
+The default `FStrap.exe` build includes the .NET runtime. The framework-dependent build requires the .NET 10 Desktop Runtime on the target machine.
+
+## Build and test
+
+Open PowerShell in this directory (`fstap/fstrap`):
+
+```powershell
+# Single-file app with .NET included, plus the setup wizard
+./build.ps1
+
+# Smaller app; .NET 10 Desktop Runtime must be installed on the target machine
+./build.ps1 -FrameworkDependent
+
+# Source archive without build output folders
+./build.ps1 -SourceZip
+
+# Tests
+dotnet test ./tests/FStrap.Tests/FStrap.Tests.csproj
+```
+
+The default build requires the .NET 10 SDK and downloads WiX Toolset 5.0.2 to a temporary tools folder. Internet access is therefore needed the first time the installer is packaged. `-FrameworkDependent` creates only the app; it does not create the setup wizard.
+
+| Output | Description |
+| --- | --- |
+| `publish/FStrap.exe` | Single-file app with the .NET runtime included |
+| `dist/FStrap-Setup.exe` | Windows setup wizard containing the app |
+| `publish-fd/FStrap.exe` | Smaller app created with `-FrameworkDependent` |
+| `dist/FStrap-src-<version>.zip` | Source archive created with `-SourceZip` |
+
+The `<Version>` field in `src/FStrap/FStrap.csproj` is the single source of the app version. If `publish/FStrap.exe` is running during a build, the new app is written to a folder such as `publish-next`.
+
+The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and manual runs. On Windows, it builds the app and setup wizard and publishes them in an artifact named `FStrap`.
+
+## Privacy and security
+
+- Client packages are checked against the MD5 values in the Roblox manifest. ZIP paths are validated to prevent extraction outside the target folder.
+- If the WebView2 installer needs to run, its Windows Authenticode signature is checked and must be from Microsoft.
+- FStrap does not read account cookies or `.ROBLOSECURITY`. It does not modify Roblox client files.
+- Client packages are downloaded from Roblox infrastructure. When experience names and icons are enabled, only the public place ID is sent to Roblox API endpoints; no session cookie or account information is sent.
+- Server location lookup is off by default. If enabled, ipinfo.io is used to estimate location from the IP address.
+- Diagnostic reports mask the Windows username. Roblox's latest log is included only with user approval; it may contain a user ID or server IP address.
+- Spotify track details and available album art are read from the local Windows media session and displayed locally by FStrap.
+- The FPS/ping display is off by default. OCR processes screenshots locally in memory and does not normally save them. Setting `FSTRAP_OCR_DEBUG=1` writes debug screenshots and OCR text to `%LOCALAPPDATA%\FStrap\logs\ocr-debug`.
+- FastFlags are restricted to Roblox's allowlist. Since Roblox may change the list, compare `FastFlagService.AllowedFlags` with the current list periodically.
+
+## Data locations
+
+App data is stored under the current Windows user's `%LOCALAPPDATA%\FStrap` folder. Roblox versions are in `Versions`, logs in `logs`, and experience/icon cache in `cache`. Settings and FastFlag profiles are stored locally as JSON.
+
+## Project structure
+
+```text
+src/FStrap/        WPF desktop app and services
+installer/         WiX package and WPF setup wizard
+tests/             Automated tests
+assets/            App and installer assets
+.github/workflows/ CI build and artifact workflow
+build.ps1          Local build and packaging script
+```
+
+## License and trademarks
+
+FStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [`LICENSE`](LICENSE) for the full terms. The bundled PresentMon component retains its separate MIT license and Intel copyright notice in `src/FStrap/Assets/PresentMon/LICENSE.txt`. Roblox and its logos are trademarks of their respective owners. FStrap is an independent project.
+
+---
+
+# FStrap (Türkçe)
+
+**FStrap**, Roblox'un resmi Windows istemcisini indirip doğrulayan ve başlatan bağımsız bir masaüstü başlatıcısıdır. Kurulum, FastFlag ayarları, son oynanan oyunlar ve oturum araçlarını tek bir WPF uygulamasında toplar.
+
+> FStrap, Roblox Corporation tarafından geliştirilmez, yayımlanmaz veya desteklenmez. Roblox istemcisini değiştirmez; istemciye kod enjekte etmez ve anti-cheat sistemlerine müdahale etmez.
+
+## Özellikler
+
+- Güncel Roblox sürümünü bulur; gerekli paketleri indirir, manifestteki MD5 değerleriyle doğrular ve yerel sürüm klasörüne açar.
+- `roblox-player:` ve `roblox:` bağlantılarını FStrap ile açılacak şekilde kaydedebilir. Önceki bağlantı işleyicisi yedeklenir ve FStrap kaydı kaldırıldığında geri yüklenir.
+- Desteklenen FastFlag'leri ayar kartları veya gelişmiş düzenleyici üzerinden yönetir. Profiller, arama, JSON içe/dışa aktarma ve otomatik kaydetme sunar.
+- Roblox günlüklerinden son oynanan oyunları listeler; oyuna katılma, favorileri sabitleme ve masaüstü kısayolu oluşturma seçenekleri sunar.
+- İndirme ilerlemesini, kurulu sürümü, canlı oyun durumunu ve yerel oturum özetini gösterir.
+- Spotify bilgisini Windows medya oturumundan okur; yeni şarkılarda albüm kapaklı bildirim gösterir ve isteğe bağlı ekranda oynatma kontrolleri sunar.
+- Discord Rich Presence, FPS/ping göstergesi, sunucu konumu, oyun adı ve simgesi gibi isteğe bağlı entegrasyonlar içerir. Bazı özellikler varsayılan olarak kapalıdır.
+- Günlük klasörlerini açma ve tanılama raporu oluşturma araçları sağlar.
+
+## Kurulum ve kullanım
+
+1. Projenin `dist` klasöründeki `FStrap-Setup.exe` dosyasını çalıştırın.
+2. Kurulumdan sonra FStrap'i açın. Roblox bağlantılarını tarayıcıdan başlatmak için gereken protokol kaydını kurulum sihirbazı yapılandırır. Gerekirse `FStrap.exe --register` komutuyla da kayıt yapabilirsiniz.
+3. FStrap'teki **Oyna** düğmesini kullanın veya Roblox web sitesinden bir oyun başlatın. İlk açılışta istemci paketlerinin indirilmesi gerekebilir.
+4. Ayarları ve FastFlag'leri uygulamadan değiştirin. Değişiklikler yerel olarak kaydedilir.
+
+FStrap'in protokol kaydını kaldırmak için `FStrap.exe --unregister` komutunu çalıştırın. Önceki bağlantı işleyicisi geri yüklenir. Uygulamayı argümansız açmak ana pencereyi gösterir.
+
+## Gereksinimler
+
+- Windows 10 (19041 derlemesi) veya üzeri, x64
+- Roblox istemci paketlerini indirmek ve oyun bilgisi gibi çevrimiçi özellikleri kullanmak için internet bağlantısı
+- Projeyi derlemek için [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+
+Varsayılan `FStrap.exe` derlemesi .NET çalışma zamanını içerir. Framework-dependent derleme hedef bilgisayarda .NET 10 Desktop Runtime bulunmasını gerektirir.
+
+## Derleme ve test
+
+PowerShell'i bu klasörde (`fstap/fstrap`) açın:
+
+```powershell
+# .NET dahil tek dosyalı uygulama ve kurulum sihirbazı
+./build.ps1
+
+# Daha küçük uygulama; hedef bilgisayarda .NET 10 Desktop Runtime kurulu olmalı
+./build.ps1 -FrameworkDependent
+
+# Derleme çıktısı klasörleri olmadan kaynak arşivi
+./build.ps1 -SourceZip
+
+# Testler
+dotnet test ./tests/FStrap.Tests/FStrap.Tests.csproj
+```
+
+Varsayılan derleme .NET 10 SDK'ya ek olarak WiX Toolset 5.0.2'yi geçici araç klasörüne indirir. Bu nedenle kurulum paketini ilk kez oluştururken internet bağlantısı gerekir. `-FrameworkDependent` yalnızca uygulamayı üretir; kurulum sihirbazını üretmez.
+
+| Çıktı | Açıklama |
+| --- | --- |
+| `publish/FStrap.exe` | .NET çalışma zamanı dahil tek dosyalı uygulama |
+| `dist/FStrap-Setup.exe` | Uygulamayı içeren Windows kurulum sihirbazı |
+| `publish-fd/FStrap.exe` | `-FrameworkDependent` ile oluşturulan küçük uygulama |
+| `dist/FStrap-src-<version>.zip` | `-SourceZip` ile oluşturulan kaynak arşivi |
+
+Uygulama sürümünün tek kaynağı `src/FStrap/FStrap.csproj` içindeki `<Version>` alanıdır. Derleme sırasında `publish/FStrap.exe` çalışıyorsa yeni uygulama `publish-next` benzeri bir klasöre yazılır.
+
+GitHub Actions iş akışı `main` dalına push, pull request ve elle çalıştırma durumlarında testleri çalıştırır. Windows üzerinde uygulama ve kurulum sihirbazını derleyip `FStrap` adlı artifact olarak yayımlar.
+
+## Gizlilik ve güvenlik
+
+- İstemci paketleri Roblox manifestindeki MD5 değerleriyle denetlenir. ZIP yolları, hedef klasör dışına çıkarma yapılmasını önlemek için doğrulanır.
+- WebView2 kurucusunun çalıştırılması gerekirse Windows Authenticode imzası denetlenir ve imzanın Microsoft'a ait olması beklenir.
+- FStrap hesap çerezlerini veya `.ROBLOSECURITY` verisini okumaz. Roblox istemci dosyalarını değiştirmez.
+- İstemci paketleri Roblox altyapısından indirilir. Oyun adı ve simgesi özelliği açıkken yalnızca herkese açık place numarası Roblox API uç noktalarına gönderilir; oturum çerezi veya hesap bilgisi gönderilmez.
+- Sunucu konumu sorgusu varsayılan olarak kapalıdır. Etkinleştirilirse IP adresinden yaklaşık konum belirlemek için ipinfo.io kullanılır.
+- Tanılama raporlarında Windows kullanıcı adı maskelenir. Roblox'un son günlüğü yalnızca kullanıcı onaylarsa eklenir; günlük kullanıcı numarası veya sunucu IP adresi içerebilir.
+- Spotify şarkı bilgisi ve mevcut albüm kapağı yerel Windows medya oturumundan okunur; FStrap içinde yerel olarak gösterilir.
+- FPS/ping göstergesi varsayılan olarak kapalıdır. OCR ekran görüntülerini yerel bellekte işler ve normal kullanımda kaydetmez. `FSTRAP_OCR_DEBUG=1` ayarlanırsa hata ayıklama görüntüleri ve OCR metni `%LOCALAPPDATA%\FStrap\logs\ocr-debug` konumuna yazılır.
+- FastFlag'ler Roblox'un izin listesiyle sınırlandırılır. Roblox listeyi değiştirebileceğinden `FastFlagService.AllowedFlags` değerini güncel listeyle düzenli olarak karşılaştırın.
+
+## Veri konumları
+
+Uygulama verileri geçerli Windows kullanıcısının `%LOCALAPPDATA%\FStrap` klasöründe tutulur. Roblox sürümleri `Versions`, günlükler `logs`, oyun ve simge önbelleği `cache` altındadır. Ayarlar ve FastFlag profilleri yerel JSON dosyalarında saklanır.
+
+## Proje yapısı
+
+```text
+src/FStrap/        WPF masaüstü uygulaması ve servisler
+installer/         WiX paketi ve WPF kurulum sihirbazı
+tests/             Otomatik testler
+assets/            Uygulama ve kurulum varlıkları
+.github/workflows/ CI derleme ve artifact iş akışı
+build.ps1          Yerel derleme ve paketleme betiği
+```
+
+## Lisans ve marka
+
+FStrap, GNU General Public License v3.0 only (GPL-3.0-only) ile lisanslanmıştır; lisansın tam metni için [`LICENSE`](LICENSE) dosyasına bakın. Pakete dahil PresentMon bileşeni, `src/FStrap/Assets/PresentMon/LICENSE.txt` dosyasındaki ayrı MIT lisansı ve Intel telif bildirimiyle dağıtılır. Roblox ve logoları ilgili sahiplerinin ticari markalarıdır. FStrap bağımsız bir projedir.
+
+
+

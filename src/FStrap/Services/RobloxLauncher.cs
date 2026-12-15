@@ -1,0 +1,120 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+
+namespace FStrap.Services;
+
+public static class RobloxLauncher
+{
+    private static readonly Regex PlaceIdInRobloxUri = new(
+        @"(?:^|[?&+])placeId(?:=|:)(?<id>[0-9]{1,20})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+    /// <summary>
+    /// Oyuna girmeden masaüstü uygulamasını açan resmi başlatma bağlantısı. Roblox'un kendi başlatıcısı
+    /// da bunu RobloxPlayerBeta.exe'ye ilk argüman olarak verir.
+    /// </summary>
+    public const string DesktopAppUri = "roblox-player:1+launchmode:app";
+
+    public static bool IsRobloxUri(string value) =>
+        value.Length is > 0 and <= 8192 &&
+        (value.StartsWith("roblox-player:", StringComparison.OrdinalIgnoreCase) ||
+         value.StartsWith("roblox:", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Extracts a placeId from Roblox's protocol launch URI, including nested launcher URLs.</summary>
+    public static bool TryGetPlaceId(string uri, out string placeId)
+    {
+        placeId = string.Empty;
+        if (!IsRobloxUri(uri)) return false;
+
+        string decoded;
+        try { decoded = Uri.UnescapeDataString(uri); }
+        catch (UriFormatException) { decoded = uri; }
+        var match = PlaceIdInRobloxUri.Match(decoded);
+        if (!match.Success || !DesktopShortcutService.IsValidPlaceId(match.Groups["id"].Value)) return false;
+        placeId = match.Groups["id"].Value;
+        return true;
+    }
+
+    /// <summary>Resmi istemciyi, verilen bağlantıyı olduğu gibi argüman yaparak başlatır; beklemez (kabuk kullanılmaz).</summary>
+    public static void Start(string robloxExe, string uri)
+    {
+        var psi = new ProcessStartInfo(robloxExe)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(robloxExe)!,
+        };
+        psi.ArgumentList.Add(uri);
+        Process.Start(psi)?.Dispose();
+    }
+
+    /// <summary>Starts the client and waits until its main window appears or startup ends, keeping launch coordination in effect.</summary>
+    public static async Task StartAndWaitForMainWindowAsync(
+        string robloxExe, string uri, CancellationToken cancellationToken = default)
+    {
+        var psi = new ProcessStartInfo(robloxExe)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(robloxExe)!,
+        };
+        psi.ArgumentList.Add(uri);
+        using var process = Process.Start(psi)
+            ?? throw new InvalidOperationException("Roblox işlemi başlatılamadı.");
+
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(45);
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                process.Refresh();
+                if (process.HasExited || process.MainWindowHandle != IntPtr.Zero) return;
+            }
+            catch (InvalidOperationException) { return; }
+            await Task.Delay(100, cancellationToken);
+        }
+    }
+
+    /// <summary>Başlatır ve ilk 30 sn içinde hata koduyla kapanırsa yeniden dener (yalnızca kullanıcı açtıysa).</summary>
+    public static async Task StartWithCrashRecoveryAsync(
+        string robloxExe, string uri, Action<string>? report = null, CancellationToken cancellationToken = default)
+    {
+        const int maxRetries = 5;
+        var retries = 0;
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var psi = new ProcessStartInfo(robloxExe)
+            {
+                UseShellExecute = false,
+                WorkingDirectory = Path.GetDirectoryName(robloxExe)!,
+            };
+            psi.ArgumentList.Add(uri);
+            using var process = Process.Start(psi)
+                ?? throw new InvalidOperationException("Roblox işlemi başlatılamadı.");
+
+            report?.Invoke(retries == 0 ? UiLocalization.Translate("Roblox açılıyor...")
+                : UiLocalization.FormatKey("Status_RobloxRestarted", retries, maxRetries));
+            var exited = process.WaitForExitAsync(cancellationToken);
+            var startupWindow = Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+            if (await Task.WhenAny(exited, startupWindow) != exited)
+            {
+                report?.Invoke("Roblox çalışıyor.");
+                return;
+            }
+
+            await exited;
+            if (process.ExitCode == 0)
+            {
+                report?.Invoke("Roblox kapatıldı.");
+                return;
+            }
+
+            AppLog.Write($"Roblox erken kapandı (çıkış kodu {process.ExitCode}).");
+            if (retries >= maxRetries)
+                throw new InvalidOperationException("Roblox art arda 5 kez erken kapandı. Yeniden başlatma sınırına ulaşıldı.");
+
+            retries++;
+            report?.Invoke(UiLocalization.FormatKey("Status_RobloxRetryScheduled", retries, maxRetries));
+            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+        }
+    }
+}

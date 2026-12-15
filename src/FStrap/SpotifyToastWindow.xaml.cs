@@ -1,0 +1,62 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using FStrap.Services;
+
+namespace FStrap;
+
+public partial class SpotifyToastWindow : Window
+{
+    private readonly DispatcherTimer _dismissTimer = new() { Interval = TimeSpan.FromSeconds(6) };
+
+    public SpotifyToastWindow(SpotifyTrackInfo track)
+    {
+        var settings = new FStrap.Models.AppSettings();
+        try { settings = new SettingsService().Load(); } catch { }
+        UiLocalization.SetLanguage(settings.Language);
+        InitializeComponent();
+
+        HeaderText.Text = UiLocalization.Translate("SPOTIFY · ŞİMDİ ÇALIYOR");
+        TitleText.Text = track.Title;
+        ArtistText.Text = string.IsNullOrWhiteSpace(track.Artist) ? "Spotify" : track.Artist;
+        SetArtwork(track.Artwork);
+
+        _dismissTimer.Tick += (_, _) => Close();
+        Loaded += (_, _) =>
+        {
+            var workArea = SystemParameters.WorkArea;
+            Left = workArea.Right - ActualWidth - 18;
+            Top = workArea.Bottom - ActualHeight - 18;
+            _dismissTimer.Start();
+        };
+        Closed += (_, _) => _dismissTimer.Stop();
+    }
+
+    private void Window_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => Close();
+
+    private void SetArtwork(byte[]? bytes)
+    {
+        if (bytes is not { Length: > 0 }) return;
+
+        try
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.DecodePixelWidth = 128;
+            bitmap.StreamSource = stream;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            ArtworkImage.Source = bitmap;
+            ArtworkImage.Visibility = Visibility.Visible;
+            ArtworkPlaceholder.Visibility = Visibility.Collapsed;
+        }
+        catch
+        {
+            // Keep the music-note placeholder when artwork is not a supported image.
+        }
+    }
+}

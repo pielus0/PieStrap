@@ -1,0 +1,1686 @@
+{
+  "UiText_C82F40F3557E": {
+    "tr": "‹ Ayarlar",
+    "en": "‹ Settings"
+  },
+  "UiText_459E05551E83": {
+    "tr": "✓: Roblox bu bayrağı okur. ✕: izin listesinde yok, yok sayılır.",
+    "en": "✓: Roblox reads this flag. ✕: not allowlisted and ignored."
+  },
+  "UiText_F675597E4975": {
+    "tr": "Açıkken son oyunlar yerel günlüklerden okunur ve oturum süreleri kaydedilir. Kapalıyken günlükler okunmaz, oyun geçmişi gizlenir ve yeni oturum süreleri kaydedilmez. Canlı durum açıksa süre yalnızca ekranda görünür.",
+    "en": "When enabled, recent games are read from local logs and session times are saved. When disabled, logs are not read, game history is hidden, and new session times are not saved. If live status is enabled, elapsed time is shown on screen only."
+  },
+  "UiText_1019F1C70416": {
+    "tr": "Alt+Enter ile tam ekran",
+    "en": "Fullscreen with Alt+Enter"
+  },
+  "UiText_F463B54275F3": {
+    "tr": "Ana sayfa",
+    "en": "Home"
+  },
+  "UiText_E746A093D4DB": {
+    "tr": "Ana sayfada canlı oturum durumu ve süre özetini göster",
+    "en": "Show live session status and elapsed time on the home page"
+  },
+  "UiText_80AD54AD05FA": {
+    "tr": "Ayarlar",
+    "en": "Settings"
+  },
+  "UiText_B893EAC52E01": {
+    "tr": "Aydınlatma voxelizer güncellemelerini duraklatır; ışıklandırma donmuş görünebilir.",
+    "en": "Pauses lighting voxelizer updates; lighting may appear frozen."
+  },
+  "UiText_A21926647C52": {
+    "tr": "Ayrıntılı modellerin uzakta hangi kalitede görüneceğini belirler (dört LOD mesafesi, varsayılanın yüzdesi olarak ölçeklenir).",
+    "en": "Sets the quality of detailed models at a distance (four LOD distances, scaled as a percentage of the default)."
+  },
+  "UiText_5D7CEEE51BFC": {
+    "tr": "Bağlantı durumu",
+    "en": "Connection status"
+  },
+  "UiText_E4837DAA1DE3": {
+    "tr": "Bağlantı yönlendirme",
+    "en": "Protocol routing"
+  },
+  "UiText_788ED0399E53": {
+    "tr": "Başla",
+    "en": "Get started"
+  },
+  "UiText_E3BE9E7303E9": {
+    "tr": "Başlamadan önce iki tercihini belirle. Bunları daha sonra Ayarlar'dan değiştirebilirsin.",
+    "en": "Choose two preferences before you begin. You can change them later in Settings."
+  },
+  "UiText_D4EB0C708A98": {
+    "tr": "Başlatma profili",
+    "en": "Launch profile"
+  },
+  "UiText_6AB9125E6BE9": {
+    "tr": "Bayrak adı (ör. FIntDebugForceMSAASamples)",
+    "en": "Flag name (e.g. FIntDebugForceMSAASamples)"
+  },
+  "UiText_2E8799D1DD66": {
+    "tr": "Bayrak adına göre ara",
+    "en": "Search by flag name"
+  },
+  "UiText_71CCE9906507": {
+    "tr": "Bayrakları kopyala",
+    "en": "Copy flags"
+  },
+  "UiText_155E57E97D48": {
+    "tr": "Bir sorunu incelemek veya paylaşmak için günlük klasörlerini aç.",
+    "en": "Open log folders to investigate or share an issue."
+  },
+  "UiText_98C35AD8D82F": {
+    "tr": "Bu uygulamada desteklenmeyen istemci kontrolleri",
+    "en": "Client controls not supported by this app"
+  },
+  "UiText_DBAE8F75BC8C": {
+    "tr": "Burada olmayan izinli bayraklar için Düzenleyici sekmesini kullan. Değişiklikler otomatik kaydedilir.",
+    "en": "Use the Editor tab for allowlisted flags not shown here. Changes are saved automatically."
+  },
+  "UiText_491D82B4A84D": {
+    "tr": "Çim hareketi katsayısı",
+    "en": "Grass movement factor"
+  },
+  "UiText_79A01729F59B": {
+    "tr": "Çimin hareketini azaltır veya ölçekler. Roblox varsayılanı 5'tir; etkisi sürüme göre değişebilir.",
+    "en": "Reduces or scales grass movement. Roblox default is 5; behavior may vary by version."
+  },
+  "UiText_4CFA2B03D54B": {
+    "tr": "Değer",
+    "en": "Value"
+  },
+  "UiText_7A1A7FB38FEA": {
+    "tr": "Değer: true / false / sayı / metin",
+    "en": "Value: true / false / number / text"
+  },
+  "UiText_6429BDF5B92D": {
+    "tr": "Devre dışı.",
+    "en": "Disabled."
+  },
+  "UiText_BC7C35B40883": {
+    "tr": "Direct3D 11",
+    "en": "Direct3D 11"
+  },
+  "UiText_053BC65874AD": {
+    "tr": "Discord",
+    "en": "Discord"
+  },
+  "UiText_8D16E8ABEEBD": {
+    "tr": "Discord bağlantısını test et",
+    "en": "Test Discord connection"
+  },
+  "UiText_855E169EAE01": {
+    "tr": "Discord Rich Presence",
+    "en": "Discord Rich Presence"
+  },
+  "UiText_9E1ADCA439C6": {
+    "tr": "Discord'da FStrap ve oyun etkinliğini göster",
+    "en": "Show FStrap and game activity on Discord"
+  },
+  "UiText_382045325AA6": {
+    "tr": "Doku kalitesini geçersiz kıl",
+    "en": "Override texture quality"
+  },
+  "UiText_E931846C8906": {
+    "tr": "Doku kalitesini oyun ayarından bağımsız sabitler.",
+    "en": "Sets texture quality independently of the in-game setting."
+  },
+  "UiText_5F1149BAFEB0": {
+    "tr": "Dosyalar indirilip doğrulanır.",
+    "en": "Files are downloaded and verified."
+  },
+  "UiText_75CC478C8199": {
+    "tr": "DPI ölçeklemeyi devre dışı bırak",
+    "en": "Disable DPI scaling"
+  },
+  "UiText_5B3372E0FCAF": {
+    "tr": "Düşük (1)",
+    "en": "Low (1)"
+  },
+  "UiText_019417E721DC": {
+    "tr": "Düzenleyici (gelişmiş)",
+    "en": "Editor (advanced)"
+  },
+  "UiText_F560A85F28C0": {
+    "tr": "Ekle",
+    "en": "Add"
+  },
+  "UiText_5802BEA08A21": {
+    "tr": "En düşük (0)",
+    "en": "Lowest (0)"
+  },
+  "UiText_0C27CEEA56E6": {
+    "tr": "En düşük kalite",
+    "en": "Lowest quality"
+  },
+  "UiText_7C360A998138": {
+    "tr": "En son resmi sürüm, oyunda Oyna'ya bastığında otomatik indirilip doğrulanır.",
+    "en": "The latest official version is downloaded and verified when you click Play in a game."
+  },
+  "UiText_AB09389D7283": {
+    "tr": "En yüksek kalite",
+    "en": "Highest quality"
+  },
+  "UiText_0783C66129C4": {
+    "tr": "Entegrasyonlar",
+    "en": "Integrations"
+  },
+  "UiText_966C5A04BA17": {
+    "tr": "Eski haline döndür",
+    "en": "Restore previous handler"
+  },
+  "UiText_A35CE1958F52": {
+    "tr": "Etiketler",
+    "en": "Tags"
+  },
+  "UiText_DE9131310413": {
+    "tr": "Etkin",
+    "en": "Enabled"
+  },
+  "UiText_4D82243B243B": {
+    "tr": "Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken FStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.",
+    "en": "When enabled, it shows your game while Roblox is running and FStrap activity while Roblox is closed in the Discord desktop app. It does not modify Roblox or access account data."
+  },
+  "UiText_028DE728F702": {
+    "tr": "Etkinlik",
+    "en": "Activity"
+  },
+  "UiText_2F9EB98BF83A": {
+    "tr": "Etkinlik takibini etkinleştir",
+    "en": "Enable activity tracking"
+  },
+  "UiText_7861789F7F39": {
+    "tr": "Etkinlik, hesaplar ve dış uygulama bağlantıları.",
+    "en": "Activity, accounts, and external app connections."
+  },
+  "UiText_AF4A1944ED59": {
+    "tr": "FastFlags",
+    "en": "FastFlags"
+  },
+  "UiText_13E9F8C058C9": {
+    "tr": "Favoriler",
+    "en": "Favorites"
+  },
+  "UiText_073E87999F47": {
+    "tr": "FPS sınırını aşma, Snap Tap ve telemetri engelleme Roblox istemcisi veya sistem ayarlarını değiştirir; bu uygulama bunları değiştirmez.",
+    "en": "FPS unlockers, Snap Tap, and telemetry blocking modify the Roblox client or system settings; this app does not change them."
+  },
+  "UiText_7A3B9060C118": {
+    "tr": "FRM kalite düzeyini sabitler (1–21). Düzey sınırlarını Roblox sürümleri değiştirebilir.",
+    "en": "Locks the FRM quality level (1–21). Roblox may change the supported range between versions."
+  },
+  "UiText_C15979DA05F6": {
+    "tr": "FStrap",
+    "en": "FStrap"
+  },
+  "UiText_144C9C5632F8": {
+    "tr": "FSTRAP",
+    "en": "FSTRAP"
+  },
+  "UiText_BEA238659DC8": {
+    "tr": "FStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.",
+    "en": "FStrap's Discord app is ready. Its Application ID is built in; you don't need to enter one."
+  },
+  "UiText_5CD2DADDE8AB": {
+    "tr": "FStrap klasörünü aç",
+    "en": "Open FStrap folder"
+  },
+  "UiText_A6B424197386": {
+    "tr": "FStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.",
+    "en": "Personalize FStrap's colors. Changes apply immediately and are saved."
+  },
+  "UiText_2C8D0B298162": {
+    "tr": "FStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.",
+    "en": "FStrap is not affiliated with, endorsed, or supported by Roblox Corporation."
+  },
+  "UiText_4ADB6B3E07D3": {
+    "tr": "FStrap'e hoş geldin",
+    "en": "Welcome to FStrap"
+  },
+  "UiText_745BBE741C7D": {
+    "tr": "FStrap'i varsayılan yap",
+    "en": "Set FStrap as default"
+  },
+  "UiText_0C031D6B6351": {
+    "tr": "FStrap'in FastFlag'leri yönetmesine izin ver",
+    "en": "Allow FStrap to manage FastFlags"
+  },
+  "UiText_FBD6F37ACAE4": {
+    "tr": "Gece",
+    "en": "Night"
+  },
+  "UiText_DBD65EC963A1": {
+    "tr": "Gece mavisi",
+    "en": "Midnight Blue"
+  },
+  "UiText_407F2891E4B9": {
+    "tr": "Geçen oturum süresini göster",
+    "en": "Show elapsed session time"
+  },
+  "UiText_0F1322006DC9": {
+    "tr": "Genel",
+    "en": "General"
+  },
+  "UiText_FFB87E87948E": {
+    "tr": "Gökyüzü dokusunu düz griye çevirir.",
+    "en": "Replaces the sky texture with solid gray."
+  },
+  "UiText_17CDF5C24D62": {
+    "tr": "Gökyüzünü gri yap (hata ayıklama)",
+    "en": "Make sky gray (debug)"
+  },
+  "UiText_8A12EAC5BF88": {
+    "tr": "Gölge/işleme kalitesi (FRM) geçersiz kıl",
+    "en": "Override shadow/rendering quality (FRM)"
+  },
+  "UiText_461AF90E2417": {
+    "tr": "Görüntü",
+    "en": "Graphics"
+  },
+  "UiText_E1B0AF0C144D": {
+    "tr": "Görünüm",
+    "en": "Appearance"
+  },
+  "UiText_68808A8E1DF1": {
+    "tr": "Görünüm ve vurgu rengini değiştir",
+    "en": "Change appearance and accent color"
+  },
+  "UiText_3C19EB00F949": {
+    "tr": "Grafik API'si",
+    "en": "Graphics API"
+  },
+  "UiText_BF6531D30A81": {
+    "tr": "Güncelle",
+    "en": "Update"
+  },
+  "UiText_A007ACC25E60": {
+    "tr": "Günlükler",
+    "en": "Logs"
+  },
+  "UiText_21E8A8B67488": {
+    "tr": "Hakkında",
+    "en": "About"
+  },
+  "UiText_F0261245DC2C": {
+    "tr": "Hazır profiller yalnızca Roblox'un izin verdiği grafik FastFlag'lerini ayarlar, grafik API'sini varsayılanda bırakır ve tüm oyunlara uygulanır. Oyun içi efekt ayarlarını değiştirmez.",
+    "en": "Presets only change graphics FastFlags allowed by Roblox, leave the graphics API at its default, and apply to all games. They do not change in-game effect settings."
+  },
+  "UiText_86BB45E59294": {
+    "tr": "Hazır.",
+    "en": "Ready."
+  },
+  "UiText_074E464DC790": {
+    "tr": "Hazırlanıyor…",
+    "en": "Preparing…"
+  },
+  "UiText_FB27891E177E": {
+    "tr": "Henüz favori oyunun yok. Yukarıya oyun sayfası bağlantısı veya Place ID ekle.",
+    "en": "You don't have any favorite games yet. Add a game link or Place ID above."
+  },
+  "UiText_462B895A99AF": {
+    "tr": "Hesap verilerine dokunulmaz.",
+    "en": "Account data is never accessed."
+  },
+  "UiText_C606B41925C4": {
+    "tr": "Hesaplar ve oyun geçmişi",
+    "en": "Accounts and play history"
+  },
+  "UiText_72278748133A": {
+    "tr": "İptal",
+    "en": "Cancel"
+  },
+  "UiText_7F8DBC77CDA7": {
+    "tr": "İsim",
+    "en": "Name"
+  },
+  "UiText_B59E5AEE95C9": {
+    "tr": "İsteğe bağlı olarak en fazla beş kullanıcı adını bu cihazda sakla. Parola ve oturum bilgisi kaydedilmez.",
+    "en": "Optionally save up to five usernames on this device. Passwords and session data are never saved."
+  },
+  "UiText_0664D398ABCA": {
+    "tr": "İzin listesinde olmayan (✕) tüm bayrakları bu profilden kaldırır",
+    "en": "Removes all flags not on the allowlist (✕) from this profile"
+  },
+  "UiText_0868BBB343D2": {
+    "tr": "İzinli bayrak ekle:",
+    "en": "Add allowlisted flag:"
+  },
+  "UiText_EE0BD921A01B": {
+    "tr": "JSON'u dışa aktar",
+    "en": "Export JSON"
+  },
+  "UiText_505ABE074C96": {
+    "tr": "JSON'u içe aktar",
+    "en": "Import JSON"
+  },
+  "UiText_B88019AA289E": {
+    "tr": "Kaldır",
+    "en": "Remove"
+  },
+  "UiText_68680A91D48E": {
+    "tr": "Kapalıyken Roblox'a hiçbir FastFlag yazılmaz. Ayarların silinmez, yalnızca uygulanmaz.",
+    "en": "When disabled, no FastFlags are written to Roblox. Your settings are kept, but not applied."
+  },
+  "UiText_EA58319A77C5": {
+    "tr": "Katıl",
+    "en": "Join"
+  },
+  "UiText_C1FE2ECDFF02": {
+    "tr": "Kaydet",
+    "en": "Save"
+  },
+  "UiText_F87BC77B0D33": {
+    "tr": "Kaydet ve Roblox'u başlat",
+    "en": "Save and launch Roblox"
+  },
+  "UiText_7E3D1D721773": {
+    "tr": "Kenar yumuşatma düzeyini zorlar. Varsayılan: Roblox kendi ayarını kullanır.",
+    "en": "Forces an anti-aliasing level. Default: Roblox uses its own setting."
+  },
+  "UiText_4AF72691C17E": {
+    "tr": "Kısayol",
+    "en": "Shortcut"
+  },
+  "UiText_0928DF97F360": {
+    "tr": "Klasörü değiştir…",
+    "en": "Change folder…"
+  },
+  "UiText_FCD294735FBD": {
+    "tr": "Konumu göster (IP adresi ipinfo.io servisine gönderilir)",
+    "en": "Show location (the IP address is sent to ipinfo.io)"
+  },
+  "UiText_586CB38CBC5C": {
+    "tr": "Kömür",
+    "en": "Charcoal"
+  },
+  "UiText_A50FFD433308": {
+    "tr": "Kullanıcı adlarını bu cihazda kaydet",
+    "en": "Save usernames on this device"
+  },
+  "UiText_A6A1927C4A90": {
+    "tr": "Kurulum klasörü",
+    "en": "Install folder"
+  },
+  "UiText_4C1ECB3825F9": {
+    "tr": "Liste yalnızca kullanıcı adlarını hatırlatır; hesabı otomatik değiştirmez. Roblox.com hesap menüsünden seçip oyunu Oyna ile başlat.",
+    "en": "The list only stores usernames as a reminder; it does not switch accounts. Choose an account on Roblox.com, then start a game with Play."
+  },
+  "UiText_C0D5F4DE1EB3": {
+    "tr": "Masaüstüne oyun kısayolu oluştur",
+    "en": "Create desktop game shortcut"
+  },
+  "UiText_BE17D3159785": {
+    "tr": "Mavi",
+    "en": "Blue"
+  },
+  "UiText_9D40C320587F": {
+    "tr": "Model ayrıntısı",
+    "en": "Model detail"
+  },
+  "UiText_748E3369A213": {
+    "tr": "Mor",
+    "en": "Purple"
+  },
+  "UiText_55D0E0E85646": {
+    "tr": "Motor ayarları",
+    "en": "Engine settings"
+  },
+  "UiText_7508529141BF": {
+    "tr": "MSAA örnek sayısı",
+    "en": "MSAA sample count"
+  },
+  "UiText_129771E43A1E": {
+    "tr": "Onar / yeniden kur",
+    "en": "Repair / reinstall"
+  },
+  "UiText_28A0EC0B7B0F": {
+    "tr": "OpenGL",
+    "en": "OpenGL"
+  },
+  "UiText_0926873E8262": {
+    "tr": "Orta (2)",
+    "en": "Medium (2)"
+  },
+  "UiText_D6F606901467": {
+    "tr": "Oturum geçmişini sıfırla",
+    "en": "Reset session history"
+  },
+  "UiText_18BB8686781F": {
+    "tr": "Oyna",
+    "en": "Play"
+  },
+  "UiText_F9ECCC7F44F2": {
+    "tr": "Oynamaya devam et",
+    "en": "Continue playing"
+  },
+  "UiText_4B79E3AA4D04": {
+    "tr": "Oyun adını Discord'da göster (kapalıysa yalnızca 'Roblox' görünür)",
+    "en": "Show the game name on Discord (otherwise only 'Roblox' is shown)"
+  },
+  "UiText_6495E819253F": {
+    "tr": "Oyun adını ve simgesini göster (Roblox'un herkese açık API'lerine istek gönderir)",
+    "en": "Show game names and icons (sends requests to Roblox's public APIs)"
+  },
+  "UiText_3B17C556BDA1": {
+    "tr": "Oyun sayfası bağlantısı veya Place ID. Oyun Roblox tarafından katılırken yüklenir.",
+    "en": "Game page link or Place ID. Roblox loads the game when you join."
+  },
+  "UiText_0E87ECD7FFFD": {
+    "tr": "Oyunlar günlük oluşunca burada görünür. Tarayıcıdan Oyna'ya bastığında da listeye eklenir.",
+    "en": "Games appear here when a log is created. Clicking Play in your browser also adds a game to this list."
+  },
+  "UiText_9975E80EA0A3": {
+    "tr": "Oyunu ekle",
+    "en": "Add game"
+  },
+  "UiText_8790E351462F": {
+    "tr": "Profil:",
+    "en": "Profile:"
+  },
+  "UiText_8232FD448FEE": {
+    "tr": "Profili sil",
+    "en": "Delete profile"
+  },
+  "UiText_48E242838E93": {
+    "tr": "Resmi istemci Roblox sunucularından indirilir.",
+    "en": "The official client is downloaded from Roblox servers."
+  },
+  "UiText_6F2791E2FAFD": {
+    "tr": "Resmi Roblox istemcisini aç",
+    "en": "Open the official Roblox client"
+  },
+  "UiText_0ACAB0CF2619": {
+    "tr": "Roblox",
+    "en": "Roblox"
+  },
+  "UiText_D466164A5EF7": {
+    "tr": "Roblox açıkken geçen süreyi ve izin verildiyse tahmini sunucu bölgesini gösterir; kapandığında yerel oturum sayacını günceller.",
+    "en": "Shows elapsed time and, if allowed, the estimated server region while Roblox is running; updates the local session counter when it closes."
+  },
+  "UiText_A8B685F6B365": {
+    "tr": "Roblox başlatılıyor",
+    "en": "Starting Roblox"
+  },
+  "UiText_7F9B6DD172DA": {
+    "tr": "Roblox bir sonraki açıldığında kullanılacak kayıtlı FastFlags profili",
+    "en": "Saved FastFlags profile to use next time Roblox starts"
+  },
+  "UiText_B63389569B00": {
+    "tr": "Roblox günlük klasörünü aç",
+    "en": "Open Roblox logs folder"
+  },
+  "UiText_B4158DBC3EF2": {
+    "tr": "Roblox hesapları",
+    "en": "Roblox accounts"
+  },
+  "UiText_E4FC47B4EC42": {
+    "tr": "Roblox hesaplarını yönet",
+    "en": "Manage Roblox accounts"
+  },
+  "UiText_36B4B26201C1": {
+    "tr": "Roblox ilk 30 saniyede hata koduyla kapanırsa otomatik yeniden başlat (en çok 5 kez)",
+    "en": "Automatically restart Roblox if it exits with an error in the first 30 seconds (up to 5 times)"
+  },
+  "UiText_54E37B57345B": {
+    "tr": "Roblox istemcisi",
+    "en": "Roblox client"
+  },
+  "UiText_5870CB3AE8F3": {
+    "tr": "Roblox istemcisinin kurulacağı klasör",
+    "en": "Folder for the Roblox client"
+  },
+  "UiText_4203F63E99A6": {
+    "tr": "Roblox kullanıcı adı",
+    "en": "Roblox username"
+  },
+  "UiText_7052B9C1E065": {
+    "tr": "Roblox okuyor",
+    "en": "Roblox reads"
+  },
+  "UiText_EC59B1A5D4A3": {
+    "tr": "Roblox oyun sayfası bağlantısını veya Place ID numarasını gir",
+    "en": "Enter a Roblox game link or Place ID"
+  },
+  "UiText_F6F4ED753CFF": {
+    "tr": "Roblox Player ve başlatıcı işlemlerini kapatır",
+    "en": "Closes Roblox Player and launcher processes"
+  },
+  "UiText_7D7F51C52A07": {
+    "tr": "ROBLOX SUNUCU KONUMU",
+    "en": "ROBLOX SERVER LOCATION"
+  },
+  "UiText_2264435C3BD0": {
+    "tr": "Roblox sürümü denetleniyor",
+    "en": "Checking Roblox version"
+  },
+  "UiText_A70A97399A9E": {
+    "tr": "Roblox varsayılanı açıktır. Kapatırsan Alt+Enter ile tam ekrana geçilmez.",
+    "en": "Enabled by default in Roblox. When disabled, Alt+Enter won't switch to fullscreen."
+  },
+  "UiText_D9F0A2DA3DFF": {
+    "tr": "Roblox'a yalnızca place numarası gönderilir; CDN alan adı Google veya Cloudflare DNS-over-HTTPS ile çözülür. Hesap bilgisi gönderilmez; sonuçlar bu bilgisayarda önbelleğe alınır.",
+    "en": "Only the place ID is sent to Roblox. The CDN hostname is resolved through Google or Cloudflare DNS-over-HTTPS. No account data is sent; results are cached on this device."
+  },
+  "UiText_A1C2A81CEFF5": {
+    "tr": "Roblox'u başlat",
+    "en": "Launch Roblox"
+  },
+  "UiText_5C9E5759AB15": {
+    "tr": "Roblox'u kapat",
+    "en": "Close Roblox"
+  },
+  "UiText_CD8F0C36A779": {
+    "tr": "Roblox'u şimdi kur / güncelle",
+    "en": "Install / update Roblox now"
+  },
+  "UiText_ADAFD1CE2252": {
+    "tr": "Roblox'un resmi istemcisini yalnızca Roblox'un kendi sunucularından indirir. İstemciye enjeksiyon yapmaz, belleği değiştirmez, anti-cheat'e müdahale etmez ve hesap verilerine dokunmaz.",
+    "en": "Downloads the official Roblox client only from Roblox servers. It does not inject into or modify the client, interfere with anti-cheat, or access account data."
+  },
+  "UiText_89CABDE30570": {
+    "tr": "Roblox'un tercih edeceği işleme arayüzü. Yeniden başlatma gerekir.",
+    "en": "The rendering API Roblox should prefer. Restart required."
+  },
+  "UiText_F183B200255B": {
+    "tr": "Roblox'un yazdığı günlükten son bağlanılan sunucunun IP adresi okunur. İstemciye dokunulmaz.",
+    "en": "Reads the last connected server's IP from a Roblox log. The client is not modified."
+  },
+  "UiText_0D338697728F": {
+    "tr": "Roblox'un yerel yapılandırmada resmi olarak izin verdiği FastFlag'ler",
+    "en": "FastFlags officially allowed by Roblox in local configuration"
+  },
+  "UiText_DFD12EE38484": {
+    "tr": "Seç…",
+    "en": "Browse…"
+  },
+  "UiText_51E6B45CACC0": {
+    "tr": "Seçili adı sil",
+    "en": "Remove selected name"
+  },
+  "UiText_35981808E52E": {
+    "tr": "Silmek için kayıtlı kullanıcı adını seç",
+    "en": "Select a saved username to remove it"
+  },
+  "UiText_A7CBA4E7C8BF": {
+    "tr": "Son sunucuyu göster",
+    "en": "Show last server"
+  },
+  "UiText_F4A6EBDF98CB": {
+    "tr": "Sorun giderme",
+    "en": "Troubleshooting"
+  },
+  "UiText_3D209B0E9095": {
+    "tr": "Sunucu bilgisi",
+    "en": "Server information"
+  },
+  "UiText_D4D195A0CF17": {
+    "tr": "Sürüm, sistem ve kurulum bilgilerini tek bir zip dosyasına toplar. Kullanıcı adın yollardan ve günlüklerden maskelenir.",
+    "en": "Collects version, system, and install details in a single ZIP file. Your username is masked in paths and logs."
+  },
+  "UiText_DE87EF7A6988": {
+    "tr": "Tanılama raporu",
+    "en": "Diagnostic report"
+  },
+  "UiText_6A977619B36F": {
+    "tr": "Tanılama raporunu dışa aktar…",
+    "en": "Export diagnostic report…"
+  },
+  "UiText_39D397823938": {
+    "tr": "Tarayıcı yönlendirmesi denetleniyor",
+    "en": "Checking browser routing"
+  },
+  "UiText_FC3ABAEAAC1F": {
+    "tr": "Tarayıcıdaki “Oyna” bağlantılarını FStrap üzerinden aç",
+    "en": "Open browser Play links through FStrap"
+  },
+  "UiText_D5DF3708BC68": {
+    "tr": "Tema",
+    "en": "Theme"
+  },
+  "UiText_5A77365B2692": {
+    "tr": "Turuncu",
+    "en": "Orange"
+  },
+  "UiText_F43A65AD8268": {
+    "tr": "Tümü",
+    "en": "All"
+  },
+  "UiText_69F6BBC48D61": {
+    "tr": "Tümünü sil",
+    "en": "Delete all"
+  },
+  "UiText_006AC77B363E": {
+    "tr": "Varsayılan",
+    "en": "Default"
+  },
+  "UiText_A6BE4B9E4AC2": {
+    "tr": "Voxelizer'ı duraklat (hata ayıklama)",
+    "en": "Pause voxelizer (debug)"
+  },
+  "UiText_858E76097487": {
+    "tr": "Vurgu rengi",
+    "en": "Accent color"
+  },
+  "UiText_45A6D68350E3": {
+    "tr": "Windows ekran ölçeklemesinin Roblox'a uygulanmasını kapatır.",
+    "en": "Prevents Windows display scaling from being applied to Roblox."
+  },
+  "UiText_249D06C9FC28": {
+    "tr": "Yeni ekle",
+    "en": "Add new"
+  },
+  "UiText_A7BB8F9DCEB5": {
+    "tr": "Yeni profil",
+    "en": "New profile"
+  },
+  "UiText_0E6910B2CDC1": {
+    "tr": "Yeni profil adı",
+    "en": "New profile name"
+  },
+  "UiText_2DE7525D280C": {
+    "tr": "Yeniden adlandır",
+    "en": "Rename"
+  },
+  "UiText_7C0BC10DD2E7": {
+    "tr": "Yeşil",
+    "en": "Green"
+  },
+  "UiText_FB6C0686813B": {
+    "tr": "Yok sayılanlar",
+    "en": "Ignored"
+  },
+  "UiText_5289D5FFE0EA": {
+    "tr": "Yok sayılanları temizle",
+    "en": "Clear ignored"
+  },
+  "UiText_80293299EB53": {
+    "tr": "Yüksek (3)",
+    "en": "High (3)"
+  },
+  "UiText_705CF66058DB": {
+    "tr": "Vulkan",
+    "en": "Vulkan"
+  },
+  "UiText_A048E6409080": {
+    "tr": "1x",
+    "en": "1x"
+  },
+  "UiText_B595B214B5D4": {
+    "tr": "2x",
+    "en": "2x"
+  },
+  "UiText_AC74F8AB5B24": {
+    "tr": "4x",
+    "en": "4x"
+  },
+  "UiText_08D31CF5C3C9": {
+    "tr": "8x",
+    "en": "8x"
+  },
+  "UiText_78152F3FEC16": {
+    "tr": "Dil",
+    "en": "Language"
+  },
+  "UiText_0F8B5CB2E84B": {
+    "tr": "Türkçe",
+    "en": "Türkçe"
+  },
+  "UiText_BA118BF7FC9C": {
+    "tr": "English",
+    "en": "English"
+  },
+  "UiText_2C68139ACA01": {
+    "tr": "Çalışan Roblox işlemi bulunamadı.",
+    "en": "No Roblox process is running."
+  },
+  "UiText_259E997B3AE1": {
+    "tr": "Roblox tamamen kapatıldı.",
+    "en": "Roblox was fully closed."
+  },
+  "UiText_24D213B76113": {
+    "tr": "Roblox kapatılamadı",
+    "en": "Could not close Roblox"
+  },
+  "UiText_307B9DC7912D": {
+    "tr": "Hata",
+    "en": "Error"
+  },
+  "UiText_CF2B6866B2C1": {
+    "tr": "Roblox çalışıyor",
+    "en": "Roblox is running"
+  },
+  "UiText_80FBBE3FF5CC": {
+    "tr": "Oturum özeti",
+    "en": "Session summary"
+  },
+  "UiText_FAE16B17E8BD": {
+    "tr": "Roblox kapalı",
+    "en": "Roblox is closed"
+  },
+  "UiText_58F24300599D": {
+    "tr": "Kayıtlı oturum geçmişi zaten boş.",
+    "en": "The saved session history is already empty."
+  },
+  "UiText_B046A7E3847B": {
+    "tr": "Oturum geçmişi sıfırlandı.",
+    "en": "Session history was reset."
+  },
+  "UiText_B9687A524ECB": {
+    "tr": "FStrap Discord Application ID geçersiz.",
+    "en": "The FStrap Discord Application ID is invalid."
+  },
+  "UiText_DCA8B42ED328": {
+    "tr": "Discord istemcisine bağlanılıyor...",
+    "en": "Connecting to Discord..."
+  },
+  "UiText_B50AFD0C85BB": {
+    "tr": "Discord istemcisine bağlanıldı.",
+    "en": "Connected to the Discord client."
+  },
+  "UiText_04414590DA16": {
+    "tr": "Discord'a bağlanılamadı: ",
+    "en": "Could not connect to Discord: "
+  },
+  "UiText_6DE561793ACA": {
+    "tr": "Açık bir Discord masaüstü istemcisi bulunamadı.",
+    "en": "No open Discord desktop client was found."
+  },
+  "UiText_2FE883F2429B": {
+    "tr": "Bağlı (durum Discord'da gösteriliyor).",
+    "en": "Connected (activity is visible on Discord)."
+  },
+  "UiText_47EDD5B2CFBD": {
+    "tr": "Discord bağlantısı kesildi: ",
+    "en": "Discord connection lost: "
+  },
+  "UiText_BBB2B21C11E0": {
+    "tr": "Ayarlar kaydedilemedi",
+    "en": "Could not save settings"
+  },
+  "UiText_8DC599BE9EB9": {
+    "tr": "Ayar kaydı",
+    "en": "Save settings"
+  },
+  "UiText_ED263512D3B3": {
+    "tr": "FStrap ayarları",
+    "en": "FStrap settings"
+  },
+  "UiText_29A87A70C581": {
+    "tr": "Tarayıcı yönlendirmesi açık",
+    "en": "Browser routing is enabled"
+  },
+  "UiText_BA38A684DEF0": {
+    "tr": "Tarayıcı yönlendirmesi kapalı",
+    "en": "Browser routing is disabled"
+  },
+  "UiText_BADA19C2E63E": {
+    "tr": "Kaydedilmiş kullanıcı adları bu cihazdan silinsin mi?",
+    "en": "Delete the saved usernames from this device?"
+  },
+  "UiText_8AF1EE29734B": {
+    "tr": "Kayıtlı hesap adları",
+    "en": "Saved account names"
+  },
+  "UiText_485817270136": {
+    "tr": "Önce kullanıcı adlarını kaydetme seçeneğini aç.",
+    "en": "Enable saving usernames first."
+  },
+  "UiText_853A18367238": {
+    "tr": "Roblox.com açıldı. Hesap menüsünden bir hesap seçip oyunu Roblox sayfasındaki Oyna düğmesiyle başlat.",
+    "en": "Roblox.com is open. Choose an account from the account menu, then start a game with Play on its page."
+  },
+  "UiText_D42C75E2E634": {
+    "tr": "Roblox hesabı açılamadı",
+    "en": "Could not open Roblox accounts"
+  },
+  "UiText_09FC886F0B0C": {
+    "tr": "Bağlantı yönlendirme ayarlanamadı",
+    "en": "Could not configure protocol routing"
+  },
+  "UiText_D129BD5E560C": {
+    "tr": "Bu klasöre yazılamıyor:\n",
+    "en": "This folder is not writable:\n"
+  },
+  "UiText_FB7025F3DB9B": {
+    "tr": "Kurulum klasörü değişti. Roblox, bir sonraki başlatmada yeni klasöre indirilir; eskisi silinmez.",
+    "en": "The install folder has changed. Roblox will be downloaded to the new folder next time; the old folder will not be deleted."
+  },
+  "UiText_3B869B8ABE48": {
+    "tr": "Oyun sabitlenenlerden kaldırıldı.",
+    "en": "Game removed from favorites."
+  },
+  "UiText_5291AB7AC57E": {
+    "tr": "Oyun listenin üstüne sabitlendi.",
+    "en": "Game pinned to the top of the list."
+  },
+  "UiText_A7DB6092951D": {
+    "tr": "Roblox oyun sayfası bağlantısı (/games/PlaceID) veya yalnızca rakamlardan oluşan Place ID gir.",
+    "en": "Enter a Roblox game link (/games/PlaceID) or a numeric Place ID."
+  },
+  "UiText_D11AAFE4D99B": {
+    "tr": "Bu oyun zaten favorilerinde.",
+    "en": "This game is already in your favorites."
+  },
+  "UiText_7BA3198427B4": {
+    "tr": "Oyun favorilerine eklendi.",
+    "en": "Game added to favorites."
+  },
+  "UiText_27243AD6F2C2": {
+    "tr": "Masaüstü kısayolu oluşturulamadı",
+    "en": "Could not create desktop shortcut"
+  },
+  "UiText_61A0CC34ABEE": {
+    "tr": "Kısayol hatası",
+    "en": "Shortcut error"
+  },
+  "UiText_CEA969FBB706": {
+    "tr": "Roblox başlatılıyor; ilk 30 saniye çökme kontrolü yapılıyor...",
+    "en": "Starting Roblox; monitoring for crashes for the first 30 seconds..."
+  },
+  "UiText_8695BF3C235A": {
+    "tr": "İzleniyor",
+    "en": "Monitoring"
+  },
+  "UiText_F85A05499D76": {
+    "tr": "Roblox başlatıldı.",
+    "en": "Roblox started."
+  },
+  "UiText_294EA0BB2D0A": {
+    "tr": "İşlem iptal edildi.",
+    "en": "Operation canceled."
+  },
+  "UiText_6944C8BC1050": {
+    "tr": "Başlatma başarısız",
+    "en": "Launch failed"
+  },
+  "UiText_9677AE2A2ADD": {
+    "tr": "Başlatma hatası",
+    "en": "Launch error"
+  },
+  "UiText_0666EC8B230C": {
+    "tr": "Roblox kurulmamış",
+    "en": "Roblox is not installed"
+  },
+  "UiText_AA774412E441": {
+    "tr": "Kur ve başlat",
+    "en": "Install and launch"
+  },
+  "UiText_E1D64776F551": {
+    "tr": "Güncelleme var",
+    "en": "Update available"
+  },
+  "UiText_E5B674D5FCC9": {
+    "tr": "Kurulu Roblox istemcisi silinip resmi sunuculardan baştan indirilecek. Ayarların ve FastFlag'lerin korunur.\n\nDevam edilsin mi?",
+    "en": "The installed Roblox client will be removed and downloaded again from official servers. Your settings and FastFlags will be kept.\n\nContinue?"
+  },
+  "UiText_363CC6CCD396": {
+    "tr": "Roblox çalışıyor. Önce kapat, sonra tekrar dene.",
+    "en": "Roblox is running. Close it before trying again."
+  },
+  "UiText_B22351DC78EA": {
+    "tr": "Roblox yeniden kuruldu.",
+    "en": "Roblox was reinstalled."
+  },
+  "UiText_B27943A1503B": {
+    "tr": "Onarım başarısız",
+    "en": "Repair failed"
+  },
+  "UiText_8F4AB0BCCFB9": {
+    "tr": "Onarım hatası",
+    "en": "Repair error"
+  },
+  "UiText_346129004D69": {
+    "tr": "Roblox güncel ve kullanıma hazır.",
+    "en": "Roblox is up to date and ready."
+  },
+  "UiText_28922214A83B": {
+    "tr": "Kurulum/güncelleme başarısız",
+    "en": "Install/update failed"
+  },
+  "UiText_E3D721D076A9": {
+    "tr": "Kurulum hatası",
+    "en": "Installation error"
+  },
+  "UiText_3EA8EA87378B": {
+    "tr": "Durduruluyor…",
+    "en": "Stopping…"
+  },
+  "UiText_A951434ECEE2": {
+    "tr": "Bağlantılar FStrap'e yönlendirildi.",
+    "en": "Links are now routed through FStrap."
+  },
+  "UiText_A1150FB485E6": {
+    "tr": "Bağlantı kaydı yapılamadı",
+    "en": "Could not register protocol handler"
+  },
+  "UiText_7DE396D33F55": {
+    "tr": "Önceki bağlantı işleyicisi geri yüklendi.",
+    "en": "Previous protocol handler restored."
+  },
+  "UiText_9E4871A13191": {
+    "tr": "Bağlantı kaydı geri alınamadı",
+    "en": "Could not restore protocol handler"
+  },
+  "UiText_4DD078C858E4": {
+    "tr": "Roblox günlük klasörü bulunamadı. Roblox henüz çalıştırılmamış olabilir.",
+    "en": "Roblox log folder not found. Roblox may not have been run yet."
+  },
+  "UiText_4B2BA1214A96": {
+    "tr": "Klasör açılamadı",
+    "en": "Could not open folder"
+  },
+  "UiText_C065E4E33858": {
+    "tr": "Tanılama raporu kaydedildi: ",
+    "en": "Diagnostic report saved: "
+  },
+  "UiText_725535C7EA63": {
+    "tr": "Tanılama raporu hazırlanamadı",
+    "en": "Could not create diagnostic report"
+  },
+  "UiText_8E99EF3A7397": {
+    "tr": "Günlük okunuyor...",
+    "en": "Reading logs..."
+  },
+  "UiText_87E8FBAD4B2F": {
+    "tr": "Sunucu bilgisi bulunamadı. Roblox günlüğü yok ya da henüz bir oyuna bağlanılmamış.",
+    "en": "Server information was not found. No Roblox log is available, or you have not joined a game yet."
+  },
+  "UiText_7085B90A723C": {
+    "tr": "Konum için yukarıdaki kutuyu işaretle.",
+    "en": "Enable the option above to look up the location."
+  },
+  "UiText_F2668AE98A31": {
+    "tr": "Konum sorgulanıyor...",
+    "en": "Looking up location..."
+  },
+  "UiText_0B31FB81952B": {
+    "tr": "alınamadı",
+    "en": "unavailable"
+  },
+  "UiText_CFE32E96C7AB": {
+    "tr": "Okunamadı: ",
+    "en": "Could not read: "
+  },
+  "UiText_30564B83AC15": {
+    "tr": "Sürüm bilgisi alınıyor...",
+    "en": "Getting version information..."
+  },
+  "UiText_FAF8C0DCF945": {
+    "tr": "Güncel sürüm kurulu (",
+    "en": "Latest version installed ("
+  },
+  "UiText_E20035DD3F90": {
+    "tr": "Açılıyor: ",
+    "en": "Extracting: "
+  },
+  "UiText_7F11D4252356": {
+    "tr": "İndiriliyor (",
+    "en": "Downloading ("
+  },
+  "UiText_25BBD1F2A8F6": {
+    "tr": "Kurulum tamamlandı (",
+    "en": "Installation complete ("
+  },
+  "UiText_71A16C745E90": {
+    "tr": "WebView2 Runtime kuruluyor…",
+    "en": "Installing WebView2 Runtime…"
+  },
+  "UiText_388162FCE929": {
+    "tr": "Eklenen: ",
+    "en": "Added: "
+  },
+  "UiText_650F644E56AC": {
+    "tr": "Roblox'un okuyacağı: ",
+    "en": "Read by Roblox: "
+  },
+  "UiText_C82A70A998FC": {
+    "tr": " izin listesinde olmadığı için Roblox bunu yok sayar.",
+    "en": " is not allowlisted, so Roblox will ignore it."
+  },
+  "UiText_B9F422AA7F17": {
+    "tr": " profili seçildi; sonraki Roblox başlatmasında uygulanacak.",
+    "en": " profile selected; it will apply the next time Roblox starts."
+  },
+  "UiText_2C60C7A57FDA": {
+    "tr": " oluşturuldu (mevcut ayarların kopyası).",
+    "en": " created (a copy of the current settings)."
+  },
+  "UiText_7E0DA162D3AD": {
+    "tr": " profili silinsin mi? Bu işlem geri alınamaz.",
+    "en": " profile be deleted? This cannot be undone."
+  },
+  "UiText_6BF55882ADBA": {
+    "tr": " silindi.",
+    "en": " deleted."
+  },
+  "UiText_545BDAA2C5FF": {
+    "tr": "Geçersiz bayrak adı. Harfle başlamalı; harf, rakam ve alt çizgi içerebilir.",
+    "en": "Invalid flag name. It must start with a letter and may contain letters, numbers, and underscores."
+  },
+  "UiText_5A9E20C2C5DC": {
+    "tr": "Bir değer gir (true, false, sayı veya metin).",
+    "en": "Enter a value (true, false, number, or text)."
+  },
+  "UiText_8D0CD7A8F13F": {
+    "tr": " varsayılan değeriyle eklendi.",
+    "en": " added with its default value."
+  },
+  "UiText_AAC9885062DD": {
+    "tr": " zaten ekli.",
+    "en": " is already added."
+  },
+  "UiText_9B2EC6EF9EA3": {
+    "tr": "Silmek için önce tablodan satır seç.",
+    "en": "Select one or more rows in the table to delete."
+  },
+  "UiText_61F8FEB40ECF": {
+    "tr": " bayrak silindi.",
+    "en": " flags deleted."
+  },
+  "UiText_044D326895CF": {
+    "tr": "Yok sayılan (✕) bayrak yok.",
+    "en": "There are no ignored (✕) flags."
+  },
+  "UiText_C1CF067E0DE6": {
+    "tr": " yok sayılan bayrak temizlendi.",
+    "en": " ignored flags cleared."
+  },
+  "UiText_DD60296567EF": {
+    "tr": "Bu profildeki tüm bayraklar silinsin mi?",
+    "en": "Delete all flags in this profile?"
+  },
+  "UiText_97F0AF74A3DA": {
+    "tr": "Tüm bayraklar silindi.",
+    "en": "All flags deleted."
+  },
+  "UiText_B993192AD5AC": {
+    "tr": "Dışa aktarıldı: ",
+    "en": "Exported to: "
+  },
+  "UiText_7688FFC85F96": {
+    "tr": "JSON dışa aktarılamadı",
+    "en": "Could not export JSON"
+  },
+  "UiText_0279915DB5A1": {
+    "tr": "İçe aktarılamadı: ",
+    "en": "Could not import: "
+  },
+  "UiText_3D7634B2261F": {
+    "tr": "İçe aktarılamadı",
+    "en": "Import failed"
+  },
+  "UiText_E54DC3ED4091": {
+    "tr": "Bayraklar panoya kopyalandı.",
+    "en": "Flags copied to clipboard."
+  },
+  "UiText_5733A531B356": {
+    "tr": "Panoya kopyalanamadı",
+    "en": "Could not copy to clipboard"
+  },
+  "UiText_95FE2BE583B3": {
+    "tr": "Tahmini sunucu: ",
+    "en": "Estimated server: "
+  },
+  "UiText_72FF154B00EA": {
+    "tr": "Tahmini konum · Roblox",
+    "en": "Estimated location · Roblox"
+  },
+  "UiText_76B86A8FAB5F": {
+    "tr": "Roblox oyunu",
+    "en": "Roblox game"
+  },
+  "UiText_5EB4026E413D": {
+    "tr": "Sabitlenen oyun",
+    "en": "Pinned game"
+  },
+  "UiText_68AF8FA2989E": {
+    "tr": "şimdi",
+    "en": "now"
+  },
+  "UiText_5B09D3FE7430": {
+    "tr": "bugün",
+    "en": "today"
+  },
+  "UiText_78B0274970CC": {
+    "tr": "dün",
+    "en": "yesterday"
+  },
+  "UiText_8EDB97FD2329": {
+    "tr": " gün önce",
+    "en": " days ago"
+  },
+  "UiText_18D169CE092D": {
+    "tr": "Sabitlendi · ",
+    "en": "Pinned · "
+  },
+  "UiText_3E7CD14ED050": {
+    "tr": "Favorilerden çıkar",
+    "en": "Remove from favorites"
+  },
+  "UiText_270641A9FD3E": {
+    "tr": "Üste sabitle",
+    "en": "Pin to top"
+  },
+  "UiText_EA26EC6B620D": {
+    "tr": " · Roblox'un okuyacağı: ",
+    "en": " · Read by Roblox: "
+  },
+  "UiText_25B1BA20D2FE": {
+    "tr": "Tahmini bölge: ",
+    "en": "Estimated region: "
+  },
+  "UiText_4F7DEE21700C": {
+    "tr": "Sunucu: ",
+    "en": "Server: "
+  },
+  "UiText_898CB2391584": {
+    "tr": "Konum gizli (Etkinlik ayarından açılabilir)",
+    "en": "Location hidden (enable it in Activity settings)"
+  },
+  "UiText_D049B06B86A5": {
+    "tr": "Aktif oturum izleniyor",
+    "en": "Active session is being tracked"
+  },
+  "UiText_299055314B12": {
+    "tr": "Etkinlik takibi kapalı",
+    "en": "Activity tracking is off"
+  },
+  "UiText_A3E93A07DE5A": {
+    "tr": "Etkinlik takibi kapalı. Roblox günlükleri okunmuyor.",
+    "en": "Activity tracking is off. Roblox logs are not being read."
+  },
+  "UiText_10DE7A1A9978": {
+    "tr": "Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılıyor...",
+    "en": "Starting Roblox; monitoring for crashes during the first 30 seconds..."
+  },
+  "UiText_AF06082956DA": {
+    "tr": "Roblox açılıyor...",
+    "en": "Starting Roblox..."
+  },
+  "UiText_28663345CDA9": {
+    "tr": "Roblox başlatılamadı.",
+    "en": "Could not start Roblox."
+  },
+  "UiText_7B31A9FC4816": {
+    "tr": "Kapat",
+    "en": "Close"
+  },
+  "UiText_70FAA0BAC942": {
+    "tr": "Konum: ",
+    "en": "Location: "
+  },
+  "UiText_4514B094E21A": {
+    "tr": "Geçerli bir Discord Application ID (17-20 haneli sayı) gerekli.",
+    "en": "A valid Discord Application ID (17–20 digit number) is required."
+  },
+  "UiText_B5C6A7C2EAD6": {
+    "tr": "Geçerli bir Discord Application ID (17-20 haneli sayı) gir.",
+    "en": "Enter a valid Discord Application ID (17–20 digit number)."
+  },
+  "UiText_92928B59D36D": {
+    "tr": "Roblox başlatıcısı açık",
+    "en": "FStrap launcher is open"
+  },
+  "UiText_8BB8C2C61F21": {
+    "tr": "Roblox'ta oynuyor",
+    "en": "Playing Roblox"
+  },
+  "UiText_A458383DFD08": {
+    "tr": "Oyun oturumu açık",
+    "en": "Game session is active"
+  },
+  "UiText_E4B931D43B75": {
+    "tr": "Roblox'un son oyun günlüğü de rapora eklensin mi?\n\nBu günlük hesabına ait kullanıcı numarası ve bağlandığın sunucunun IP adresi gibi bilgiler içerebilir. Raporu paylaşmadan önce içeriğine bakabilirsin.",
+    "en": "Include the latest Roblox game log in the report?\n\nThe log may contain information such as your account user ID and the IP address of the server you joined. You can review the report before sharing it."
+  },
+  "UiText_F6456AE0AA35": {
+    "tr": "Roblox Player ve başlatıcı işlemleri zorla kapatılacak. Devam eden oyundaki ilerlemen kaybolabilir. Devam edilsin mi?",
+    "en": "Roblox Player and launcher processes will be force-closed. You may lose progress in your current game. Continue?"
+  },
+  "UiText_A75F90580CF3": {
+    "tr": "Roblox'u tamamen kapat",
+    "en": "Close Roblox completely"
+  },
+  "UiText_638174FDAF03": {
+    "tr": "İçe aktarma biçimi",
+    "en": "Import mode"
+  },
+  "UiText_8433201E5B89": {
+    "tr": "JSON'u mevcut FastFlags listesine ekleyelim mi? 'Hayır' mevcut listeyi değiştirir.",
+    "en": "Add the JSON to the current FastFlags list? Choosing No replaces the current list."
+  },
+  "UiText_AE2E54533A3B": {
+    "tr": "Windows bildirimlerini göster",
+    "en": "Show Windows notifications"
+  },
+  "UiText_43502EA00720": {
+    "tr": "Roblox güncellemesi, kurulum sonucu ve beklenmedik kapanma için bildirim gösterir.",
+    "en": "Show notifications for Roblox updates, installation results, and unexpected exits."
+  },
+  "UiText_A88827E5CD62": {
+    "tr": "Roblox güncellemesi var",
+    "en": "Roblox update available"
+  },
+  "UiText_054622A4B423": {
+    "tr": "Yeni Roblox sürümü kullanılabilir. Güncellemek için FStrap'i aç.",
+    "en": "A new Roblox version is available. Open FStrap to update."
+  },
+  "UiText_B225A6CD5B42": {
+    "tr": "Roblox kuruldu",
+    "en": "Roblox installed"
+  },
+  "UiText_B421024AADE3": {
+    "tr": "Roblox başarıyla kuruldu ve başlatılmaya hazır.",
+    "en": "Roblox was installed successfully and is ready to launch."
+  },
+  "UiText_D498ABEADA58": {
+    "tr": "Roblox beklenmedik şekilde kapandı",
+    "en": "Roblox closed unexpectedly"
+  },
+  "UiText_7557E5D290FA": {
+    "tr": "Roblox hata koduyla kapandı ({0}).",
+    "en": "Roblox closed with error code ({0})."
+  },
+  "Status_InstalledVersion": {
+    "tr": "Roblox {0}",
+    "en": "Roblox {0}"
+  },
+  "Status_InstalledCurrent": {
+    "tr": "Roblox {0} · güncel",
+    "en": "Roblox {0} · up to date"
+  },
+  "Status_UpdateAvailable": {
+    "tr": "Roblox {0} · güncelleme var",
+    "en": "Roblox {0} · update available"
+  },
+  "Status_DownloadPackageWithSize": {
+    "tr": "İndiriliyor ({0}/{1}): {2} - {3} / {4} MB",
+    "en": "Downloading ({0}/{1}): {2} - {3} / {4} MB"
+  },
+  "Status_DownloadPackage": {
+    "tr": "İndiriliyor ({0}/{1}): {2}",
+    "en": "Downloading ({0}/{1}): {2}"
+  },
+  "Status_RetryingPackage": {
+    "tr": "Bağlantı kesildi; yeniden deneniyor ({0}/{1}): {2}",
+    "en": "Connection interrupted; retrying ({0}/{1}): {2}"
+  },
+  "Status_ExtractPackage": {
+    "tr": "Açılıyor: {0}",
+    "en": "Extracting: {0}"
+  },
+  "Status_InstallComplete": {
+    "tr": "Kurulum tamamlandı ({0})",
+    "en": "Installation complete ({0})"
+  },
+  "Status_RobloxExitCode": {
+    "tr": "Roblox hata koduyla kapandı ({0}).",
+    "en": "Roblox closed with error code ({0})."
+  },
+  "Status_AccountNameSaved": {
+    "tr": "{0} kullanıcı adı bu cihaza kaydedildi.",
+    "en": "Username {0} was saved on this device."
+  },
+  "Status_AccountNameRemoved": {
+    "tr": "{0} kayıtlı kullanıcı adlarından kaldırıldı.",
+    "en": "{0} was removed from saved usernames."
+  },
+  "Status_AccountSwitcherNamed": {
+    "tr": "Roblox.com açıldı. Hesap menüsünden {0} hesabını seç; sonra oyunu Roblox sayfasındaki Oyna düğmesiyle başlat.",
+    "en": "Roblox.com is open. Select account {0} from the account menu, then click Play on the game page."
+  },
+  "Status_ShortcutCreated": {
+    "tr": "Masaüstü kısayolu oluşturuldu: {0}",
+    "en": "Desktop shortcut created: {0}"
+  },
+  "Status_DiagnosticSaved": {
+    "tr": "Tanılama raporu kaydedildi: {0}",
+    "en": "Diagnostic report saved to: {0}"
+  },
+  "Status_FlagCount": {
+    "tr": "Eklenen: {0} · Roblox'un okuyacağı: {1}",
+    "en": "Added: {0} · Read by Roblox: {1}"
+  },
+  "Status_FlagIgnored": {
+    "tr": "{0} izin listesinde olmadığı için Roblox bunu yok sayar.",
+    "en": "{0} is not allowlisted, so Roblox will ignore it."
+  },
+  "Status_ProfileSelected": {
+    "tr": "'{0}' profili seçildi; sonraki Roblox başlatmasında uygulanacak.",
+    "en": "Profile “{0}” selected; it will apply the next time Roblox starts."
+  },
+  "Status_ProfileCreated": {
+    "tr": "'{0}' oluşturuldu (mevcut ayarların kopyası).",
+    "en": "“{0}” was created as a copy of the current settings."
+  },
+  "Status_ProfileRenameNoop": {
+    "tr": "Profil adı korundu: '{0}'.",
+    "en": "Profile name remains “{0}”."
+  },
+  "Status_ProfileRenamed": {
+    "tr": "'{0}' profili '{1}' olarak yeniden adlandırıldı.",
+    "en": "Profile “{0}” was renamed to “{1}”."
+  },
+  "Status_ProfileDeleted": {
+    "tr": "'{0}' silindi.",
+    "en": "Profile “{0}” was deleted."
+  },
+  "Prompt_DeleteProfile": {
+    "tr": "'{0}' profili silinsin mi? Bu işlem geri alınamaz.",
+    "en": "Delete profile “{0}”? This action cannot be undone."
+  },
+  "Status_FlagAddedDefault": {
+    "tr": "{0} varsayılan değeriyle eklendi.",
+    "en": "{0} was added with its default value."
+  },
+  "Status_FlagAlreadyAdded": {
+    "tr": "{0} zaten ekli.",
+    "en": "{0} is already added."
+  },
+  "Status_FlagsDeleted": {
+    "tr": "{0} bayrak silindi.",
+    "en": "{0} flag(s) deleted."
+  },
+  "Status_IgnoredFlagsCleared": {
+    "tr": "{0} yok sayılan bayrak temizlendi.",
+    "en": "{0} ignored flag(s) cleared."
+  },
+  "Prompt_DeleteAllFlags": {
+    "tr": "Bu profildeki {0} bayrağın tümü silinsin mi?",
+    "en": "Delete all {0} flags in this profile?"
+  },
+  "Status_FlagsExported": {
+    "tr": "Dışa aktarıldı: {0}",
+    "en": "Exported to: {0}"
+  },
+  "Status_FlagsImported": {
+    "tr": "{0} bayrak içe aktarıldı.",
+    "en": "{0} flag(s) imported."
+  },
+  "Status_FlagsImportedWithIgnored": {
+    "tr": "{0} bayrak içe aktarıldı; {1} tanesi izin listesinde olmadığı için Roblox tarafından yok sayılacak (✕).",
+    "en": "{0} flag(s) imported; {1} are not allowlisted and will be ignored by Roblox (✕)."
+  },
+  "Time_DaysAgo": {
+    "tr": "{0} gün önce",
+    "en": "{0} days ago"
+  },
+  "Status_PinnedTime": {
+    "tr": "Sabitlendi · {0}",
+    "en": "Pinned · {0}"
+  },
+  "UiText_530B2BB934E7": {
+    "tr": "Beklenmeyen bir hata oluştu. Ayrıntılar günlük dosyasına yazıldı.",
+    "en": "An unexpected error occurred. Details were written to the log."
+  },
+  "UiText_4FC70849C7FB": {
+    "tr": "Sunucu bilgisi okunamadı. Ayrıntılar günlük dosyasına yazıldı.",
+    "en": "Could not read server information. Details were written to the log."
+  },
+  "UiText_161FCA9983DF": {
+    "tr": "FastFlags içe aktarılamadı. Ayrıntılar günlük dosyasına yazıldı.",
+    "en": "Could not import FastFlags. Details were written to the log."
+  },
+  "Status_RobloxProcessesClosed": {
+    "tr": "{0} Roblox işlemi kapatıldı; {1} işlem kapatılamadı.",
+    "en": "Closed {0} Roblox process(es); {1} process(es) could not be closed."
+  },
+  "Status_RobloxPlaying": {
+    "tr": "Roblox çalışıyor · {0}",
+    "en": "Roblox is running · {0}"
+  },
+  "Status_FlagAdded": {
+    "tr": "{0} eklendi.",
+    "en": "{0} was added."
+  },
+  "Status_FlagAddedIgnored": {
+    "tr": "{0} eklendi, ancak izin listesinde olmadığı için Roblox bunu yok sayar.",
+    "en": "{0} was added, but Roblox will ignore it because it is not allowlisted."
+  },
+  "Status_RobloxRestarted": {
+    "tr": "Roblox yeniden başlatıldı ({0}/{1}).",
+    "en": "Roblox restarted ({0}/{1})."
+  },
+  "Status_RobloxRetryScheduled": {
+    "tr": "Roblox beklenmedik şekilde kapandı; {0}/{1} yeniden deneme hazırlanıyor...",
+    "en": "Roblox closed unexpectedly; preparing retry {0}/{1}..."
+  },
+  "Status_DiscordDisconnected": {
+    "tr": "Discord bağlantısı kesildi. Ayrıntılar günlük dosyasına yazıldı.",
+    "en": "Discord connection lost. Details were written to the log."
+  },
+  "Status_DiscordConnectFailed": {
+    "tr": "Discord'a bağlanılamadı. Ayrıntılar günlük dosyasına yazıldı.",
+    "en": "Could not connect to Discord. Details were written to the log."
+  },
+  "Time_Seconds": {
+    "tr": "{0} sn",
+    "en": "{0} sec"
+  },
+  "Time_HoursMinutes": {
+    "tr": "{0} sa {1} dk",
+    "en": "{0} hr {1} min"
+  },
+  "Time_Hours": {
+    "tr": "{0} sa",
+    "en": "{0} hr"
+  },
+  "Time_Minutes": {
+    "tr": "{0} dk",
+    "en": "{0} min"
+  },
+  "Status_SessionSummary": {
+    "tr": "Son oturum: {0} · Toplam: {1} ({2} oturum)",
+    "en": "Last session: {0} · Total: {1} ({2} sessions)"
+  },
+  "Status_UnknownPackagesWarning": {
+    "tr": "Uyarı: Roblox yeni paket ekledi ({0}); FStrap bunları kurmadı. Sorun yaşarsan FStrap'in yeni sürümünü kullan.",
+    "en": "Warning: Roblox added new packages ({0}); FStrap did not install them. Update FStrap if you encounter issues."
+  },
+  "Status_RobloxLaunched": {
+    "tr": "Roblox başlatıldı.",
+    "en": "Roblox launched."
+  },
+  "Status_RobloxReady": {
+    "tr": "Roblox güncel ve kullanıma hazır.",
+    "en": "Roblox is up to date and ready."
+  },
+  "Status_RobloxReadyWithWarning": {
+    "tr": "Roblox güncel ve kullanıma hazır. Uyarı: Roblox yeni paket ekledi ({0}); FStrap bunları kurmadı. Sorun yaşarsan FStrap'i güncelle.",
+    "en": "Roblox is up to date and ready. Warning: Roblox added new packages ({0}); FStrap did not install them. Update FStrap if you encounter issues."
+  },
+  "Status_RobloxLaunchedWithWarning": {
+    "tr": "Roblox başlatıldı. Uyarı: Roblox yeni paket ekledi ({0}); FStrap bunları kurmadı. Sorun yaşarsan FStrap'i güncelle.",
+    "en": "Roblox launched. Warning: Roblox added new packages ({0}); FStrap did not install them. Update FStrap if you encounter issues."
+  },
+  "Status_SettingsBackupCreated": {
+    "tr": "Ayar dosyası okunamadı. Varsayılanlarla devam edilecek; yedek burada oluşturuldu: {0}",
+    "en": "Could not read settings. Defaults will be used; a backup was created here: {0}"
+  },
+  "Status_FolderNotWritable": {
+    "tr": "Bu klasöre yazılamıyor:\n{0}",
+    "en": "This folder is not writable:\n{0}"
+  },
+  "UiText_5E821C002EA3": {
+    "tr": "Ayar dosyası okunamadı. Özgün dosyanın üzerine yazılmadı; yedek oluşturulamadı.",
+    "en": "Could not read settings. The original file was preserved, but a backup could not be created."
+  },
+  "Status_ServerIp": {
+    "tr": "Sunucu IP'si: {0}",
+    "en": "Server IP: {0}"
+  },
+  "Status_GamePlaceId": {
+    "tr": "Oyun (place) no: {0}",
+    "en": "Place ID: {0}"
+  },
+  "Status_LogInfo": {
+    "tr": "Günlük: {0} ({1:g})",
+    "en": "Log: {0} ({1:g})"
+  },
+  "Status_ServerLocation": {
+    "tr": "Konum: {0}",
+    "en": "Location: {0}"
+  },
+  "Status_EstimatedRegion": {
+    "tr": "Tahmini bölge: {0}",
+    "en": "Estimated region: {0}"
+  },
+  "UiText_468EEE5FD0E2": {
+    "tr": "Konum yaklaşıktır; IP tabanlı sorgular yanılabilir.",
+    "en": "Location is approximate; IP-based lookups may be inaccurate."
+  },
+  "UiText_GameStats": {
+    "tr": "Oyun süreleri",
+    "en": "Game playtime"
+  },
+  "UiText_NoGameStats": {
+    "tr": "Henüz oyun süresi kaydı yok.",
+    "en": "No playtime has been recorded yet."
+  },
+  "UiText_WeekStats": {
+    "tr": "Bu hafta: {0} · {1} oturum",
+    "en": "This week: {0} · {1} sessions"
+  },
+  "UiText_MonthStats": {
+    "tr": "Bu ay: {0} · {1} oturum",
+    "en": "This month: {0} · {1} sessions"
+  },
+  "UiText_TopGames": {
+    "tr": "En çok oynanan oyunlar:",
+    "en": "Most played games:"
+  },
+  "UiText_GameProfile": {
+    "tr": "Bu oyunda kullanılacak FastFlag profili",
+    "en": "FastFlag profile for this game"
+  },
+  "UiText_ProfileExport": {
+    "tr": "Profili dışa aktar",
+    "en": "Export profile"
+  },
+  "UiText_ProfileImport": {
+    "tr": "Profile aktar",
+    "en": "Import to profile"
+  },
+  "UiText_UninstallButton": {
+    "tr": "FStrap'i bilgisayardan kaldır",
+    "en": "Uninstall FStrap from this PC"
+  },
+  "UiText_UninstallPrompt": {
+    "tr": "FStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nFStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.",
+    "en": "Do you want to uninstall FStrap from this PC?\n\nFStrap and its shortcuts will be removed. Your personal settings will be kept."
+  },
+  "UiText_PortableUninstallPrompt": {
+    "tr": "Bu taşınabilir FStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu FStrap.exe silinecek; kişisel ayarların korunacak.",
+    "en": "This portable copy of FStrap is not installed through Windows Installer. If you continue, the app will close and only this FStrap.exe will be deleted. Your personal settings will be kept."
+  },
+  "UiText_UninstallTitle": {
+    "tr": "FStrap'i kaldır",
+    "en": "Uninstall FStrap"
+  },
+  "UiText_UninstallMissing": {
+    "tr": "FStrap kurulum kaydı bulunamadı.",
+    "en": "The FStrap installation record could not be found."
+  },
+  "UiText_UninstallFailed": {
+    "tr": "Kaldırma başlatılamadı",
+    "en": "Could not start the uninstaller"
+  },
+  "UiText_FlagEnabled": {
+    "tr": "Açık",
+    "en": "Enabled"
+  },
+  "UiText_FlagDelete": {
+    "tr": "Bu FastFlag'i sil",
+    "en": "Delete this FastFlag"
+  },
+  "UiText_ThemePurple": {
+    "tr": "Mor",
+    "en": "Purple"
+  },
+  "UiText_ThemeOled": {
+    "tr": "OLED (Siyah)",
+    "en": "OLED Black"
+  },
+  "Discord_RobloxDownloading": {
+    "tr": "Roblox indiriliyor",
+    "en": "Downloading Roblox"
+  },
+  "Discord_RobloxInstalling": {
+    "tr": "Roblox kuruluyor",
+    "en": "Installing Roblox"
+  },
+  "Discord_DownloadProgress": {
+    "tr": "İndiriliyor · {0}%",
+    "en": "Downloading · {0}%"
+  },
+  "Discord_InstallProgress": {
+    "tr": "Kurulum · {0}%",
+    "en": "Installing · {0}%"
+  },
+  "Discord_InstalledFastFlags": {
+    "tr": "Roblox kurulu · {0} FastFlag etkin",
+    "en": "Roblox installed · {0} active FastFlags"
+  },
+  "Discord_FastFlagsDisabled": {
+    "tr": "Roblox kurulu · FastFlag uygulama kapalı",
+    "en": "Roblox installed · FastFlags disabled"
+  },
+  "UiText_ProfileImportPrompt": {
+    "tr": "JSON bayraklarını '{0}' profiline ekleyelim mi? 'Hayır' bu profilin içeriğini değiştirir.",
+    "en": "Add these JSON flags to the '{0}' profile? Choose No to replace that profile's contents."
+  },
+  "UiText_2EE7211F9AB6": {
+    "tr": "FPS Windows ETW kare sunum olaylarından ölçülür; Roblox istatistik paneli gerekmez. Windows izin vermezse Performance Log Users grubuna üyelik veya yönetici izni gerekebilir. Ping önce Roblox'un NetworkPing değerini ekrandan okur; bulamazsa Etkinlik takibi açıkken sunucu IP'sine ICMP dener.",
+    "en": "FPS is measured from Windows ETW frame presentation events; the Roblox stats panel is not required. Windows may require Performance Log Users membership or administrator privileges. Ping first reads Roblox's NetworkPing on screen; if unavailable, it tries ICMP to the server IP when Activity tracking is enabled."
+  },
+  "UiText_6A10B121444A": {
+    "en": "Ping: focus Roblox",
+    "tr": "Roblox penceresine geç"
+  },
+  "UiText_DF61F20BFD55": {
+    "en": "Ping: enable Roblox stats",
+    "tr": "FPS Windows ETW ile ölçülür"
+  },
+  "UiText_AE91AEBA08F9": {
+    "en": "Ping: OCR unavailable",
+    "tr": "Ping okunamadı"
+  },
+  "UiText_EBA53B6CFC72": {
+    "tr": "Roblox açıkken şeffaf FPS ve ping göstergesini göster",
+    "en": "Show a transparent FPS and ping indicator while Roblox is running"
+  },
+  "UiText_B37273BCC742": {
+    "tr": "FPS: {0}",
+    "en": "FPS: {0}"
+  },
+  "UiText_2888CF018734": {
+    "tr": "FPS: …",
+    "en": "FPS: …"
+  },
+  "UiText_2B669396B436": {
+    "tr": "FPS: Roblox penceresine geç",
+    "en": "FPS: focus Roblox"
+  },
+  "UiText_A11528B9F549": {
+    "tr": "FPS: ETW izni gerekli",
+    "en": "FPS: ETW permission required"
+  },
+  "UiText_4630AF92BB87": {
+    "tr": "FPS: OCR kullanılamıyor",
+    "en": "FPS: OCR unavailable"
+  },
+  "UiText_93770BE8F201": {
+    "tr": "Ping: {0} ms",
+    "en": "Ping: {0} ms"
+  },
+  "UiText_79590BE46D7D": {
+    "tr": "Ping: yok",
+    "en": "Ping: n/a"
+  },
+  "UiText_A0EDA50FB155": { "tr": "Sol üst", "en": "Top left" },
+  "UiText_D83CBEF9DB1B": { "tr": "Sağ üst", "en": "Top right" },
+  "UiText_F5A57B969150": { "tr": "Sol alt", "en": "Bottom left" },
+  "UiText_B4B7CB63BC9B": { "tr": "Sağ alt", "en": "Bottom right" }
+}
