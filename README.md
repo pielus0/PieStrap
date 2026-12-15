@@ -1,4 +1,8 @@
-﻿# FStrap
+﻿<p align="center">
+  <img src="src/FStrap/Assets/FStrap-Logo.svg" alt="FStrap app icon" width="128">
+</p>
+
+# FStrap
 
 **FStrap** is an independent Windows launcher that downloads, verifies, and starts the official Roblox client. It brings installation, FastFlag settings, recently played experiences, and session tools together in one WPF desktop app.
 
