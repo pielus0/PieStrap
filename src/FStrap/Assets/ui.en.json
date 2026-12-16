@@ -1687,9 +1687,9 @@
     "tr": "Müzik uygulamasını takip et",
     "en": "Music app to follow"
   },
-  "UiText_4FB3DD49E6BC": {
-    "tr": "Seçilen uygulama Windows medya oturumu yayımlamalıdır. YouTube Music için masaüstü uygulamasını veya tarayıcı PWA'sını kullanın; normal sekmeler tarayıcı kimliğiyle görünebilir.",
-    "en": "The app must publish a Windows media session. For YouTube Music, use its desktop app or an installed browser PWA; regular tabs may appear only as the browser."
+  "UiText_FE218D2E0EFD": {
+    "tr": "Tarayıcıda YouTube Music sekmesini açıp bir şarkı çalın. Tarayıcı Windows medya oturumu yayımlamalıdır; birden fazla sekmede medya çalıyorsa etkin oturum kullanılır.",
+    "en": "Open the YouTube Music tab in your browser and play a song. The browser must publish a Windows media session; when multiple tabs play media, Windows' active session is used."
   },
   "UiText_A6421E978602": {
     "tr": "Seçili uygulamada yeni şarkı başladığında bildirim göster",
@@ -1710,5 +1710,29 @@
   "UiText_B2DB86102AD3": {
     "tr": "ŞİMDİ ÇALIYOR",
     "en": "NOW PLAYING"
+  },
+  "UiText_099E67DEDC26": {
+    "tr": "RAM {0} GB kullanılıyor · {1} GB boş",
+    "en": "RAM {0} GB used · {1} GB free"
+  },
+  "UiText_FD5AE8E3A679": {
+    "tr": "Toplam: {0} GB · Kullanılan: {1} GB · Boş: {2} GB (%{3})",
+    "en": "Total: {0} GB · Used: {1} GB · Free: {2} GB ({3}%)"
+  },
+  "UiText_331C3F0257F4": {
+    "tr": "RAM bilgisi alınamadı",
+    "en": "RAM information unavailable"
+  },
+  "UiText_5ECF1FD3B56F": {
+    "tr": "Alt satırda tahmini sunucu bölgesini göster",
+    "en": "Show the estimated server region on the second line"
+  },
+  "UiText_B26635018217": {
+    "tr": "Alt satırda aktif FastFlag profilini göster",
+    "en": "Show the active FastFlag profile on the second line"
+  },
+  "UiText_9A5302AC40D7": {
+    "tr": "Alt satırda anlık FPS ve ping özetini göster",
+    "en": "Show the current FPS and ping summary on the second line"
   }
 }

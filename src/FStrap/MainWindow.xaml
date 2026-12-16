@@ -109,7 +109,12 @@
         <Border x:Name="NavRail" Grid.Column="0" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="0,0,1,0" Padding="14,20">
             <DockPanel LastChildFill="False">
                                 <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text="{DynamicResource UiText_144C9C5632F8}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="10,0,0,22" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,22">
+                        <Image Source="pack://application:,,,/Assets/FStrap.ico" Width="27" Height="27"
+                               Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="FStrap" FontFamily="Segoe UI" FontSize="18" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
                     <Button x:Name="NavHome" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_F463B54275F3}" HorizontalContentAlignment="Left" Click="Home_Click" />
                     <Button x:Name="NavFlags" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_AF4A1944ED59}" HorizontalContentAlignment="Left" Click="Flags_Click" />
                     <Button x:Name="NavDiscord" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_053BC65874AD}" HorizontalContentAlignment="Left" Click="Discord_Click" />
@@ -163,13 +168,21 @@
                     <Button x:Name="InstalledVersionText" Content="{DynamicResource UiText_2264435C3BD0}" Style="{StaticResource StatusPill}" Click="Settings_Click" Margin="0,0,10,0" />
                     <Button x:Name="RegStatusText" Content="{DynamicResource UiText_39D397823938}" Style="{StaticResource StatusPill}" Click="Settings_Click" />
                 </StackPanel>
-                <Button Grid.Column="1" Style="{StaticResource StatusPill}" ToolTip="{DynamicResource UiText_78152F3FEC16}"
-                        Click="LanguageQuickButton_Click" Padding="12,7">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🌐" FontFamily="Segoe UI Emoji" Margin="0,0,7,0" />
-                        <TextBlock x:Name="LanguageQuickText" Text="English" />
-                    </StackPanel>
-                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="RamUsagePill" Background="{DynamicResource CardBrush}"
+                            BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1"
+                            CornerRadius="8" Padding="10,6" Margin="0,0,8,0">
+                        <TextBlock x:Name="RamUsageText" Text="RAM --" FontSize="11"
+                                   Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                    </Border>
+                    <Button Style="{StaticResource StatusPill}" ToolTip="{DynamicResource UiText_78152F3FEC16}"
+                            Click="LanguageQuickButton_Click" Padding="12,7">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🌐" FontFamily="Segoe UI Emoji" Margin="0,0,7,0" />
+                            <TextBlock x:Name="LanguageQuickText" Text="English" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
             <Grid Grid.Row="1" Margin="0,0,0,24">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -799,12 +812,57 @@
                                     <ComboBox x:Name="MusicSourceBox" SelectedValuePath="Tag"
                                               SelectionChanged="MusicSourceBox_SelectionChanged"
                                               Width="220" HorizontalAlignment="Left" Margin="0,7,0,5">
-                                        <ComboBoxItem Tag="Spotify" Content="Spotify" />
-                                        <ComboBoxItem Tag="AppleMusic" Content="Apple Music" />
-                                        <ComboBoxItem Tag="SoundCloud" Content="SoundCloud" />
-                                        <ComboBoxItem Tag="YouTubeMusic" Content="YouTube Music" />
+                                        <ComboBoxItem Tag="Spotify">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="24" Height="24" CornerRadius="6" Background="#1DB954" Margin="0,0,8,0">
+                                                    <Canvas Width="18" Height="18">
+                                                        <Path Data="M2,5.5 C5.5,4 12.5,4.5 16,6.5" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" />
+                                                        <Path Data="M3,9 C6.5,7.7 11.5,8.2 15,9.8" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round" />
+                                                        <Path Data="M4,12.3 C7,11.4 10.7,11.8 13.5,13" Stroke="White" StrokeThickness="1.5" StrokeStartLineCap="Round" />
+                                                    </Canvas>
+                                                </Border>
+                                                <TextBlock Text="Spotify" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="AppleMusic">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="24" Height="24" CornerRadius="6" Background="#D94B9B" Margin="0,0,8,0">
+                                                    <Canvas Width="18" Height="18">
+                                                        <Path Data="M7,4 L16,2 L16,12 M7,4 L7,14 M7,4 L16,2" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                        <Path Data="M7,4 L16,2 L16,7 L7,9 Z" Fill="White" />
+                                                        <Ellipse Canvas.Left="3" Canvas.Top="12" Width="5" Height="4" Fill="White" />
+                                                        <Ellipse Canvas.Left="12" Canvas.Top="10" Width="5" Height="4" Fill="White" />
+                                                    </Canvas>
+                                                </Border>
+                                                <TextBlock Text="Apple Music" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="SoundCloud">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="24" Height="24" CornerRadius="6" Background="#FF6A00" Margin="0,0,8,0">
+                                                    <Canvas Width="18" Height="18">
+                                                        <Path Data="M3,13 C1.5,13 1.5,10.5 3.2,10 C3.5,7.2 7.3,6.1 9,8.4 C11,6.7 15,7.3 15,10 C17.5,10 17.5,13 15.5,13 Z" Fill="White" />
+                                                        <Rectangle Canvas.Left="2" Canvas.Top="9" Width="1.2" Height="5" Fill="#FF6A00" />
+                                                        <Rectangle Canvas.Left="4" Canvas.Top="8" Width="1.2" Height="6" Fill="#FF6A00" />
+                                                        <Rectangle Canvas.Left="6" Canvas.Top="9" Width="1.2" Height="5" Fill="#FF6A00" />
+                                                    </Canvas>
+                                                </Border>
+                                                <TextBlock Text="SoundCloud" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="YouTubeMusic">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="24" Height="24" CornerRadius="6" Background="#282828" Margin="0,0,8,0">
+                                                    <Canvas Width="18" Height="18">
+                                                        <Ellipse Canvas.Left="2" Canvas.Top="2" Width="14" Height="14" Stroke="#FF3D3D" StrokeThickness="1.7" />
+                                                        <Path Data="M7,5.5 L13,9 L7,12.5 Z" Fill="#FF3D3D" />
+                                                    </Canvas>
+                                                </Border>
+                                                <TextBlock Text="YouTube Music" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </ComboBoxItem>
                                     </ComboBox>
-                                    <TextBlock Text="{DynamicResource UiText_4FB3DD49E6BC}"
+                                    <TextBlock Text="{DynamicResource UiText_FE218D2E0EFD}"
                                                Foreground="{DynamicResource TextMuted}" FontSize="11"
                                                TextWrapping="Wrap" />
                                 </StackPanel>
@@ -894,16 +952,16 @@
                                                   Content="{DynamicResource UiText_407F2891E4B9}"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" />
                                         <CheckBox x:Name="DiscordShowServerRegionCheck"
-                                                  Content="Alt satırda tahmini sunucu bölgesini göster"
+                                                  Content="{DynamicResource UiText_5ECF1FD3B56F}"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" Margin="0,6,0,0" />
                                         <CheckBox x:Name="DiscordShowSpotifyCheck"
                                                   Content="{DynamicResource UiText_F199B598D883}"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" Margin="0,6,0,0" />
                                         <CheckBox x:Name="DiscordShowProfileCheck"
-                                                  Content="Alt satırda aktif FastFlag profilini göster"
+                                                  Content="{DynamicResource UiText_B26635018217}"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" Margin="0,6,0,0" />
                                         <CheckBox x:Name="DiscordShowPerfCheck"
-                                                  Content="Alt satırda anlık FPS ve ping özetini göster"
+                                                  Content="{DynamicResource UiText_9A5302AC40D7}"
                                                   Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" Margin="0,6,0,0" />
                                         <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushColor}"
                                                 BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,12,0,0">

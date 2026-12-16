@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using FStrap.Models;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using FStrap.Services;
 using Microsoft.Win32;
@@ -312,7 +313,21 @@ public partial class MainWindow : Window
         SettingsView.Visibility = Visibility.Visible;
         StatusBar.Visibility = tab is TabGeneral or TabFlags or TabTroubleshoot or TabAppearance or TabIntegrations or TabDiscord ? Visibility.Visible : Visibility.Collapsed;
         SettingsTabs.SelectedIndex = tab;
+        AnimatePageTransition(SettingsView);
         SelectNav(tab == TabAbout ? null : tab == TabFlags ? NavFlags : tab == TabTroubleshoot ? NavTroubleshoot : tab == TabDiscord ? NavDiscord : NavSettings);
+    }
+
+    private static void AnimatePageTransition(UIElement view)
+    {
+        var translate = new TranslateTransform(10, 0);
+        view.RenderTransform = translate;
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = TimeSpan.FromMilliseconds(210);
+        view.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0.78, 1, duration) { EasingFunction = ease });
+        translate.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(10, 0, duration) { EasingFunction = ease });
     }
 
     private void SelectNav(System.Windows.Controls.Button? selected)
@@ -325,6 +340,7 @@ public partial class MainWindow : Window
     {
         SettingsView.Visibility = Visibility.Collapsed;
         HomeView.Visibility = Visibility.Visible;
+        AnimatePageTransition(HomeView);
         StatusBar.Visibility = Visibility.Collapsed;
         SelectNav(NavHome);
     }

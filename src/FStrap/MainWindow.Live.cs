@@ -60,15 +60,64 @@ public partial class MainWindow
 
     private void InitLiveTracking()
     {
-        _livePollTimer.Tick += async (_, _) => await PollLiveStateAsync();
+        _livePollTimer.Tick += async (_, _) =>
+        {
+            UpdateMemoryIndicator();
+            await PollLiveStateAsync();
+        };
         _livePollTimer.Start();
         _spotifyPollTimer.Tick += async (_, _) => await PollSpotifyAsync();
         _spotifyPollTimer.Start();
         Loaded += async (_, _) =>
         {
+            UpdateMemoryIndicator();
             await PollLiveStateAsync();
             await PollSpotifyAsync();
         };
+    }
+
+    private void UpdateMemoryIndicator()
+    {
+        if (RamUsageText is null || RamUsagePill is null) return;
+
+        var memory = SystemMemoryService.GetPhysicalMemoryStatus();
+        if (memory is null || memory.Value.TotalBytes == 0)
+        {
+            RamUsageText.Text = UiLocalization.Translate("RAM bilgisi alınamadı");
+            RamUsagePill.ToolTip = null;
+            return;
+        }
+
+        const double bytesPerGigabyte = 1024d * 1024d * 1024d;
+        var totalBytes = memory.Value.TotalBytes;
+        var availableBytes = Math.Min(memory.Value.AvailableBytes, totalBytes);
+        var usedBytes = totalBytes - availableBytes;
+        var freeFraction = availableBytes / (double)totalBytes;
+        var numberCulture = System.Globalization.CultureInfo.GetCultureInfo(
+            string.Equals(_settings.Language, "en", StringComparison.OrdinalIgnoreCase) ? "en-US" : "tr-TR");
+        var totalText = (totalBytes / bytesPerGigabyte).ToString("N1", numberCulture);
+        var usedText = (usedBytes / bytesPerGigabyte).ToString("N1", numberCulture);
+        var freeText = (availableBytes / bytesPerGigabyte).ToString("N1", numberCulture);
+        var freePercentText = Math.Round(freeFraction * 100).ToString(numberCulture);
+
+        var color = availableBytes < 2UL * 1024 * 1024 * 1024 || freeFraction < 0.08
+            ? System.Windows.Media.Color.FromRgb(0xEF, 0x72, 0x78)
+            : availableBytes < 4UL * 1024 * 1024 * 1024 || freeFraction < 0.18
+                ? System.Windows.Media.Color.FromRgb(0xF0, 0xC2, 0x5A)
+                : System.Windows.Media.Color.FromRgb(0x58, 0xD6, 0x92);
+
+        var foreground = new SolidColorBrush(color);
+        foreground.Freeze();
+        var background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(0x20, color.R, color.G, color.B));
+        background.Freeze();
+
+        RamUsageText.Text = UiLocalization.FormatKey("UiText_099E67DEDC26", usedText, freeText);
+        RamUsagePill.ToolTip = UiLocalization.FormatKey(
+            "UiText_FD5AE8E3A679",
+            totalText, usedText, freeText, freePercentText);
+        RamUsageText.Foreground = foreground;
+        RamUsagePill.BorderBrush = foreground;
+        RamUsagePill.Background = background;
     }
 
     private async Task CleanupLiveServicesAsync()

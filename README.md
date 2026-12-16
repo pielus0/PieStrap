@@ -19,6 +19,7 @@
 - Manages supported FastFlags through settings cards or an advanced editor, with profiles, search, JSON import/export, and automatic saving.
 - Lists recently played experiences from Roblox logs, with options to join, pin favorites, and create desktop shortcuts.
 - Shows download progress, the installed version, live game status, and a local session summary.
+- Displays current physical RAM usage and available memory in the header, with the indicator color changing as free memory gets low.
 - Follows Spotify, Apple Music, SoundCloud, or YouTube Music through Windows media sessions. The selected app can show album-art notifications and an optional playback overlay with controls.
 - Includes optional integrations such as Discord Rich Presence, an FPS/ping display, server location, and experience names and icons. Some features are off by default.
 - Provides tools to open log folders and create diagnostic reports.
@@ -126,6 +127,7 @@ FStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only)
 - Desteklenen FastFlag'leri ayar kartları veya gelişmiş düzenleyici üzerinden yönetir. Profiller, arama, JSON içe/dışa aktarma ve otomatik kaydetme sunar.
 - Roblox günlüklerinden son oynanan oyunları listeler; oyuna katılma, favorileri sabitleme ve masaüstü kısayolu oluşturma seçenekleri sunar.
 - İndirme ilerlemesini, kurulu sürümü, canlı oyun durumunu ve yerel oturum özetini gösterir.
+- Üst çubukta kullanılan fiziksel RAM miktarını ve boş belleği gösterir; boş bellek azaldıkça gösterge rengini değiştirir.
 - Spotify, Apple Music, SoundCloud veya YouTube Music'i Windows medya oturumları üzerinden takip eder. Seçilen uygulama için albüm kapaklı bildirim ve oynatma kontrolleri olan isteğe bağlı ekran katmanı sunar.
 - Discord Rich Presence, FPS/ping göstergesi, sunucu konumu, oyun adı ve simgesi gibi isteğe bağlı entegrasyonlar içerir. Bazı özellikler varsayılan olarak kapalıdır.
 - Günlük klasörlerini açma ve tanılama raporu oluşturma araçları sağlar.

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using Windows.Storage.Streams;
 using Windows.Media.Control;
 
@@ -25,6 +26,20 @@ public static class MusicNowPlayingService
 
     [DllImport("user32.dll")]
     private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
     public static async Task<NowPlayingTrackInfo?> GetCurrentTrackAsync(string sourceApp, bool includeArtwork = false)
     {
@@ -106,10 +121,25 @@ public static class MusicNowPlayingService
     private static async Task<GlobalSystemMediaTransportControlsSession?> FindSessionAsync(string sourceApp)
     {
         var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-        foreach (var session in manager.GetSessions())
+        var sessions = manager.GetSessions();
+        foreach (var session in sessions)
         {
             if (MatchesSourceApp(session.SourceAppUserModelId, sourceApp)) return session;
         }
+
+        if (string.Equals(sourceApp, "YouTubeMusic", StringComparison.OrdinalIgnoreCase) &&
+            HasYouTubeMusicBrowserWindow())
+        {
+            var currentSession = manager.GetCurrentSession();
+            if (currentSession is not null && IsBrowserSourceApp(currentSession.SourceAppUserModelId))
+                return currentSession;
+
+            foreach (var session in sessions)
+            {
+                if (IsBrowserSourceApp(session.SourceAppUserModelId)) return session;
+            }
+        }
+
         return null;
     }
 
@@ -130,6 +160,55 @@ public static class MusicNowPlayingService
             _ => false,
         };
     }
+
+    private static bool IsBrowserSourceApp(string appUserModelId)
+    {
+        var id = appUserModelId ?? string.Empty;
+        return id.Contains("brave", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("chrome", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("msedge", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("microsoftedge", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("firefox", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("vivaldi", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("opera", StringComparison.OrdinalIgnoreCase)
+            || id.Contains("chromium", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool HasYouTubeMusicBrowserWindow()
+    {
+        var found = false;
+        EnumWindows((hWnd, _) =>
+        {
+            if (!IsWindowVisible(hWnd)) return true;
+            GetWindowThreadProcessId(hWnd, out var processId);
+            if (processId == 0) return true;
+
+            try
+            {
+                using var process = Process.GetProcessById((int)processId);
+                if (!IsBrowserProcess(process.ProcessName)) return true;
+
+                var title = new StringBuilder(512);
+                _ = GetWindowText(hWnd, title, title.Capacity);
+                found = title.ToString().Contains("YouTube Music", StringComparison.OrdinalIgnoreCase)
+                    || title.ToString().Contains("music.youtube.com", StringComparison.OrdinalIgnoreCase);
+                return !found;
+            }
+            catch
+            {
+                return true;
+            }
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    private static bool IsBrowserProcess(string processName) => processName.Equals("brave", StringComparison.OrdinalIgnoreCase)
+        || processName.Equals("chrome", StringComparison.OrdinalIgnoreCase)
+        || processName.Equals("msedge", StringComparison.OrdinalIgnoreCase)
+        || processName.Equals("firefox", StringComparison.OrdinalIgnoreCase)
+        || processName.Equals("vivaldi", StringComparison.OrdinalIgnoreCase)
+        || processName.Equals("opera", StringComparison.OrdinalIgnoreCase)
+        || processName.Equals("chromium", StringComparison.OrdinalIgnoreCase);
 
     private static string DisplaySourceName(string sourceApp) => sourceApp switch
     {
