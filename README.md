@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/FStrap/Assets/FStrap-Logo.svg" alt="PieStrap app icon" width="128">
+  <img src="src/PieStrap/Assets/PieStrap-Logo.svg" alt="PieStrap app icon" width="128">
 </p>
 
 # PieStrap
@@ -57,7 +57,7 @@ Open PowerShell in this directory (`fstap/fstrap`):
 ./build.ps1 -SourceZip
 
 # Tests
-dotnet test ./tests/FStrap.Tests/FStrap.Tests.csproj
+dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj
 ```
 
 The default build requires the .NET 10 SDK and downloads WiX Toolset 5.0.2 to a temporary tools folder. Internet access is therefore needed the first time the installer is packaged. `-FrameworkDependent` creates only the app; it does not create the setup wizard.
@@ -70,7 +70,7 @@ The default build requires the .NET 10 SDK and downloads WiX Toolset 5.0.2 to a 
 | `publish-fd/PieStrap.exe` | Smaller app created with `-FrameworkDependent` |
 | `dist/PieStrap-src-<version>.zip` | Source archive created with `-SourceZip` |
 
-The `<Version>` field in `src/FStrap/FStrap.csproj` is the single source of the app version. If `publish/PieStrap.exe` is running during a build, the new app is written to a folder such as `publish-next`.
+The `<Version>` field in `src/PieStrap/PieStrap.csproj` is the single source of the app version. If `publish/PieStrap.exe` is running during a build, the new app is written to a folder such as `publish-next`.
 
 The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and manual runs. On Windows, it builds the app and setup wizard and publishes them with the setup checksum in an artifact named `PieStrap`.
 
@@ -97,7 +97,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and pull request gu
 ## Project structure
 
 ```text
-src/FStrap/        WPF desktop app and services
+src/PieStrap/        WPF desktop app and services
 installer/         WiX package and WPF setup wizard
 tests/             Automated tests
 assets/            App and installer assets
@@ -110,7 +110,7 @@ CHANGELOG.md       User-facing release history
 
 ## License and trademarks
 
-PieStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [`LICENSE`](LICENSE) for the full terms. The bundled PresentMon component retains its separate MIT license and Intel copyright notice in `src/FStrap/Assets/PresentMon/LICENSE.txt`. Roblox and its logos are trademarks of their respective owners. PieStrap is an independent project.
+PieStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [`LICENSE`](LICENSE) for the full terms. The bundled PresentMon component retains its separate MIT license and Intel copyright notice in `src/PieStrap/Assets/PresentMon/LICENSE.txt`. Roblox and its logos are trademarks of their respective owners. PieStrap is an independent project.
 
 ---
 
@@ -165,7 +165,7 @@ PowerShell'i bu klasörde (`fstap/fstrap`) açın:
 ./build.ps1 -SourceZip
 
 # Testler
-dotnet test ./tests/FStrap.Tests/FStrap.Tests.csproj
+dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj
 ```
 
 Varsayılan derleme .NET 10 SDK'ya ek olarak WiX Toolset 5.0.2'yi geçici araç klasörüne indirir. Bu nedenle kurulum paketini ilk kez oluştururken internet bağlantısı gerekir. `-FrameworkDependent` yalnızca uygulamayı üretir; kurulum sihirbazını üretmez.
@@ -178,7 +178,7 @@ Varsayılan derleme .NET 10 SDK'ya ek olarak WiX Toolset 5.0.2'yi geçici araç 
 | `publish-fd/PieStrap.exe` | `-FrameworkDependent` ile oluşturulan küçük uygulama |
 | `dist/PieStrap-src-<version>.zip` | `-SourceZip` ile oluşturulan kaynak arşivi |
 
-Uygulama sürümünün tek kaynağı `src/FStrap/FStrap.csproj` içindeki `<Version>` alanıdır. Derleme sırasında `publish/PieStrap.exe` çalışıyorsa yeni uygulama `publish-next` benzeri bir klasöre yazılır.
+Uygulama sürümünün tek kaynağı `src/PieStrap/PieStrap.csproj` içindeki `<Version>` alanıdır. Derleme sırasında `publish/PieStrap.exe` çalışıyorsa yeni uygulama `publish-next` benzeri bir klasöre yazılır.
 
 GitHub Actions iş akışı `main` dalına push, pull request ve elle çalıştırma durumlarında testleri çalıştırır. Windows üzerinde uygulama ve kurulum sihirbazını derleyip kurulum checksum'ıyla birlikte `PieStrap` adlı artifact olarak yayımlar.
 
@@ -205,7 +205,7 @@ Geliştirme ortamı ve pull request yönergeleri için [CONTRIBUTING.md](CONTRIB
 ## Proje yapısı
 
 ```text
-src/FStrap/        WPF masaüstü uygulaması ve servisler
+src/PieStrap/        WPF masaüstü uygulaması ve servisler
 installer/         WiX paketi ve WPF kurulum sihirbazı
 tests/             Otomatik testler
 assets/            Uygulama ve kurulum varlıkları
@@ -218,7 +218,7 @@ CHANGELOG.md       Kullanıcıya dönük sürüm geçmişi
 
 ## Lisans ve marka
 
-PieStrap, GNU General Public License v3.0 only (GPL-3.0-only) ile lisanslanmıştır; lisansın tam metni için [`LICENSE`](LICENSE) dosyasına bakın. Pakete dahil PresentMon bileşeni, `src/FStrap/Assets/PresentMon/LICENSE.txt` dosyasındaki ayrı MIT lisansı ve Intel telif bildirimiyle dağıtılır. Roblox ve logoları ilgili sahiplerinin ticari markalarıdır. PieStrap bağımsız bir projedir.
+PieStrap, GNU General Public License v3.0 only (GPL-3.0-only) ile lisanslanmıştır; lisansın tam metni için [`LICENSE`](LICENSE) dosyasına bakın. Pakete dahil PresentMon bileşeni, `src/PieStrap/Assets/PresentMon/LICENSE.txt` dosyasındaki ayrı MIT lisansı ve Intel telif bildirimiyle dağıtılır. Roblox ve logoları ilgili sahiplerinin ticari markalarıdır. PieStrap bağımsız bir projedir.
 
 
 

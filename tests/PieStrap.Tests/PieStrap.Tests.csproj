@@ -15,6 +15,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\FStrap\FStrap.csproj" />
+    <ProjectReference Include="..\..\src\PieStrap\PieStrap.csproj" />
   </ItemGroup>
 </Project>

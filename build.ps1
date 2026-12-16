@@ -8,7 +8,7 @@ param([switch]$FrameworkDependent, [switch]$SourceZip)
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
-$csproj = "$root\src\FStrap\FStrap.csproj"
+$csproj = "$root\src\PieStrap\PieStrap.csproj"
 
 # Sürüm tek yerden (csproj) okunur; kurulum sihirbazına da aktarılır.
 [xml]$proj = Get-Content $csproj
@@ -134,13 +134,13 @@ if (-not (Test-Path -LiteralPath $wixExe)) {
 
 Write-Host "==> WiX MSI hazırlanıyor..."
 $msiPath = Join-Path $root "dist\PieStrap-Product.msi"
-$wxsPath = Join-Path $root "installer\FStrap.Product.wxs"
+$wxsPath = Join-Path $root "installer\PieStrap.Product.wxs"
 & $wixExe build -arch x64 -d "AppVersion=$version" -d "AppExePath=$publishExePath" -o $msiPath $wxsPath
 if ($LASTEXITCODE -ne 0) { throw "WiX MSI derlemesi başarısız oldu." }
 
 Write-Host "==> WPF kurulum arayüzü hazırlanıyor..."
 $setupPublish = Join-Path $root "dist\setup-ui"
-$setupProject = Join-Path $root "installer\FStrap.Setup\FStrap.Setup.csproj"
+$setupProject = Join-Path $root "installer\PieStrap.Setup\PieStrap.Setup.csproj"
 dotnet publish $setupProject -c Release -p:PayloadMsiPath=$msiPath -p:Version=$version -o $setupPublish
 if ($LASTEXITCODE -ne 0) { throw "WPF kurulum arayüzü derlemesi başarısız oldu." }
 

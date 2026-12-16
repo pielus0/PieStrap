@@ -11,7 +11,7 @@
     <RootNamespace>FStrap</RootNamespace>
     <AssemblyTitle>PieStrap</AssemblyTitle>
     <Product>PieStrap</Product>
-    <ApplicationIcon>Assets\FStrap.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\PieStrap.ico</ApplicationIcon>
     <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
     <Version>0.1.0</Version>
 
@@ -22,7 +22,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\FStrap.ico" />
+    <Resource Include="Assets\PieStrap.ico" />
     <Resource Include="Assets\ui.en.json" />
     <EmbeddedResource Include="Assets\PresentMon\PresentMon.exe" LogicalName="FStrap.PresentMon.exe" />
     <EmbeddedResource Include="Assets\PresentMon\LICENSE.txt" LogicalName="FStrap.PresentMon.LICENSE.txt" />

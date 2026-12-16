@@ -29,7 +29,7 @@ WizardBackColorDynamicDark=#180B22
 WizardSizePercent=120,110
 WizardSmallImageFile=..\assets\installer-small.bmp
 WizardSmallImageBackColor=#180B22
-SetupIconFile=..\src\FStrap\Assets\FStrap.ico
+SetupIconFile=..\src\PieStrap\Assets\PieStrap.ico
 UninstallDisplayIcon={app}\{#MyAppExe}
 CloseApplications=yes
 

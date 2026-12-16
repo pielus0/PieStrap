@@ -24,7 +24,7 @@ Build the app and installer from the repository root:
 Run the automated tests:
 
 ```powershell
-dotnet test ./tests/FStrap.Tests/FStrap.Tests.csproj
+dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj
 ```
 
 The default build uses WiX Toolset 5.0.2 and downloads it to a temporary tools folder when needed. See the README for framework-dependent and source archive build options.
@@ -65,7 +65,7 @@ Depo kök dizininde uygulamayı ve kurulum dosyasını derleyin:
 Otomatik testleri çalıştırın:
 
 ```powershell
-dotnet test ./tests/FStrap.Tests/FStrap.Tests.csproj
+dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj
 ```
 
 Varsayılan derleme WiX Toolset 5.0.2 kullanır; gerektiğinde geçici bir araç klasörüne indirir. Framework-dependent ve kaynak arşivi seçenekleri için README'ye bakın.

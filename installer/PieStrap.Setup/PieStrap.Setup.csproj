@@ -9,12 +9,12 @@
     <LangVersion>10.0</LangVersion>
     <AssemblyName>PieStrap-Setup</AssemblyName>
     <RootNamespace>FStrap.Setup</RootNamespace>
-    <ApplicationIcon>..\..\src\FStrap\Assets\FStrap.ico</ApplicationIcon>
+    <ApplicationIcon>..\..\src\PieStrap\Assets\PieStrap.ico</ApplicationIcon>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <EmbeddedResource Include="$(PayloadMsiPath)" LogicalName="FStrap.Setup.Payload.msi" />
-    <Resource Include="..\..\src\FStrap\Assets\FStrap.ico" Link="Assets\FStrap.ico" />
+    <Resource Include="..\..\src\PieStrap\Assets\PieStrap.ico" Link="Assets\PieStrap.ico" />
   </ItemGroup>
 </Project>

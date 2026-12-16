@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource UiText_C15979DA05F6}" Height="700" Width="1040"
         MinHeight="620" MinWidth="900"
-        Icon="pack://application:,,,/Assets/FStrap.ico"
+        Icon="pack://application:,,,/Assets/PieStrap.ico"
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimary}"
         WindowStartupLocation="CenterScreen">
@@ -110,7 +110,7 @@
             <DockPanel LastChildFill="False">
                                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,22">
-                        <Image Source="pack://application:,,,/Assets/FStrap.ico" Width="27" Height="27"
+                        <Image Source="pack://application:,,,/Assets/PieStrap.ico" Width="27" Height="27"
                                Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                         <TextBlock Text="PieStrap" FontFamily="Segoe UI" FontSize="18" FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="8,0,0,0" />
