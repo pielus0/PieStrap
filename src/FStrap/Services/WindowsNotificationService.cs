@@ -10,7 +10,7 @@ public sealed class WindowsNotificationService : IDisposable
 
     public void Show(string title, string message)
     {
-        _icon ??= new NotifyIcon { Icon = SystemIcons.Application, Text = "FStrap", Visible = true };
+        _icon ??= new NotifyIcon { Icon = SystemIcons.Application, Text = "PieStrap", Visible = true };
         _icon.ShowBalloonTip(6000, title, message, ToolTipIcon.Info);
     }
 

@@ -116,8 +116,8 @@
     "en": "Discord Rich Presence"
   },
   "UiText_9E1ADCA439C6": {
-    "tr": "Discord'da FStrap ve oyun etkinliğini göster",
-    "en": "Show FStrap and game activity on Discord"
+    "tr": "Discord'da PieStrap ve oyun etkinliğini göster",
+    "en": "Show PieStrap and game activity on Discord"
   },
   "UiText_382045325AA6": {
     "tr": "Doku kalitesini geçersiz kıl",
@@ -180,8 +180,8 @@
     "en": "Enabled"
   },
   "UiText_4D82243B243B": {
-    "tr": "Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken FStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.",
-    "en": "When enabled, it shows your game while Roblox is running and FStrap activity while Roblox is closed in the Discord desktop app. It does not modify Roblox or access account data."
+    "tr": "Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken PieStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.",
+    "en": "When enabled, it shows your game while Roblox is running and PieStrap activity while Roblox is closed in the Discord desktop app. It does not modify Roblox or access account data."
   },
   "UiText_028DE728F702": {
     "tr": "Etkinlik",
@@ -212,40 +212,40 @@
     "en": "Locks the FRM quality level (1–21). Roblox may change the supported range between versions."
   },
   "UiText_C15979DA05F6": {
-    "tr": "FStrap",
-    "en": "FStrap"
+    "tr": "PieStrap",
+    "en": "PieStrap"
   },
   "UiText_144C9C5632F8": {
     "tr": "FSTRAP",
     "en": "FSTRAP"
   },
   "UiText_BEA238659DC8": {
-    "tr": "FStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.",
-    "en": "FStrap's Discord app is ready. Its Application ID is built in; you don't need to enter one."
+    "tr": "PieStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.",
+    "en": "PieStrap's Discord app is ready. Its Application ID is built in; you don't need to enter one."
   },
   "UiText_5CD2DADDE8AB": {
-    "tr": "FStrap klasörünü aç",
-    "en": "Open FStrap folder"
+    "tr": "PieStrap klasörünü aç",
+    "en": "Open PieStrap folder"
   },
   "UiText_A6B424197386": {
-    "tr": "FStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.",
-    "en": "Personalize FStrap's colors. Changes apply immediately and are saved."
+    "tr": "PieStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.",
+    "en": "Personalize PieStrap's colors. Changes apply immediately and are saved."
   },
   "UiText_2C8D0B298162": {
-    "tr": "FStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.",
-    "en": "FStrap is not affiliated with, endorsed, or supported by Roblox Corporation."
+    "tr": "PieStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.",
+    "en": "PieStrap is not affiliated with, endorsed, or supported by Roblox Corporation."
   },
   "UiText_4ADB6B3E07D3": {
-    "tr": "FStrap'e hoş geldin",
-    "en": "Welcome to FStrap"
+    "tr": "PieStrap'e hoş geldin",
+    "en": "Welcome to PieStrap"
   },
   "UiText_745BBE741C7D": {
-    "tr": "FStrap'i varsayılan yap",
-    "en": "Set FStrap as default"
+    "tr": "PieStrap'i varsayılan yap",
+    "en": "Set PieStrap as default"
   },
   "UiText_0C031D6B6351": {
-    "tr": "FStrap'in FastFlag'leri yönetmesine izin ver",
-    "en": "Allow FStrap to manage FastFlags"
+    "tr": "PieStrap'in FastFlag'leri yönetmesine izin ver",
+    "en": "Allow PieStrap to manage FastFlags"
   },
   "UiText_FBD6F37ACAE4": {
     "tr": "Gece",
@@ -632,8 +632,8 @@
     "en": "Checking browser routing"
   },
   "UiText_FC3ABAEAAC1F": {
-    "tr": "Tarayıcıdaki “Oyna” bağlantılarını FStrap üzerinden aç",
-    "en": "Open browser Play links through FStrap"
+    "tr": "Tarayıcıdaki “Oyna” bağlantılarını PieStrap üzerinden aç",
+    "en": "Open browser Play links through PieStrap"
   },
   "UiText_D5DF3708BC68": {
     "tr": "Tema",
@@ -768,8 +768,8 @@
     "en": "Session history was reset."
   },
   "UiText_B9687A524ECB": {
-    "tr": "FStrap Discord Application ID geçersiz.",
-    "en": "The FStrap Discord Application ID is invalid."
+    "tr": "PieStrap Discord Application ID geçersiz.",
+    "en": "The PieStrap Discord Application ID is invalid."
   },
   "UiText_DCA8B42ED328": {
     "tr": "Discord istemcisine bağlanılıyor...",
@@ -804,8 +804,8 @@
     "en": "Save settings"
   },
   "UiText_ED263512D3B3": {
-    "tr": "FStrap ayarları",
-    "en": "FStrap settings"
+    "tr": "PieStrap ayarları",
+    "en": "PieStrap settings"
   },
   "UiText_29A87A70C581": {
     "tr": "Tarayıcı yönlendirmesi açık",
@@ -948,8 +948,8 @@
     "en": "Stopping…"
   },
   "UiText_A951434ECEE2": {
-    "tr": "Bağlantılar FStrap'e yönlendirildi.",
-    "en": "Links are now routed through FStrap."
+    "tr": "Bağlantılar PieStrap'e yönlendirildi.",
+    "en": "Links are now routed through PieStrap."
   },
   "UiText_A1150FB485E6": {
     "tr": "Bağlantı kaydı yapılamadı",
@@ -1221,7 +1221,7 @@
   },
   "UiText_92928B59D36D": {
     "tr": "Roblox başlatıcısı açık",
-    "en": "FStrap launcher is open"
+    "en": "PieStrap launcher is open"
   },
   "UiText_8BB8C2C61F21": {
     "tr": "Roblox'ta oynuyor",
@@ -1264,8 +1264,8 @@
     "en": "Roblox update available"
   },
   "UiText_054622A4B423": {
-    "tr": "Yeni Roblox sürümü kullanılabilir. Güncellemek için FStrap'i aç.",
-    "en": "A new Roblox version is available. Open FStrap to update."
+    "tr": "Yeni Roblox sürümü kullanılabilir. Güncellemek için PieStrap'i aç.",
+    "en": "A new Roblox version is available. Open PieStrap to update."
   },
   "UiText_B225A6CD5B42": {
     "tr": "Roblox kuruldu",
@@ -1476,8 +1476,8 @@
     "en": "Last session: {0} · Total: {1} ({2} sessions)"
   },
   "Status_UnknownPackagesWarning": {
-    "tr": "Uyarı: Roblox yeni paket ekledi ({0}); FStrap bunları kurmadı. Sorun yaşarsan FStrap'in yeni sürümünü kullan.",
-    "en": "Warning: Roblox added new packages ({0}); FStrap did not install them. Update FStrap if you encounter issues."
+    "tr": "Uyarı: Roblox yeni paket ekledi ({0}); PieStrap bunları kurmadı. Sorun yaşarsan PieStrap'in yeni sürümünü kullan.",
+    "en": "Warning: Roblox added new packages ({0}); PieStrap did not install them. Update PieStrap if you encounter issues."
   },
   "Status_RobloxLaunched": {
     "tr": "Roblox başlatıldı.",
@@ -1488,12 +1488,12 @@
     "en": "Roblox is up to date and ready."
   },
   "Status_RobloxReadyWithWarning": {
-    "tr": "Roblox güncel ve kullanıma hazır. Uyarı: Roblox yeni paket ekledi ({0}); FStrap bunları kurmadı. Sorun yaşarsan FStrap'i güncelle.",
-    "en": "Roblox is up to date and ready. Warning: Roblox added new packages ({0}); FStrap did not install them. Update FStrap if you encounter issues."
+    "tr": "Roblox güncel ve kullanıma hazır. Uyarı: Roblox yeni paket ekledi ({0}); PieStrap bunları kurmadı. Sorun yaşarsan PieStrap'i güncelle.",
+    "en": "Roblox is up to date and ready. Warning: Roblox added new packages ({0}); PieStrap did not install them. Update PieStrap if you encounter issues."
   },
   "Status_RobloxLaunchedWithWarning": {
-    "tr": "Roblox başlatıldı. Uyarı: Roblox yeni paket ekledi ({0}); FStrap bunları kurmadı. Sorun yaşarsan FStrap'i güncelle.",
-    "en": "Roblox launched. Warning: Roblox added new packages ({0}); FStrap did not install them. Update FStrap if you encounter issues."
+    "tr": "Roblox başlatıldı. Uyarı: Roblox yeni paket ekledi ({0}); PieStrap bunları kurmadı. Sorun yaşarsan PieStrap'i güncelle.",
+    "en": "Roblox launched. Warning: Roblox added new packages ({0}); PieStrap did not install them. Update PieStrap if you encounter issues."
   },
   "Status_SettingsBackupCreated": {
     "tr": "Ayar dosyası okunamadı. Varsayılanlarla devam edilecek; yedek burada oluşturuldu: {0}",
@@ -1564,24 +1564,24 @@
     "en": "Import to profile"
   },
   "UiText_UninstallButton": {
-    "tr": "FStrap'i bilgisayardan kaldır",
-    "en": "Uninstall FStrap from this PC"
+    "tr": "PieStrap'i bilgisayardan kaldır",
+    "en": "Uninstall PieStrap from this PC"
   },
   "UiText_UninstallPrompt": {
-    "tr": "FStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nFStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.",
-    "en": "Do you want to uninstall FStrap from this PC?\n\nFStrap and its shortcuts will be removed. Your personal settings will be kept."
+    "tr": "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.",
+    "en": "Do you want to uninstall PieStrap from this PC?\n\nPieStrap and its shortcuts will be removed. Your personal settings will be kept."
   },
   "UiText_PortableUninstallPrompt": {
-    "tr": "Bu taşınabilir FStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu FStrap.exe silinecek; kişisel ayarların korunacak.",
-    "en": "This portable copy of FStrap is not installed through Windows Installer. If you continue, the app will close and only this FStrap.exe will be deleted. Your personal settings will be kept."
+    "tr": "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu PieStrap.exe silinecek; kişisel ayarların korunacak.",
+    "en": "This portable copy of PieStrap is not installed through Windows Installer. If you continue, the app will close and only this PieStrap.exe will be deleted. Your personal settings will be kept."
   },
   "UiText_UninstallTitle": {
-    "tr": "FStrap'i kaldır",
-    "en": "Uninstall FStrap"
+    "tr": "PieStrap'i kaldır",
+    "en": "Uninstall PieStrap"
   },
   "UiText_UninstallMissing": {
-    "tr": "FStrap kurulum kaydı bulunamadı.",
-    "en": "The FStrap installation record could not be found."
+    "tr": "PieStrap kurulum kaydı bulunamadı.",
+    "en": "The PieStrap installation record could not be found."
   },
   "UiText_UninstallFailed": {
     "tr": "Kaldırma başlatılamadı",

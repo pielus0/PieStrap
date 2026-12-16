@@ -5,15 +5,16 @@ public static class AppPaths
     public static string LocalAppData { get; } =
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
-    /// <summary>FStrap'in ayar ve günlük dosyalarının sabit konumu.</summary>
+    /// <summary>PieStrap'in ayar ve günlük dosyaları; eski FStrap verileri ilk açılışta taşınır.</summary>
     public static string BaseDir { get; } = ResolveBaseDir();
 
     private static string ResolveBaseDir()
     {
-        var current = Path.Combine(LocalAppData, "FStrap");
-        var legacy = Path.Combine(LocalAppData, "Launchpad");
-        if (!Directory.Exists(current) && Directory.Exists(legacy))
+        var current = Path.Combine(LocalAppData, "PieStrap");
+        foreach (var legacyName in new[] { "FStrap", "Launchpad" })
         {
+            var legacy = Path.Combine(LocalAppData, legacyName);
+            if (Directory.Exists(current) || !Directory.Exists(legacy)) continue;
             try { Directory.Move(legacy, current); }
             catch (IOException) { return legacy; }
             catch (UnauthorizedAccessException) { return legacy; }

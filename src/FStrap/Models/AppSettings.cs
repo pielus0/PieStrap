@@ -24,7 +24,7 @@ public class AppSettings
     public bool SaveAccountNames { get; set; }
     public List<string> SavedAccountNames { get; set; } = new();
 
-    /// <summary>Roblox istemcisinin kurulacağı kök klasör. Boşsa %LOCALAPPDATA%\FStrap kullanılır.</summary>
+    /// <summary>Roblox istemcisinin kurulacağı kök klasör. Boşsa uygulama veri klasörü kullanılır.</summary>
     public string? InstallDir { get; set; }
 
     /// <summary>Açıkça izin verilirse sunucu IP'si ipinfo.io'ya sorulup konum gösterilir. Varsayılan: kapalı.</summary>

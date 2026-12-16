@@ -1,6 +1,6 @@
 namespace FStrap.Services;
 
-/// <summary>Hataları %LOCALAPPDATA%\FStrap\logs\fstrap.log dosyasına yazar (tanılama raporuna eklenir).</summary>
+/// <summary>Hataları uygulama günlük klasörüne yazar (tanılama raporuna eklenir).</summary>
 public static class AppLog
 {
     private static readonly object Gate = new();

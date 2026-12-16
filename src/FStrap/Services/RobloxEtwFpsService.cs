@@ -188,7 +188,7 @@ public sealed class RobloxEtwFpsService : IDisposable
 
     private static string EnsurePresentMon()
     {
-        var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FStrap", "PresentMon", "2.6.1");
+        var directory = Path.Combine(AppPaths.BaseDir, "PresentMon", "2.6.1");
         Directory.CreateDirectory(directory);
         var exePath = Path.Combine(directory, "PresentMon.exe");
         var assembly = Assembly.GetExecutingAssembly();

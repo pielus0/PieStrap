@@ -74,7 +74,7 @@ public static class DiscordIpcCodec
             details,
             state,
             timestamps = startUnixSeconds is long ts ? new { start = ts } : null,
-            assets = new { large_image = "fstrap_icon", large_text = string.IsNullOrWhiteSpace(largeText) ? "FStrap" : largeText },
+            assets = new { large_image = "fstrap_icon", large_text = string.IsNullOrWhiteSpace(largeText) ? "PieStrap" : largeText },
         };
 
         return JsonSerializer.Serialize(new

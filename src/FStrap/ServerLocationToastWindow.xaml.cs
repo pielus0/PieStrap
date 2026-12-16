@@ -36,7 +36,7 @@ public partial class ServerLocationToastWindow : Window
     {
         if (countryCode is not { Length: 2 } || !countryCode.All(char.IsAsciiLetter)) return;
         var code = countryCode.ToLowerInvariant();
-        var cacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FStrap", "cache", "flags");
+        var cacheDir = Path.Combine(AppPaths.BaseDir, "cache", "flags");
         var imagePath = Path.Combine(cacheDir, code + ".png");
         try
         {

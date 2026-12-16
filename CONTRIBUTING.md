@@ -1,6 +1,6 @@
-# Contributing to FStrap
+# Contributing to PieStrap
 
-Thanks for your interest in improving FStrap. Bug reports, focused fixes, and practical feature suggestions are welcome.
+Thanks for your interest in improving PieStrap. Bug reports, focused fixes, and practical feature suggestions are welcome.
 
 ## Before you start
 
@@ -41,7 +41,7 @@ The GitHub Actions workflow runs the automated tests and builds the app and inst
 
 ## Katkıda bulunma
 
-FStrap'i geliştirmekle ilgilendiğiniz için teşekkürler. Hata bildirimleri, kapsamı net düzeltmeler ve kullanışlı özellik önerileri memnuniyetle karşılanır.
+PieStrap'i geliştirmekle ilgilendiğiniz için teşekkürler. Hata bildirimleri, kapsamı net düzeltmeler ve kullanışlı özellik önerileri memnuniyetle karşılanır.
 
 ### Başlamadan önce
 

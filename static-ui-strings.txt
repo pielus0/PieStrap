@@ -1,4 +1,4 @@
-﻿‹ Ayarlar
+‹ Ayarlar
 ×
 ✓: Roblox bu bayrağı okur. ✕: izin listesinde yok, yok sayılır.
 1x
@@ -32,7 +32,7 @@ Direct3D 11
 Discord
 Discord bağlantısını test et
 Discord Rich Presence
-Discord'da FStrap ve oyun etkinliğini göster
+Discord'da PieStrap ve oyun etkinliğini göster
 Doku kalitesini geçersiz kıl
 Doku kalitesini oyun ayarından bağımsız sabitler.
 Dosyalar indirilip doğrulanır.
@@ -48,7 +48,7 @@ Entegrasyonlar
 Eski haline döndür
 Etiketler
 Etkin
-Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken FStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.
+Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken PieStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.
 Etkinlik
 Etkinlik takibini etkinleştir
 Etkinlik, hesaplar ve dış uygulama bağlantıları.
@@ -56,14 +56,14 @@ FastFlags
 Favoriler
 FPS sınırını aşma, Snap Tap ve telemetri engelleme Roblox istemcisi veya sistem ayarlarını değiştirir; bu uygulama bunları değiştirmez.
 FRM kalite düzeyini sabitler (1–21). Düzey sınırlarını Roblox sürümleri değiştirebilir.
-FStrap
-FStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.
-FStrap klasörünü aç
-FStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.
-FStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.
-FStrap'e hoş geldin
-FStrap'i varsayılan yap
-FStrap'in FastFlag'leri yönetmesine izin ver
+PieStrap
+PieStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.
+PieStrap klasörünü aç
+PieStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.
+PieStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.
+PieStrap'e hoş geldin
+PieStrap'i varsayılan yap
+PieStrap'in FastFlag'leri yönetmesine izin ver
 Gece
 Gece mavisi
 Geçen oturum süresini göster
@@ -160,7 +160,7 @@ Sürüm, sistem ve kurulum bilgilerini tek bir zip dosyasına toplar. Kullanıc�
 Tanılama raporu
 Tanılama raporunu dışa aktar…
 Tarayıcı yönlendirmesi denetleniyor
-Tarayıcıdaki “Oyna” bağlantılarını FStrap üzerinden aç
+Tarayıcıdaki “Oyna” bağlantılarını PieStrap üzerinden aç
 Tema
 Turuncu
 Tümü

@@ -1,5 +1,5 @@
-; FStrap kurulum betiği (Inno Setup 6)
-#define MyAppName "FStrap"
+; PieStrap kurulum betiği (Inno Setup 6)
+#define MyAppName "PieStrap"
 ; build.ps1 gerçek sürümü /DMyAppVersion=... ile verir (csproj <Version> değeri).
 #ifndef MyAppVersion
   #define MyAppVersion "0.1.0"
@@ -7,7 +7,7 @@
 #ifndef MyAppPublishDir
   #define MyAppPublishDir "..\publish"
 #endif
-#define MyAppExe "FStrap.exe"
+#define MyAppExe "PieStrap.exe"
 
 [Setup]
 AppId={{B5C8F0A1-3D2E-4F7A-9C61-7E2A5D8B1F34}
@@ -19,7 +19,7 @@ DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=FStrap-Setup
+OutputBaseFilename=PieStrap-Setup
 Compression=lzma2
 SolidCompression=yes
 ; Windows temasına uyan modern sihirbaz, uygulamanın kendi simgesi ve biraz daha ferah sayfa ölçüsü.
@@ -46,12 +46,12 @@ Source: "{#MyAppPublishDir}\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: startmenuicon
-Name: "{autoprograms}\{#MyAppName}\FStrap'i Kaldır"; Filename: "{uninstallexe}"; Tasks: startmenuicon
+Name: "{autoprograms}\{#MyAppName}\PieStrap'i Kaldır"; Filename: "{uninstallexe}"; Tasks: startmenuicon
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
 
 [CustomMessages]
 english.InstallHeading=Choose where to install to
-english.InstallDescription=FStrap will be installed to this folder. You can change the location or keep the recommended default.
+english.InstallDescription=PieStrap will be installed to this folder. You can change the location or keep the recommended default.
 english.Browse=Browse
 english.Reset=Reset
 english.Shortcuts=Shortcuts
@@ -62,10 +62,10 @@ english.WelcomeStep=Welcome
 english.InstallStep=Install
 english.CompletionStep=Completion
 english.WelcomeHeading=Welcome
-english.WelcomeDescription=Thank you for choosing FStrap. This quick setup will install the launcher and prepare Roblox links to open through FStrap.
+english.WelcomeDescription=Thank you for choosing PieStrap. This quick setup will install the launcher and prepare Roblox links to open through PieStrap.
 english.FolderPrompt=Choose the installation folder
 turkish.InstallHeading=Kurulum konumunu seç
-turkish.InstallDescription=FStrap bu klasöre kurulacak. Konumu değiştirebilir veya önerilen klasörü kullanabilirsin.
+turkish.InstallDescription=PieStrap bu klasöre kurulacak. Konumu değiştirebilir veya önerilen klasörü kullanabilirsin.
 turkish.Browse=Göz at
 turkish.Reset=Varsayılan
 turkish.Shortcuts=Kısayollar
@@ -76,26 +76,26 @@ turkish.WelcomeStep=Karşılama
 turkish.InstallStep=Kurulum
 turkish.CompletionStep=Tamamlandı
 turkish.WelcomeHeading=Hoş geldin
-turkish.WelcomeDescription=FStrap'i seçtiğin için teşekkürler. Bu kısa kurulum başlatıcıyı yükler ve Roblox bağlantılarını FStrap üzerinden açılacak şekilde hazırlar.
+turkish.WelcomeDescription=PieStrap'i seçtiğin için teşekkürler. Bu kısa kurulum başlatıcıyı yükler ve Roblox bağlantılarını PieStrap üzerinden açılacak şekilde hazırlar.
 turkish.FolderPrompt=Kurulum klasörünü seç
-english.FinishedHeading=FStrap is ready!
-english.FinishedDescription=Roblox will be installed the first time you start it through FStrap. Choose what you would like to do next.
-english.ConfigureFStrap=Open FStrap settings
+english.FinishedHeading=PieStrap is ready!
+english.FinishedDescription=Roblox will be installed the first time you start it through PieStrap. Choose what you would like to do next.
+english.ConfigurePieStrap=Open PieStrap settings
 english.InstallAndLaunchRoblox=Install and launch Roblox
-turkish.FinishedHeading=FStrap hazır!
-turkish.FinishedDescription=Roblox, FStrap üzerinden ilk kez başlatıldığında kurulacak. Şimdi ne yapmak istediğini seç.
-turkish.ConfigureFStrap=FStrap ayarlarını aç
+turkish.FinishedHeading=PieStrap hazır!
+turkish.FinishedDescription=Roblox, PieStrap üzerinden ilk kez başlatıldığında kurulacak. Şimdi ne yapmak istediğini seç.
+turkish.ConfigurePieStrap=PieStrap ayarlarını aç
 turkish.InstallAndLaunchRoblox=Roblox'u kur ve başlat
 
 [Run]
-; Roblox bağlantılarını FStrap'e yönlendir (önceki işleyici yedeklenir).
+; Roblox bağlantılarını PieStrap'e yönlendir (önceki işleyici yedeklenir).
 Filename: "{app}\{#MyAppExe}"; Parameters: "--register"; Flags: runhidden
-Filename: "{app}\{#MyAppExe}"; Description: "{cm:ConfigureFStrap}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExe}"; Description: "{cm:ConfigurePieStrap}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\{#MyAppExe}"; Parameters: "roblox-player:1+launchmode:app"; Description: "{cm:InstallAndLaunchRoblox}"; Flags: nowait postinstall skipifsilent unchecked
 
 [UninstallRun]
 ; Kaldırırken önceki işleyiciyi geri yükle.
-Filename: "{app}\{#MyAppExe}"; Parameters: "--unregister"; Flags: runhidden; RunOnceId: "FStrapUnregister"
+Filename: "{app}\{#MyAppExe}"; Parameters: "--unregister"; Flags: runhidden; RunOnceId: "PieStrapUnregister"
 
 [Code]
 var
@@ -364,7 +364,7 @@ begin
   ConfigureActionButton.Top := ScaleY(205);
   ConfigureActionButton.Width := ScaleX(610);
   ConfigureActionButton.Height := ScaleY(56);
-  ConfigureActionButton.Caption := ExpandConstant('{cm:ConfigureFStrap}');
+  ConfigureActionButton.Caption := ExpandConstant('{cm:ConfigurePieStrap}');
   ConfigureActionButton.Font.Name := 'Segoe UI';
   ConfigureActionButton.Font.Size := 11;
   ConfigureActionButton.OnClick := @ConfigureActionClick;

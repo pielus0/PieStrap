@@ -112,7 +112,7 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,22">
                         <Image Source="pack://application:,,,/Assets/FStrap.ico" Width="27" Height="27"
                                Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="FStrap" FontFamily="Segoe UI" FontSize="18" FontWeight="Bold"
+                        <TextBlock Text="PieStrap" FontFamily="Segoe UI" FontSize="18" FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="8,0,0,0" />
                     </StackPanel>
                     <Button x:Name="NavHome" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_F463B54275F3}" HorizontalContentAlignment="Left" Click="Home_Click" />
@@ -730,7 +730,7 @@
                                        Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,10" />
                             <WrapPanel>
                                 <Button Content="{DynamicResource UiText_B63389569B00}" Click="OpenRobloxLogs_Click" Margin="0,0,10,8" />
-                                <Button Content="{DynamicResource UiText_5CD2DADDE8AB}" Click="OpenFStrapFolder_Click" Margin="0,0,0,8" />
+                                <Button Content="{DynamicResource UiText_5CD2DADDE8AB}" Click="OpenPieStrapFolder_Click" Margin="0,0,0,8" />
                             </WrapPanel>
 
                             <TextBlock Text="{DynamicResource UiText_DE87EF7A6988}" FontWeight="SemiBold" Margin="0,16,0,0" />

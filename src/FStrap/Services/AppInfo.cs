@@ -9,7 +9,7 @@ public static class AppInfo
     /// <summary>Sürüm, csproj içindeki &lt;Version&gt; değerinden okunur (tek kaynak).</summary>
     public static string Version { get; } = Resolve();
 
-    public static string UserAgent => $"FStrap/{Version} (unofficial launcher)";
+    public static string UserAgent => $"PieStrap/{Version} (unofficial launcher)";
 
     private static string Resolve()
     {

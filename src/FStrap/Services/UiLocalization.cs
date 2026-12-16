@@ -53,7 +53,7 @@ public static class UiLocalization
 
     private static IReadOnlyDictionary<string, LocalizedText> LoadStrings()
     {
-        using var stream = Application.GetResourceStream(new Uri("/FStrap;component/Assets/ui.en.json", UriKind.Relative))?.Stream
+        using var stream = Application.GetResourceStream(new Uri("/PieStrap;component/Assets/ui.en.json", UriKind.Relative))?.Stream
             ?? throw new InvalidOperationException("UI translation resource is missing.");
         return JsonSerializer.Deserialize<Dictionary<string, LocalizedText>>(stream,
                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true })

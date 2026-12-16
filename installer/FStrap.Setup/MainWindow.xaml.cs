@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _english = true;
-        InstallPathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "FStrap");
+        InstallPathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "PieStrap");
         ApplyLanguage();
         ShowPage(0);
     }
@@ -37,60 +37,60 @@ public partial class MainWindow : Window
         LanguageButton.Content = _english ? "Türkçe" : "English";
         if (_english)
         {
-            Title = "FStrap Setup";
+            Title = "PieStrap Setup";
             WelcomeStepText.Text = "Welcome";
             InstallStepText.Text = "Install";
             CompletionStepText.Text = "Completion";
             WelcomeTitle.Text = "Welcome";
-            WelcomeDescription.Text = "Thank you for choosing FStrap. Setup will take a moment. After installation, you can configure FStrap and start Roblox.";
+            WelcomeDescription.Text = "Thank you for choosing PieStrap. Setup will take a moment. After installation, you can configure PieStrap and start Roblox.";
             InstallTitle.Text = "Install";
             InstallHeading.Text = "Choose where to install to";
-            InstallDescription.Text = "FStrap will be installed to this folder. Keep the recommended location or choose another folder.";
+            InstallDescription.Text = "PieStrap will be installed to this folder. Keep the recommended location or choose another folder.";
             BrowseButton.Content = "Browse";
             ResetButton.Content = "Reset";
             ShortcutsTitle.Text = "Shortcuts";
             ShortcutsDescription.Text = "Choose which shortcuts to create.";
             DesktopShortcutToggle.Content = "Desktop icon";
             StartMenuShortcutToggle.Content = "Start Menu icon";
-            ProgressTitle.Text = "Installing FStrap";
+            ProgressTitle.Text = "Installing PieStrap";
             ProgressDescription.Text = "Copying files and preparing Roblox links…";
-            CompletionTitle.Text = "FStrap is ready!";
-            CompletionDescription.Text = "FStrap was installed. The official Roblox client will be installed the first time you start Roblox through FStrap.";
+            CompletionTitle.Text = "PieStrap is ready!";
+            CompletionDescription.Text = "PieStrap was installed. The official Roblox client will be installed the first time you start Roblox through PieStrap.";
             CompletionPrompt.Text = "What would you like to do next?";
-            ConfigureActionTitle.Text = "Configure FStrap's settings";
+            ConfigureActionTitle.Text = "Configure PieStrap's settings";
             ConfigureActionDescription.Text = "Adjust features and preferences";
             InstallRobloxActionTitle.Text = "Install and launch Roblox";
-            InstallRobloxActionDescription.Text = "Start the official Roblox client through FStrap";
+            InstallRobloxActionDescription.Text = "Start the official Roblox client through PieStrap";
             BackButton.Content = "Back";
             NextButton.Content = "Next";
             CancelButton.Content = "Cancel";
         }
         else
         {
-            Title = "FStrap Kurulumu";
+            Title = "PieStrap Kurulumu";
             WelcomeStepText.Text = "Karşılama";
             InstallStepText.Text = "Kurulum";
             CompletionStepText.Text = "Tamamlandı";
             WelcomeTitle.Text = "Hoş geldin";
-            WelcomeDescription.Text = "FStrap'i seçtiğin için teşekkürler. Kurulum kısa sürecek; kurulumdan sonra FStrap ayarlarını yapabilir ve Roblox'u başlatabilirsin.";
+            WelcomeDescription.Text = "PieStrap'i seçtiğin için teşekkürler. Kurulum kısa sürecek; kurulumdan sonra PieStrap ayarlarını yapabilir ve Roblox'u başlatabilirsin.";
             InstallTitle.Text = "Kurulum";
-            InstallHeading.Text = "FStrap nereye kurulsun?";
-            InstallDescription.Text = "FStrap bu klasöre kurulacak. Varsayılan konumu kullanabilir veya farklı bir klasör seçebilirsin.";
+            InstallHeading.Text = "PieStrap nereye kurulsun?";
+            InstallDescription.Text = "PieStrap bu klasöre kurulacak. Varsayılan konumu kullanabilir veya farklı bir klasör seçebilirsin.";
             BrowseButton.Content = "Göz at";
             ResetButton.Content = "Varsayılan";
             ShortcutsTitle.Text = "Kısayollar";
             ShortcutsDescription.Text = "Oluşturulacak kısayolları seç.";
             DesktopShortcutToggle.Content = "Masaüstü kısayolu";
             StartMenuShortcutToggle.Content = "Başlat menüsü kısayolu";
-            ProgressTitle.Text = "FStrap kuruluyor";
+            ProgressTitle.Text = "PieStrap kuruluyor";
             ProgressDescription.Text = "Dosyalar kopyalanıyor ve Roblox bağlantıları hazırlanıyor…";
-            CompletionTitle.Text = "FStrap hazır!";
-            CompletionDescription.Text = "FStrap başarıyla kuruldu. Roblox'u FStrap üzerinden ilk kez açtığında resmi Roblox istemcisi kurulacak.";
+            CompletionTitle.Text = "PieStrap hazır!";
+            CompletionDescription.Text = "PieStrap başarıyla kuruldu. Roblox'u PieStrap üzerinden ilk kez açtığında resmi Roblox istemcisi kurulacak.";
             CompletionPrompt.Text = "Şimdi ne yapmak istersin?";
-            ConfigureActionTitle.Text = "FStrap ayarlarını aç";
+            ConfigureActionTitle.Text = "PieStrap ayarlarını aç";
             ConfigureActionDescription.Text = "Özellikleri ve tercihlerini düzenle";
             InstallRobloxActionTitle.Text = "Roblox'u kur ve başlat";
-            InstallRobloxActionDescription.Text = "Resmi Roblox istemcisini FStrap ile başlat";
+            InstallRobloxActionDescription.Text = "Resmi Roblox istemcisini PieStrap ile başlat";
             BackButton.Content = "Geri";
             CancelButton.Content = "İptal";
         }
@@ -199,7 +199,7 @@ public partial class MainWindow : Window
     {
         using (var dialog = new WinForms.FolderBrowserDialog())
         {
-            dialog.Description = _english ? "Choose the FStrap installation folder" : "FStrap kurulum klasörünü seç";
+            dialog.Description = _english ? "Choose the PieStrap installation folder" : "PieStrap kurulum klasörünü seç";
             dialog.RootFolder = Environment.SpecialFolder.MyComputer;
             dialog.SelectedPath = Directory.Exists(InstallDirectory)
                 ? InstallDirectory
@@ -212,7 +212,7 @@ public partial class MainWindow : Window
 
     private void ResetButton_Click(object sender, RoutedEventArgs e)
     {
-        InstallPathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "FStrap");
+        InstallPathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "PieStrap");
     }
 
     private async void NextButton_Click(object sender, RoutedEventArgs e)
@@ -264,8 +264,8 @@ public partial class MainWindow : Window
         FooterStatusText.Foreground = (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["MutedText"];
         await Task.Yield();
 
-        string tempRoot = Path.Combine(Path.GetTempPath(), "FStrapSetup", Guid.NewGuid().ToString("N"));
-        string msiPath = Path.Combine(tempRoot, "FStrap.msi");
+        string tempRoot = Path.Combine(Path.GetTempPath(), "PieStrapSetup", Guid.NewGuid().ToString("N"));
+        string msiPath = Path.Combine(tempRoot, "PieStrap.msi");
         string logPath = Path.Combine(tempRoot, "install.log");
         bool keepInstallLog = false;
         try
@@ -294,11 +294,11 @@ public partial class MainWindow : Window
                         : "Windows Installer {0} hata kodunu döndürdü. Günlük: {1}", process.ExitCode, logPath));
             }
 
-            string exePath = Path.Combine(InstallDirectory, "FStrap.exe");
+            string exePath = Path.Combine(InstallDirectory, "PieStrap.exe");
             if (!File.Exists(exePath))
                 throw new FileNotFoundException(_english
-                    ? $"Installation finished, but FStrap.exe was not found at: {exePath}. Installer log: {logPath}"
-                    : $"Kurulum tamamlandı ancak FStrap.exe bulunamadı: {exePath}. Kurulum günlüğü: {logPath}");
+                    ? $"Installation finished, but PieStrap.exe was not found at: {exePath}. Installer log: {logPath}"
+                    : $"Kurulum tamamlandı ancak PieStrap.exe bulunamadı: {exePath}. Kurulum günlüğü: {logPath}");
 
             if (File.Exists(exePath))
             {
@@ -313,8 +313,8 @@ public partial class MainWindow : Window
                     {
                         await Task.Run(() => register.WaitForExit());
                         if (register.ExitCode != 0) throw new InvalidOperationException(_english
-                            ? "FStrap installed, but Roblox link registration failed."
-                            : "FStrap kuruldu ancak Roblox bağlantı kaydı yapılamadı.");
+                            ? "PieStrap installed, but Roblox link registration failed."
+                            : "PieStrap kuruldu ancak Roblox bağlantı kaydı yapılamadı.");
                     }
                 }
             }
@@ -335,14 +335,14 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ConfigureActionButton_Click(object sender, RoutedEventArgs e) => LaunchInstalledFStrap(null);
+    private void ConfigureActionButton_Click(object sender, RoutedEventArgs e) => LaunchInstalledPieStrap(null);
 
     private void InstallRobloxActionButton_Click(object sender, RoutedEventArgs e) =>
-        LaunchInstalledFStrap("roblox-player:1+launchmode:app");
+        LaunchInstalledPieStrap("roblox-player:1+launchmode:app");
 
-    private void LaunchInstalledFStrap(string? argument)
+    private void LaunchInstalledPieStrap(string? argument)
     {
-        string exePath = Path.Combine(InstallDirectory, "FStrap.exe");
+        string exePath = Path.Combine(InstallDirectory, "PieStrap.exe");
         try
         {
             Process.Start(new ProcessStartInfo(exePath, argument ?? string.Empty) { UseShellExecute = true });

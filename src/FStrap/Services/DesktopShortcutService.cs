@@ -11,7 +11,7 @@ public sealed record ShortcutSpec(
     string Description,
     string IconLocation);
 
-/// <summary>Seçili Roblox oyunu için FStrap üzerinden açılan masaüstü (.lnk) kısayolu oluşturur.</summary>
+/// <summary>Seçili Roblox oyunu için PieStrap üzerinden açılan masaüstü (.lnk) kısayolu oluşturur.</summary>
 public static class DesktopShortcutService
 {
     private static readonly HashSet<string> ReservedDeviceNames = new(StringComparer.OrdinalIgnoreCase)
@@ -45,7 +45,7 @@ public static class DesktopShortcutService
         if (!IsValidPlaceId(placeId))
             throw new ArgumentException("Geçersiz oyun (place) numarası.", nameof(placeId));
         if (string.IsNullOrWhiteSpace(exePath))
-            throw new ArgumentException("FStrap yürütülebilir dosya yolu bulunamadı.", nameof(exePath));
+            throw new ArgumentException("PieStrap yürütülebilir dosya yolu bulunamadı.", nameof(exePath));
         if (string.IsNullOrWhiteSpace(desktopDir))
             throw new ArgumentException("Masaüstü klasörü bulunamadı.", nameof(desktopDir));
 
@@ -59,7 +59,7 @@ public static class DesktopShortcutService
             TargetPath: exePath,
             Arguments: $"roblox://experiences/start?placeId={placeId}",
             WorkingDirectory: workDir,
-            Description: $"{displayTitle} (FStrap)",
+            Description: $"{displayTitle} (PieStrap)",
             IconLocation: $"{exePath},0");
     }
 

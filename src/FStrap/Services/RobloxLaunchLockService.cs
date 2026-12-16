@@ -1,6 +1,6 @@
 namespace FStrap.Services;
 
-/// <summary>Serializes FastFlag file changes and Roblox startup across FStrap processes.</summary>
+/// <summary>Serializes FastFlag file changes and Roblox startup across PieStrap processes.</summary>
 public static class RobloxLaunchLockService
 {
     public static async Task<FileStream> AcquireAsync(CancellationToken cancellationToken = default)
@@ -20,7 +20,7 @@ public static class RobloxLaunchLockService
             catch (IOException ex) when ((ex.HResult & 0xFFFF) is 32 or 33)
             {
                 if (DateTimeOffset.UtcNow >= deadline)
-                    throw new TimeoutException("Another FStrap instance is still starting Roblox; the wait limit was reached.", ex);
+                    throw new TimeoutException("Another PieStrap instance is still starting Roblox; the wait limit was reached.", ex);
                 await Task.Delay(200, cancellationToken);
             }
         }

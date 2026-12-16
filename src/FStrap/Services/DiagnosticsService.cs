@@ -34,10 +34,10 @@ public static class DiagnosticsService
     private static string BuildReport(AppSettings settings, string installRoot, string exePath, bool includeRobloxLog)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("FStrap tanılama raporu");
+        sb.AppendLine("PieStrap tanılama raporu");
         sb.AppendLine($"Oluşturulma: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}");
         sb.AppendLine();
-        sb.AppendLine($"FStrap sürümü : {AppInfo.Version}");
+        sb.AppendLine($"PieStrap sürümü : {AppInfo.Version}");
         sb.AppendLine($"Çalıştırılan exe : {exePath}");
         sb.AppendLine($"İşletim sistemi  : {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})");
         sb.AppendLine($".NET çalışma zamanı: {RuntimeInformation.FrameworkDescription}");

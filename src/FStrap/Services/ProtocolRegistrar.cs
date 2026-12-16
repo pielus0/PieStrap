@@ -3,7 +3,7 @@ using Microsoft.Win32;
 namespace FStrap.Services;
 
 /// <summary>
-/// roblox-player: ve roblox: bağlantılarını FStrap'e yönlendirir (yalnızca HKCU, yönetici izni gerekmez).
+/// roblox-player: ve roblox: bağlantılarını PieStrap'e yönlendirir (yalnızca HKCU, yönetici izni gerekmez).
 /// Kayıttan önceki işleyiciyi yedekler, kaldırırken geri yükler; böylece Roblox'un kendi kaydı bozulmaz.
 /// </summary>
 public static class ProtocolRegistrar
@@ -71,7 +71,7 @@ public static class ProtocolRegistrar
             }
 
             using var key = Registry.CurrentUser.CreateSubKey(SchemeKeyPath(scheme));
-            key.SetValue("", $"URL: {scheme} Protocol (FStrap)");
+            key.SetValue("", $"URL: {scheme} Protocol (PieStrap)");
             key.SetValue("URL Protocol", "");
 
             using var cmd = key.CreateSubKey(@"shell\open\command");
@@ -139,6 +139,10 @@ public static class ProtocolRegistrar
         return backup?.GetValue("HadSchemeKey") is int had && had == 1;
     }
 
+    private static bool IsLauncherProtocolDescription(string? description, string scheme) =>
+        string.Equals(description, $"URL: {scheme} Protocol (PieStrap)", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(description, $"URL: {scheme} Protocol (FStrap)", StringComparison.OrdinalIgnoreCase);
+
     private static string? ExpectedCommand(string? executablePath) =>
         string.IsNullOrWhiteSpace(executablePath) ? null : $"\"{executablePath}\" \"%1\"";
 
@@ -168,7 +172,7 @@ public static class ProtocolRegistrar
             {
                 target.DeleteValue(name, throwOnMissingValue: false);
             }
-            else if (name.Length == 0 && (target.GetValue("") as string) == $"URL: {scheme} Protocol (FStrap)")
+            else if (name.Length == 0 && IsLauncherProtocolDescription(target.GetValue("") as string, scheme))
             {
                 target.DeleteValue(name, throwOnMissingValue: false);
             }

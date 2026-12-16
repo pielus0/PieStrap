@@ -1,7 +1,7 @@
 <Window x:Class="FStrap.Setup.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="FStrap Setup" Width="820" Height="550" MinWidth="820" MinHeight="550"
+        Title="PieStrap Setup" Width="820" Height="550" MinWidth="820" MinHeight="550"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Bg}" Foreground="{StaticResource PrimaryText}"
         Icon="/Assets/FStrap.ico" SourceInitialized="Window_SourceInitialized">
@@ -19,7 +19,7 @@
             <StackPanel Margin="0,28,0,0">
                 <StackPanel Orientation="Horizontal" Margin="19,0,12,35">
                     <Image Source="/Assets/FStrap.ico" Width="25" Height="25" Margin="0,0,9,0" />
-                    <TextBlock Text="FStrap" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+                    <TextBlock Text="PieStrap" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
                 </StackPanel>
                 <Border x:Name="WelcomeStepBorder" Background="#251C2E" Height="40" Margin="7,0,0,0" CornerRadius="5,0,0,5">
                     <Grid><Border x:Name="WelcomeStepBar" Width="3" Background="{StaticResource Accent}" HorizontalAlignment="Left" CornerRadius="2" />
@@ -56,14 +56,14 @@
                     <Button x:Name="LanguageButton" Grid.Column="1" Content="English" Style="{StaticResource QuietButton}"
                             MinWidth="92" Height="32" Padding="10,4" Click="LanguageButton_Click" />
                 </Grid>
-                <TextBlock x:Name="WelcomeDescription" Text="FStrap'i seçtiğin için teşekkürler. Kurulum kısa sürecek; kurulumdan sonra FStrap ayarlarını yapabilir ve Roblox'u başlatabilirsin."
+                <TextBlock x:Name="WelcomeDescription" Text="PieStrap'i seçtiğin için teşekkürler. Kurulum kısa sürecek; kurulumdan sonra PieStrap ayarlarını yapabilir ve Roblox'u başlatabilirsin."
                            FontSize="13" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" LineHeight="21" MaxWidth="600" />
             </StackPanel>
 
             <StackPanel x:Name="InstallPage" Visibility="Collapsed">
                 <TextBlock x:Name="InstallTitle" Text="Kurulum" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,3" />
-                <TextBlock x:Name="InstallHeading" Text="FStrap nereye kurulsun?" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,3" />
-                <TextBlock x:Name="InstallDescription" Text="FStrap bu klasöre kurulacak. Varsayılan konumu kullanabilir veya farklı bir klasör seçebilirsin."
+                <TextBlock x:Name="InstallHeading" Text="PieStrap nereye kurulsun?" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,3" />
+                <TextBlock x:Name="InstallDescription" Text="PieStrap bu klasöre kurulacak. Varsayılan konumu kullanabilir veya farklı bir klasör seçebilirsin."
                            FontSize="12" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,14" />
                 <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,0,0,18">
                     <Grid>
@@ -87,21 +87,21 @@
             </StackPanel>
 
             <StackPanel x:Name="ProgressPage" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,0,35">
-                <TextBlock x:Name="ProgressTitle" Text="FStrap kuruluyor" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <TextBlock x:Name="ProgressTitle" Text="PieStrap kuruluyor" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,8" />
                 <TextBlock x:Name="ProgressDescription" Text="Dosyalar kopyalanıyor ve Roblox bağlantıları hazırlanıyor…" FontSize="13" Foreground="{StaticResource MutedText}" Margin="0,0,0,20" />
                 <ProgressBar Height="5" IsIndeterminate="True" Foreground="{StaticResource Accent}" Background="#32243E" BorderThickness="0" />
             </StackPanel>
 
             <StackPanel x:Name="CompletionPage" Visibility="Collapsed">
-                <TextBlock x:Name="CompletionTitle" Text="FStrap hazır!" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,12" />
-                <TextBlock x:Name="CompletionDescription" Text="FStrap başarıyla kuruldu. Roblox'u FStrap üzerinden ilk kez açtığında resmi Roblox istemcisi kurulacak."
+                <TextBlock x:Name="CompletionTitle" Text="PieStrap hazır!" FontSize="25" FontWeight="SemiBold" Margin="0,0,0,12" />
+                <TextBlock x:Name="CompletionDescription" Text="PieStrap başarıyla kuruldu. Roblox'u PieStrap üzerinden ilk kez açtığında resmi Roblox istemcisi kurulacak."
                            FontSize="13" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,18" />
                 <TextBlock x:Name="CompletionPrompt" Text="Şimdi ne yapmak istersin?" FontSize="13" Margin="0,0,0,8" />
                 <Button x:Name="ConfigureActionButton" Style="{StaticResource QuietButton}" Click="ConfigureActionButton_Click" Height="68" Margin="0,0,0,8" Padding="14,8" HorizontalContentAlignment="Stretch" Background="{StaticResource Card}" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Cursor="Hand">
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><TextBlock Text="⚙" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="ConfigureActionTitle" Text="FStrap ayarlarını aç" FontSize="13" FontWeight="SemiBold"/><TextBlock x:Name="ConfigureActionDescription" Text="Özellikleri ve tercihlerini düzenle" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,3,0,0"/></StackPanel><TextBlock Grid.Column="2" Text="›" FontSize="24" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/></Grid>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><TextBlock Text="⚙" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="ConfigureActionTitle" Text="PieStrap ayarlarını aç" FontSize="13" FontWeight="SemiBold"/><TextBlock x:Name="ConfigureActionDescription" Text="Özellikleri ve tercihlerini düzenle" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,3,0,0"/></StackPanel><TextBlock Grid.Column="2" Text="›" FontSize="24" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/></Grid>
                 </Button>
                 <Button x:Name="InstallRobloxActionButton" Style="{StaticResource QuietButton}" Click="InstallRobloxActionButton_Click" Height="68" Padding="14,8" HorizontalContentAlignment="Stretch" Background="{StaticResource Card}" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Cursor="Hand">
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><TextBlock Text="↗" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="InstallRobloxActionTitle" Text="Roblox'u kur ve başlat" FontSize="13" FontWeight="SemiBold"/><TextBlock x:Name="InstallRobloxActionDescription" Text="Resmi Roblox istemcisini FStrap ile başlat" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,3,0,0"/></StackPanel><TextBlock Grid.Column="2" Text="›" FontSize="24" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/></Grid>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions><TextBlock Text="↗" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="InstallRobloxActionTitle" Text="Roblox'u kur ve başlat" FontSize="13" FontWeight="SemiBold"/><TextBlock x:Name="InstallRobloxActionDescription" Text="Resmi Roblox istemcisini PieStrap ile başlat" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,3,0,0"/></StackPanel><TextBlock Grid.Column="2" Text="›" FontSize="24" VerticalAlignment="Center" Foreground="{StaticResource MutedText}"/></Grid>
                 </Button>
             </StackPanel>
         </Grid>

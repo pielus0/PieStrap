@@ -745,7 +745,7 @@ public partial class MainWindow
 
         if (!DiscordIpcCodec.IsValidClientId(AppInfo.DiscordApplicationId))
         {
-            await _discordRpc.DisableAsync("FStrap Discord Application ID geçersiz.");
+            await _discordRpc.DisableAsync("PieStrap Discord Application ID geçersiz.");
             DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
             return;
         }
@@ -756,13 +756,13 @@ public partial class MainWindow
         {
             var installed = new RobloxVersionService(AppHttp.Shared, InstallRoot).GetInstalledVersion() is not null;
             var idleState = !installed
-                ? "FStrap launcher is open"
+                ? "PieStrap launcher is open"
                 : !_settings.ApplyFastFlagsOnLaunch
                     ? "Roblox installed · FastFlags disabled"
                     : $"Roblox installed · {_fastFlagService.BuildEffectiveFlags(_settings).Keys.Count(FastFlagService.AllowedFlags.Contains)} active FastFlags";
             await _discordRpc.UpdatePresenceAsync(
                 AppInfo.DiscordApplicationId,
-                "FStrap",
+                "PieStrap",
                 idleState,
                 startedAtUtc: null);
             DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
@@ -797,8 +797,8 @@ public partial class MainWindow
             hoverParts.Add(perf);
 
         var largeText = hoverParts.Count > 0
-            ? TruncateDiscordField($"FStrap · {string.Join(" · ", hoverParts)}")
-            : "FStrap";
+            ? TruncateDiscordField($"PieStrap · {string.Join(" · ", hoverParts)}")
+            : "PieStrap";
 
         string stateText;
         if (_settings.DiscordShowSpotify && _latestSpotifyTrack is { IsPlaying: true } track)
@@ -887,7 +887,7 @@ public partial class MainWindow
 
         if (_settings.EnableDiscordRpc && !DiscordIpcCodec.IsValidClientId(AppInfo.DiscordApplicationId))
         {
-            SetStatus("FStrap Discord Application ID geçersiz.");
+            SetStatus("PieStrap Discord Application ID geçersiz.");
         }
         await PollLiveStateAsync();
     }
@@ -898,7 +898,7 @@ public partial class MainWindow
 
         if (!DiscordIpcCodec.IsValidClientId(id))
         {
-            DiscordRpcStatusText.Text = UiLocalization.Translate("FStrap Discord Application ID geçersiz.");
+            DiscordRpcStatusText.Text = UiLocalization.Translate("PieStrap Discord Application ID geçersiz.");
             SetStatus(DiscordRpcStatusText.Text);
             return;
         }

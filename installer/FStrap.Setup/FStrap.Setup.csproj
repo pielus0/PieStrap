@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>10.0</LangVersion>
-    <AssemblyName>FStrap-Setup</AssemblyName>
+    <AssemblyName>PieStrap-Setup</AssemblyName>
     <RootNamespace>FStrap.Setup</RootNamespace>
     <ApplicationIcon>..\..\src\FStrap\Assets\FStrap.ico</ApplicationIcon>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>

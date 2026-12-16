@@ -7,8 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>FStrap</AssemblyName>
+    <AssemblyName>PieStrap</AssemblyName>
     <RootNamespace>FStrap</RootNamespace>
+    <AssemblyTitle>PieStrap</AssemblyTitle>
+    <Product>PieStrap</Product>
     <ApplicationIcon>Assets\FStrap.ico</ApplicationIcon>
     <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
     <Version>0.1.0</Version>

@@ -1,6 +1,10 @@
 # Changelog
 
-All notable user-facing changes to FStrap are recorded here.
+All notable user-facing changes to PieStrap are recorded here.
+
+## [Unreleased]
+
+- Rebranded the app and installer as PieStrap. Existing FStrap user data is migrated on first launch.
 
 ## [0.1.0] - 2026-12-15
 
@@ -20,14 +24,18 @@ All notable user-facing changes to FStrap are recorded here.
 
 - Roblox client packages are checked against manifest MD5 values; archive extraction paths are validated.
 - WebView2 installer signatures are checked when its installation is required.
-- FStrap does not read Roblox account cookies or modify client files.
+- PieStrap does not read Roblox account cookies or modify client files.
 - Diagnostic reports mask the Windows username and require approval before including the latest Roblox log.
 
 ---
 
 # Değişiklik günlüğü
 
-FStrap'teki kullanıcıya dönük önemli değişiklikler burada listelenir.
+PieStrap'teki kullanıcıya dönük önemli değişiklikler burada listelenir.
+
+## [Yayınlanmadı]
+
+- Uygulama ve kurulum sihirbazı PieStrap olarak yeniden adlandırıldı. Eski FStrap kullanıcı verileri ilk açılışta taşınır.
 
 ## [0.1.0] - 2026-12-15
 
@@ -47,5 +55,5 @@ FStrap'teki kullanıcıya dönük önemli değişiklikler burada listelenir.
 
 - Roblox istemci paketleri manifestteki MD5 değerlerine göre doğrulanır; arşiv açma yolları denetlenir.
 - WebView2 kurulumu gerektiğinde yükleyici imzaları doğrulanır.
-- FStrap Roblox hesap çerezlerini okumaz ve istemci dosyalarını değiştirmez.
+- PieStrap Roblox hesap çerezlerini okumaz ve istemci dosyalarını değiştirmez.
 - Tanılama raporları Windows kullanıcı adını maskeler; en güncel Roblox günlüğünü eklemeden önce onay ister.

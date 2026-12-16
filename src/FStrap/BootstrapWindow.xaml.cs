@@ -109,7 +109,7 @@ public partial class BootstrapWindow : Window
     private void ReturnToLauncher()
     {
         var launcherAlreadyOpen = false;
-        foreach (var process in Process.GetProcessesByName("FStrap"))
+        foreach (var process in Process.GetProcessesByName("PieStrap").Concat(Process.GetProcessesByName("FStrap")))
         {
             using (process)
             {

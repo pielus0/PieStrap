@@ -1,4 +1,4 @@
-# FStrap.exe ve FStrap-Setup.exe üretir.
+# PieStrap.exe ve PieStrap-Setup.exe üretir.
 # Gereksinimler: .NET 10 SDK. Kurulum arayüzü WPF, kurulum paketi WiX MSI kullanır.
 #
 #   ./build.ps1                      tek dosya, .NET dahil (sıkıştırılmış). Ek kurulum gerekmez.
@@ -19,7 +19,7 @@ Write-Host "==> Sürüm: $version"
 if ($SourceZip) {
     $distDir = "$root\dist"
     New-Item -ItemType Directory -Path $distDir -Force | Out-Null
-    $zipPath = "$distDir\FStrap-src-$version.zip"
+    $zipPath = "$distDir\PieStrap-src-$version.zip"
     if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
 
     $excludedDirs = @("bin", "obj", "publish", "publish-fd", "publish-next", "dist", ".vs", ".git")
@@ -53,24 +53,27 @@ if ($SourceZip) {
 }
 
 if ($FrameworkDependent) {
-    Write-Host "==> FStrap.exe derleniyor (.NET çalışma zamanı GEREKİR, küçük boyut)..."
+    Write-Host "==> PieStrap.exe derleniyor (.NET çalışma zamanı GEREKİR, küçük boyut)..."
     dotnet publish $csproj -c Release -r win-x64 --self-contained false `
         -p:PublishSingleFile=true -o "$root\publish-fd"
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish başarısız oldu." }
-    $stalePdb = "$root\publish-fd\FStrap.pdb"
+    $stalePdb = "$root\publish-fd\PieStrap.pdb"
     if (Test-Path $stalePdb) { Remove-Item -LiteralPath $stalePdb -Force }
+    $legacyExePath = "$root\publish-fd\FStrap.exe"
+    if (Test-Path -LiteralPath $legacyExePath) { Remove-Item -LiteralPath $legacyExePath -Force -ErrorAction SilentlyContinue }
     Write-Host ""
-    Write-Host "Hazır: $root\publish-fd\FStrap.exe (kurulum sihirbazı bu modda üretilmez)"
+    Write-Host "Hazır: $root\publish-fd\PieStrap.exe (kurulum sihirbazı bu modda üretilmez)"
     exit 0
 }
 
-Write-Host "==> FStrap.exe derleniyor (tek dosya, .NET dahil, sıkıştırılmış)..."
+Write-Host "==> PieStrap.exe derleniyor (tek dosya, .NET dahil, sıkıştırılmış)..."
 $publishFolderName = "publish"
-$publishExePath = [System.IO.Path]::GetFullPath((Join-Path $root "$publishFolderName\FStrap.exe"))
-$runningFStrapPaths = @(Get-Process -Name FStrap -ErrorAction SilentlyContinue | ForEach-Object {
+$publishExePath = [System.IO.Path]::GetFullPath((Join-Path $root "$publishFolderName\PieStrap.exe"))
+$legacyPublishExePath = [System.IO.Path]::GetFullPath((Join-Path $root "$publishFolderName\FStrap.exe"))
+$runningAppPaths = @(Get-Process -Name @("PieStrap", "FStrap") -ErrorAction SilentlyContinue | ForEach-Object {
     try { [System.IO.Path]::GetFullPath($_.Path) } catch { $null }
 } | Where-Object { $_ })
-$publishLocked = $runningFStrapPaths -contains $publishExePath
+$publishLocked = ($runningAppPaths -contains $publishExePath) -or ($runningAppPaths -contains $legacyPublishExePath)
 if (-not $publishLocked -and (Test-Path -LiteralPath $publishExePath)) {
     $probe = $null
     try {
@@ -84,8 +87,9 @@ if ($publishLocked) {
     $suffix = 1
     while ($true) {
         $publishFolderName = if ($suffix -eq 1) { "publish-next" } else { "publish-next-$suffix" }
-        $publishExePath = [System.IO.Path]::GetFullPath((Join-Path $root "$publishFolderName\FStrap.exe"))
-        $candidateLocked = $runningFStrapPaths -contains $publishExePath
+        $publishExePath = [System.IO.Path]::GetFullPath((Join-Path $root "$publishFolderName\PieStrap.exe"))
+        $legacyCandidatePath = [System.IO.Path]::GetFullPath((Join-Path $root "$publishFolderName\FStrap.exe"))
+        $candidateLocked = ($runningAppPaths -contains $publishExePath) -or ($runningAppPaths -contains $legacyCandidatePath)
         if (-not $candidateLocked -and (Test-Path -LiteralPath $publishExePath)) {
             $probe = $null
             try {
@@ -97,7 +101,7 @@ if ($publishLocked) {
         if (-not $candidateLocked) { break }
         $suffix++
     }
-    Write-Warning "publish\FStrap.exe kullanımda; yeni sürüm $publishFolderName klasörüne üretilecek. Çalışan uygulama açık kalacak."
+    Write-Warning "publish klasöründeki uygulama kullanımda; yeni sürüm $publishFolderName klasörüne üretilecek. Çalışan uygulama açık kalacak."
 }
 
 $publishOutput = Join-Path $root $publishFolderName
@@ -107,11 +111,18 @@ dotnet publish $csproj `
     -p:EnableCompressionInSingleFile=true `
     -o $publishOutput
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish başarısız oldu." }
-$stalePdb = Join-Path $publishOutput "FStrap.pdb"
+$stalePdb = Join-Path $publishOutput "PieStrap.pdb"
 if (Test-Path $stalePdb) { Remove-Item -LiteralPath $stalePdb -Force }
+$staleLegacyPdb = Join-Path $publishOutput "FStrap.pdb"
+if (Test-Path $staleLegacyPdb) { Remove-Item -LiteralPath $staleLegacyPdb -Force }
 
-$size = [math]::Round((Get-Item (Join-Path $publishOutput "FStrap.exe")).Length / 1MB, 1)
-Write-Host "    FStrap.exe: $size MB"
+$legacyExePath = Join-Path $publishOutput "FStrap.exe"
+if ((Test-Path -LiteralPath $legacyExePath) -and $runningAppPaths -notcontains [System.IO.Path]::GetFullPath($legacyExePath)) {
+    Remove-Item -LiteralPath $legacyExePath -Force -ErrorAction SilentlyContinue
+}
+
+$size = [math]::Round((Get-Item (Join-Path $publishOutput "PieStrap.exe")).Length / 1MB, 1)
+Write-Host "    PieStrap.exe: $size MB"
 
 $wixToolDir = Join-Path $env:TEMP "fstrap-wix5"
 $wixExe = Join-Path $wixToolDir "wix.exe"
@@ -122,7 +133,7 @@ if (-not (Test-Path -LiteralPath $wixExe)) {
 }
 
 Write-Host "==> WiX MSI hazırlanıyor..."
-$msiPath = Join-Path $root "dist\FStrap-Product.msi"
+$msiPath = Join-Path $root "dist\PieStrap-Product.msi"
 $wxsPath = Join-Path $root "installer\FStrap.Product.wxs"
 & $wixExe build -arch x64 -d "AppVersion=$version" -d "AppExePath=$publishExePath" -o $msiPath $wxsPath
 if ($LASTEXITCODE -ne 0) { throw "WiX MSI derlemesi başarısız oldu." }
@@ -133,20 +144,21 @@ $setupProject = Join-Path $root "installer\FStrap.Setup\FStrap.Setup.csproj"
 dotnet publish $setupProject -c Release -p:PayloadMsiPath=$msiPath -p:Version=$version -o $setupPublish
 if ($LASTEXITCODE -ne 0) { throw "WPF kurulum arayüzü derlemesi başarısız oldu." }
 
-$setupExe = Join-Path $setupPublish "FStrap-Setup.exe"
+$setupExe = Join-Path $setupPublish "PieStrap-Setup.exe"
 if (-not (Test-Path -LiteralPath $setupExe)) { throw "Kurulum arayüzü EXE dosyası oluşturulamadı." }
-$setupOutput = Join-Path $root "dist\FStrap-Setup.exe"
+$setupOutput = Join-Path $root "dist\PieStrap-Setup.exe"
 Copy-Item -LiteralPath $setupExe -Destination $setupOutput -Force
 $setupHash = (Get-FileHash -LiteralPath $setupOutput -Algorithm SHA256).Hash.ToLowerInvariant()
 $checksumPath = Join-Path $root "dist\SHA256SUMS.txt"
-"$setupHash  FStrap-Setup.exe" | Set-Content -LiteralPath $checksumPath -Encoding ascii
+"$setupHash  PieStrap-Setup.exe" | Set-Content -LiteralPath $checksumPath -Encoding ascii
 
 # MSI and WPF publish output are embedded in the final setup EXE; don't keep duplicate ~150 MB artifacts.
-Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\FStrap-Product.wixpdb"), $setupPublish -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\PieStrap-Product.wixpdb"), $setupPublish -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $root "dist\FStrap-Setup.exe"), (Join-Path $root "dist\FStrap-Product.msi"), (Join-Path $root "dist\FStrap-Product.wixpdb") -Force -ErrorAction SilentlyContinue
 
 Write-Host ""
 Write-Host "Hazır:"
-Write-Host "  $(Join-Path $publishOutput 'FStrap.exe')"
+Write-Host "  $(Join-Path $publishOutput 'PieStrap.exe')"
 Write-Host "  $setupOutput"
 Write-Host "  $checksumPath"
 

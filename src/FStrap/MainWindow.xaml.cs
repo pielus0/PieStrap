@@ -61,7 +61,7 @@ public partial class MainWindow : Window
                 var message = _settingsService.LoadWarningBackupFailed
                     ? UiLocalization.Translate("Ayar dosyası okunamadı. Özgün dosyanın üzerine yazılmadı; yedek oluşturulamadı.")
                     : UiLocalization.FormatKey("Status_SettingsBackupCreated", _settingsService.LoadWarningBackupPath ?? string.Empty);
-                MessageBox.Show(this, message, UiLocalization.Translate("FStrap ayarları"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, message, UiLocalization.Translate("PieStrap ayarları"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         };
         Closed += async (_, _) =>
@@ -225,8 +225,8 @@ public partial class MainWindow : Window
     private void RefreshRegistration()
     {
         var status = ProtocolRegistrar.IsRegistered()
-            ? "Aktif: tarayıcıdaki \"Oyna\" bağlantıları FStrap üzerinden açılıyor."
-            : "Pasif: Roblox bağlantıları şu an FStrap'e yönlendirilmiyor.";
+            ? "Aktif: tarayıcıdaki \"Oyna\" bağlantıları PieStrap üzerinden açılıyor."
+            : "Pasif: Roblox bağlantıları şu an PieStrap'e yönlendirilmiyor.";
         RegStatusText.Content = UiLocalization.Translate(ProtocolRegistrar.IsRegistered() ? "Tarayıcı yönlendirmesi açık" : "Tarayıcı yönlendirmesi kapalı");
         SettingsRegStatusText.Text = UiLocalization.Translate(status);
     }
@@ -435,26 +435,28 @@ public partial class MainWindow : Window
         const string uninstallPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
         using var uninstallRoot = Registry.CurrentUser.OpenSubKey(uninstallPath);
         if (uninstallRoot is null) return null;
+        Guid? legacyProductCode = null;
 
         foreach (var name in uninstallRoot.GetSubKeyNames())
         {
             if (!Guid.TryParse(name, out var productCode)) continue;
             using var product = uninstallRoot.OpenSubKey(name);
             if (product?.GetValue("WindowsInstaller") is not int isMsi || isMsi != 1) continue;
-            if (string.Equals(product.GetValue("DisplayName") as string, "FStrap", StringComparison.OrdinalIgnoreCase))
-                return productCode;
+            var displayName = product.GetValue("DisplayName") as string;
+            if (string.Equals(displayName, "PieStrap", StringComparison.OrdinalIgnoreCase)) return productCode;
+            if (string.Equals(displayName, "FStrap", StringComparison.OrdinalIgnoreCase)) legacyProductCode = productCode;
         }
-        return null;
+        return legacyProductCode;
     }
 
     private void Uninstall_Click(object sender, RoutedEventArgs e)
     {
         var productCode = FindInstalledProductCode();
         string prompt = productCode is null
-            ? "Bu taşınabilir FStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu FStrap.exe silinecek; kişisel ayarların korunacak."
-            : "FStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nFStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.";
+            ? "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu PieStrap.exe silinecek; kişisel ayarların korunacak."
+            : "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.";
         if (MessageBox.Show(this, UiLocalization.Translate(prompt),
-                UiLocalization.Translate("FStrap'i kaldır"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                UiLocalization.Translate("PieStrap'i kaldır"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
         try
@@ -478,7 +480,7 @@ public partial class MainWindow : Window
     private static void SchedulePortableExecutableRemoval()
     {
         string executablePath = Environment.ProcessPath
-            ?? throw new InvalidOperationException("Could not locate the running FStrap executable.");
+            ?? throw new InvalidOperationException("Could not locate the running PieStrap executable.");
         string escapedPath = executablePath.Replace("'", "''");
         string script = $"$targetProcessId = {Environment.ProcessId}; while (Get-Process -Id $targetProcessId -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 400 }}; Remove-Item -LiteralPath '{escapedPath}' -Force -ErrorAction SilentlyContinue";
         string encodedScript = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
@@ -881,7 +883,7 @@ public partial class MainWindow : Window
                 _notifiedUpdateVersion = latest;
                 if (_settings.EnableNotifications)
                     _windowsNotifications.Show(UiLocalization.Translate("Roblox güncellemesi var"),
-                        UiLocalization.Translate("Yeni Roblox sürümü kullanılabilir. Güncellemek için FStrap'i aç."));
+                        UiLocalization.Translate("Yeni Roblox sürümü kullanılabilir. Güncellemek için PieStrap'i aç."));
             }
         }
         catch (Exception ex)
@@ -1010,7 +1012,7 @@ public partial class MainWindow : Window
         {
             ProtocolRegistrar.Register(_exePath);
             RefreshRegistration();
-            SetStatus("Bağlantılar FStrap'e yönlendirildi.");
+            SetStatus("Bağlantılar PieStrap'e yönlendirildi.");
         }
         catch (Exception ex)
         {
@@ -1053,7 +1055,7 @@ public partial class MainWindow : Window
         OpenFolder(AppPaths.RobloxLogsDir);
     }
 
-    private void OpenFStrapFolder_Click(object sender, RoutedEventArgs e)
+    private void OpenPieStrapFolder_Click(object sender, RoutedEventArgs e)
     {
         Directory.CreateDirectory(AppPaths.BaseDir);
         OpenFolder(AppPaths.BaseDir);
@@ -1077,7 +1079,7 @@ public partial class MainWindow : Window
         {
             Title = "Tanılama raporunu kaydet",
             Filter = "Zip dosyası (*.zip)|*.zip",
-            FileName = $"FStrap-tanilama-{DateTime.Now:yyyyMMdd-HHmm}.zip",
+            FileName = $"PieStrap-tanilama-{DateTime.Now:yyyyMMdd-HHmm}.zip",
         };
         if (dlg.ShowDialog(this) != true) return;
 
