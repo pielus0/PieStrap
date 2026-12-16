@@ -13,7 +13,7 @@ $csproj = "$root\src\PieStrap\PieStrap.csproj"
 # Sürüm tek yerden (csproj) okunur; kurulum sihirbazına da aktarılır.
 [xml]$proj = Get-Content $csproj
 $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
-if (-not $version) { $version = "0.1.0" }
+if (-not $version) { $version = "0.2.0" }
 Write-Host "==> Sürüm: $version"
 
 if ($SourceZip) {

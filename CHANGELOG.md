@@ -2,9 +2,22 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-16
 
-- Rebranded the app and installer as PieStrap. Existing FStrap user data is migrated on first launch.
+### Added
+
+- Selectable music tracking for Spotify, Apple Music, SoundCloud, and YouTube Music, with app icons, animated source selection, album-art notifications, and optional playback controls.
+- A live notification-area menu with Roblox state, experience name, session or total play time, FastFlag count, and memory usage. It supports opening PieStrap, closing Roblox, outside-click dismissal, and Escape.
+- A branded startup animation that moves the PieStrap logo aside to reveal the app name.
+- Physical RAM usage and available-memory status in the app header, with color changes as available memory gets low.
+- Animated page transitions, refreshed PieStrap branding, and corrected English UI translations.
+- Copyright metadata for the application and setup executable.
+- Updated project, solution, installer, and asset names to PieStrap while retaining migration support for existing FStrap user data.
+
+### Updated
+
+- Refreshed the bilingual README and release download links for the `pielus0/PieStrap` repository.
+- Improved the setup package and included a SHA-256 checksum for release verification.
 
 ## [0.1.0] - 2026-12-15
 
@@ -33,9 +46,22 @@ All notable user-facing changes to PieStrap are recorded here.
 
 PieStrap'teki kullanıcıya dönük önemli değişiklikler burada listelenir.
 
-## [Yayınlanmadı]
+## [0.2.0] - 2026-12-16
 
-- Uygulama ve kurulum sihirbazı PieStrap olarak yeniden adlandırıldı. Eski FStrap kullanıcı verileri ilk açılışta taşınır.
+### Eklendi
+
+- Spotify, Apple Music, SoundCloud ve YouTube Music için uygulama simgeleri ve animasyonlu kaynak seçimi; albüm kapaklı bildirimler ve isteğe bağlı oynatma kontrolleri.
+- Roblox durumunu, oyun adını, oturum veya toplam oynama süresini, FastFlag sayısını ve bellek kullanımını gösteren canlı bildirim alanı menüsü. PieStrap'i açabilir, Roblox'u kapatabilir; dışarı tıklayınca veya Esc'ye basınca menüyü kapatabilirsiniz.
+- PieStrap logosunun sola kayarak uygulama adını gösterdiği markalı açılış animasyonu.
+- Uygulama üst çubuğunda fiziksel RAM ve kullanılabilir bellek göstergesi; boş bellek azaldıkça renk değişimi.
+- Sayfa geçiş animasyonları, yenilenmiş PieStrap görünümü ve düzeltilmiş İngilizce arayüz çevirileri.
+- Uygulama ve kurulum dosyası için telif hakkı metadata'sı.
+- Proje, çözüm, kurulum ve varlık adları PieStrap olarak güncellendi; eski FStrap kullanıcı verileri için taşıma desteği korundu.
+
+### Güncellendi
+
+- İki dilli README ve `pielus0/PieStrap` deposuna ait indirme bağlantıları yenilendi.
+- Kurulum paketi iyileştirildi ve sürüm dosyası doğrulaması için SHA-256 özeti eklendi.
 
 ## [0.1.0] - 2026-12-15
 

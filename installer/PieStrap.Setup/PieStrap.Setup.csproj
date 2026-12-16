@@ -9,6 +9,8 @@
     <LangVersion>10.0</LangVersion>
     <AssemblyName>PieStrap-Setup</AssemblyName>
     <RootNamespace>FStrap.Setup</RootNamespace>
+    <Company>pielus0</Company>
+    <Copyright>Copyright © 2026 pielus0</Copyright>
     <ApplicationIcon>..\..\src\PieStrap\Assets\PieStrap.ico</ApplicationIcon>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>

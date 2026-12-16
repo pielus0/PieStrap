@@ -20,14 +20,17 @@
 - Lists recently played experiences from Roblox logs, with options to join, pin favorites, and create desktop shortcuts.
 - Shows download progress, the installed version, live game status, and a local session summary.
 - Displays current physical RAM usage and available memory in the header, with the indicator color changing as free memory gets low.
-- Follows Spotify, Apple Music, SoundCloud, or YouTube Music through Windows media sessions. The selected app can show album-art notifications and an optional playback overlay with controls.
+- Follows Spotify, Apple Music, SoundCloud, or YouTube Music through Windows media sessions. Choose a source from an animated selector with app icons; the selected app can show album-art notifications and an optional playback overlay with controls.
+- Adds a PieStrap notification-area menu that changes with Roblox's state. It shows the current experience and live session time while playing, and total play time while Roblox is closed; it also shows FastFlag and memory summaries. The menu closes when you click outside it or press Esc.
+- Shows a short branded startup animation when PieStrap is opened from the desktop, then transitions into the main window.
+- Uses animated transitions when switching app pages, with refreshed app branding and corrected English translations.
 - Includes optional integrations such as Discord Rich Presence, an FPS/ping display, server location, and experience names and icons. Some features are off by default.
 - Provides tools to open log folders and create diagnostic reports.
 
 ## Installation and use
 
-1. Download and run [PieStrap-Setup.exe](https://github.com/pixel60/PieStrap/releases/latest/download/PieStrap-Setup.exe).
-2. To verify the download, get `SHA256SUMS.txt` from the same [release](https://github.com/pixel60/PieStrap/releases/latest), then compare its hash with `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256`.
+1. Download and run [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe).
+2. To verify the download, get `SHA256SUMS.txt` from the same [release](https://github.com/pielus0/PieStrap/releases/latest), then compare its hash with `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256`.
 3. Open PieStrap after installation. The protocol registration needed to launch Roblox links from a browser is configured by the installer. If needed, you can also register it with `PieStrap.exe --register`.
 4. Click **Play** in PieStrap or launch an experience from the Roblox website. The client may need to download its packages the first time.
 5. Change settings and FastFlags in the app. Changes are saved locally.
@@ -128,14 +131,17 @@ PieStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-onl
 - Roblox günlüklerinden son oynanan oyunları listeler; oyuna katılma, favorileri sabitleme ve masaüstü kısayolu oluşturma seçenekleri sunar.
 - İndirme ilerlemesini, kurulu sürümü, canlı oyun durumunu ve yerel oturum özetini gösterir.
 - Üst çubukta kullanılan fiziksel RAM miktarını ve boş belleği gösterir; boş bellek azaldıkça gösterge rengini değiştirir.
-- Spotify, Apple Music, SoundCloud veya YouTube Music'i Windows medya oturumları üzerinden takip eder. Seçilen uygulama için albüm kapaklı bildirim ve oynatma kontrolleri olan isteğe bağlı ekran katmanı sunar.
+- Spotify, Apple Music, SoundCloud veya YouTube Music'i Windows medya oturumları üzerinden takip eder. Uygulama simgeleri ve animasyonlu seçim kutusundan kaynak seçilebilir; seçilen uygulama için albüm kapaklı bildirim ve oynatma kontrolleri olan isteğe bağlı ekran katmanı sunar.
+- Roblox'un durumuna göre değişen PieStrap bildirim alanı menüsü sunar. Oyun açıkken deneyim adını ve canlı oturum süresini, kapalıyken toplam oynama süresini gösterir; FastFlag ve bellek özetleri de menüde yer alır. Dışarı tıklayınca veya Esc'ye basınca kapanır.
+- PieStrap masaüstünden açıldığında logonun sola kayıp uygulama adını gösterdiği kısa bir açılış animasyonu oynatır.
+- Sayfalar arasında geçiş animasyonları, yenilenmiş marka görünümü ve düzeltilmiş İngilizce çeviriler içerir.
 - Discord Rich Presence, FPS/ping göstergesi, sunucu konumu, oyun adı ve simgesi gibi isteğe bağlı entegrasyonlar içerir. Bazı özellikler varsayılan olarak kapalıdır.
 - Günlük klasörlerini açma ve tanılama raporu oluşturma araçları sağlar.
 
 ## Kurulum ve kullanım
 
-1. [PieStrap-Setup.exe](https://github.com/pixel60/PieStrap/releases/latest/download/PieStrap-Setup.exe) dosyasını indirip çalıştırın.
-2. İndirmeyi doğrulamak için aynı [sürüm sayfasındaki](https://github.com/pixel60/PieStrap/releases/latest) `SHA256SUMS.txt` dosyasını indirin ve içindeki hash değerini `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256` komutunun sonucuyla karşılaştırın.
+1. [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe) dosyasını indirip çalıştırın.
+2. İndirmeyi doğrulamak için aynı [sürüm sayfasındaki](https://github.com/pielus0/PieStrap/releases/latest) `SHA256SUMS.txt` dosyasını indirin ve içindeki hash değerini `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256` komutunun sonucuyla karşılaştırın.
 3. Kurulumdan sonra PieStrap'i açın. Roblox bağlantılarını tarayıcıdan başlatmak için gereken protokol kaydını kurulum sihirbazı yapılandırır. Gerekirse `PieStrap.exe --register` komutuyla da kayıt yapabilirsiniz.
 4. PieStrap'teki **Oyna** düğmesini kullanın veya Roblox web sitesinden bir oyun başlatın. İlk açılışta istemci paketlerinin indirilmesi gerekebilir.
 5. Ayarları ve FastFlag'leri uygulamadan değiştirin. Değişiklikler yerel olarak kaydedilir.

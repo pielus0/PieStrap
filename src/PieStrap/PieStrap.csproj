@@ -11,9 +11,11 @@
     <RootNamespace>FStrap</RootNamespace>
     <AssemblyTitle>PieStrap</AssemblyTitle>
     <Product>PieStrap</Product>
+    <Company>pielus0</Company>
+    <Copyright>Copyright © 2026 pielus0</Copyright>
     <ApplicationIcon>Assets\PieStrap.ico</ApplicationIcon>
     <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
 
     <!-- Boyut: WPF'in diğer diller için yerelleştirilmiş kaynak klasörlerini paketleme. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -23,6 +25,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\PieStrap.ico" />
+    <Resource Include="Assets\PieStrap-Logo.png" />
     <Resource Include="Assets\ui.en.json" />
     <EmbeddedResource Include="Assets\PresentMon\PresentMon.exe" LogicalName="FStrap.PresentMon.exe" />
     <EmbeddedResource Include="Assets\PresentMon\LICENSE.txt" LogicalName="FStrap.PresentMon.LICENSE.txt" />

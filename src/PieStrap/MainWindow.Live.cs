@@ -176,6 +176,7 @@ public partial class MainWindow
                 TryShowServerLocationNotification(snapshot.ServerIp, region, gameTitle);
 
                 UpdateLiveStatusCardRunning(snapshot.Elapsed, _activePlaceId, gameTitle, snapshot.ServerIp, region);
+                UpdateTrayState(true, gameTitle, snapshot.Elapsed);
                 await SyncDiscordPresenceAsync(isRunning: true, gameTitle);
             }
             else
@@ -201,6 +202,7 @@ public partial class MainWindow
                 _lastNotifiedServerIp = null;
 
                 await UpdateLiveStatusCardIdleAsync();
+                UpdateTrayState(false, null, TimeSpan.Zero);
                 await SyncDiscordPresenceAsync(isRunning: false, gameTitle: null);
             }
         }
@@ -212,6 +214,17 @@ public partial class MainWindow
         {
             _livePolling = false;
         }
+    }
+
+    private void UpdateTrayState(bool isRunning, string? gameTitle, TimeSpan sessionElapsed)
+    {
+        var memory = SystemMemoryService.GetPhysicalMemoryStatus();
+        var usedMemoryGb = memory is { TotalBytes: > 0 }
+            ? (memory.Value.TotalBytes - Math.Min(memory.Value.AvailableBytes, memory.Value.TotalBytes)) / (1024d * 1024d * 1024d)
+            : (double?)null;
+        var totalPlayTime = TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds));
+        _windowsNotifications.UpdateTrayState(isRunning, gameTitle, sessionElapsed, totalPlayTime,
+            _settings.FastFlags?.Count ?? 0, usedMemoryGb);
     }
 
     private void UpdatePingOverlay(string? serverIp, string? fallbackServerIp = null)

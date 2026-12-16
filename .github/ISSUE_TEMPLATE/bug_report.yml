@@ -1,5 +1,5 @@
 name: Bug report / Hata bildirimi
-description: Report a problem with FStrap / FStrap ile ilgili bir sorunu bildirin
+description: Report a problem with PieStrap / PieStrap ile ilgili bir sorunu bildirin
 title: "[Bug] "
 body:
   - type: markdown
@@ -11,9 +11,9 @@ body:
   - type: input
     id: fstrap-version
     attributes:
-      label: FStrap version / FStrap sürümü
+      label: PieStrap version / PieStrap sürümü
       description: Find the version on the About page. / Sürümü Hakkında sayfasında bulabilirsiniz.
-      placeholder: e.g. 0.1.0
+      placeholder: e.g. 0.2.0
     validations:
       required: true
 
@@ -32,7 +32,7 @@ body:
       label: Steps to reproduce / Yeniden oluşturma adımları
       description: List the actions that lead to the problem. / Soruna yol açan adımları sıralayın.
       placeholder: |
-        1. Open FStrap...
+        1. Open PieStrap...
         2. Select...
         3. See the problem...
     validations:

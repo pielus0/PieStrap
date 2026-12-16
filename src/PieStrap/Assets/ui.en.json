@@ -1679,10 +1679,22 @@
     "tr": "Ping: yok",
     "en": "Ping: n/a"
   },
-  "UiText_A0EDA50FB155": { "tr": "Sol üst", "en": "Top left" },
-  "UiText_D83CBEF9DB1B": { "tr": "Sağ üst", "en": "Top right" },
-  "UiText_F5A57B969150": { "tr": "Sol alt", "en": "Bottom left" },
-  "UiText_B4B7CB63BC9B": { "tr": "Sağ alt", "en": "Bottom right" },
+  "UiText_A0EDA50FB155": {
+    "tr": "Sol üst",
+    "en": "Top left"
+  },
+  "UiText_D83CBEF9DB1B": {
+    "tr": "Sağ üst",
+    "en": "Top right"
+  },
+  "UiText_F5A57B969150": {
+    "tr": "Sol alt",
+    "en": "Bottom left"
+  },
+  "UiText_B4B7CB63BC9B": {
+    "tr": "Sağ alt",
+    "en": "Bottom right"
+  },
   "UiText_371D1564863D": {
     "tr": "Müzik uygulamasını takip et",
     "en": "Music app to follow"
@@ -1734,5 +1746,29 @@
   "UiText_9A5302AC40D7": {
     "tr": "Alt satırda anlık FPS ve ping özetini göster",
     "en": "Show the current FPS and ping summary on the second line"
+  },
+  "UiText_F5C580B5052E": {
+    "tr": "PieStrap'i aç",
+    "en": "Open PieStrap"
+  },
+  "UiText_B9B61F4492CE": {
+    "tr": "Şu an oynanıyor: {0}",
+    "en": "Now playing: {0}"
+  },
+  "UiText_77DC58272A7C": {
+    "tr": "Oturum süresi: {0}",
+    "en": "Session time: {0}"
+  },
+  "UiText_AECB09907E46": {
+    "tr": "Toplam oynama: {0}",
+    "en": "Total play time: {0}"
+  },
+  "UiText_E5F2DC92596E": {
+    "tr": "Etkin FastFlags: {0}",
+    "en": "Configured FastFlags: {0}"
+  },
+  "UiText_C62EE05CC226": {
+    "tr": "Bellek kullanımı: {0} GB",
+    "en": "Memory usage: {0} GB"
   }
 }

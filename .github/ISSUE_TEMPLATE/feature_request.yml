@@ -1,5 +1,5 @@
 name: Feature request / Özellik önerisi
-description: Suggest an improvement for FStrap / FStrap için geliştirme önerin
+description: Suggest an improvement for PieStrap / PieStrap için geliştirme önerin
 title: "[Feature] "
 body:
   - type: markdown
@@ -20,7 +20,7 @@ body:
     id: solution
     attributes:
       label: Suggested solution / Önerilen çözüm
-      description: Explain what you would like FStrap to do. / FStrap'in ne yapmasını istediğinizi açıklayın.
+      description: Explain what you would like PieStrap to do. / PieStrap'in ne yapmasını istediğinizi açıklayın.
     validations:
       required: true
 

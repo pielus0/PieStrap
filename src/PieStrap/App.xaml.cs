@@ -93,7 +93,11 @@ public partial class App : Application
             return;
         }
 
-        new MainWindow().Show();
+        var startupSettings = new SettingsService().Load();
+        ApplyAppearance(startupSettings.Theme, startupSettings.AccentColor);
+        var splash = new StartupSplashWindow();
+        MainWindow = splash;
+        splash.Show();
     }
 }
 

@@ -178,3 +178,9 @@ Yeşil
 Yok sayılanlar
 Yok sayılanları temizle
 Yüksek (3)
+Bellek kullanımı: {0} GB
+Etkin FastFlags: {0}
+Oturum süresi: {0}
+PieStrap'i aç
+Şu an oynanıyor: {0}
+Toplam oynama: {0}

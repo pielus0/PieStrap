@@ -50,6 +50,11 @@ public partial class MainWindow : Window
         UiLocalization.SetLanguage(_settings.Language);
         App.ApplyAppearance(_settings.Theme, _settings.AccentColor);
         InitializeComponent();
+        _windowsNotifications.ConfigureTrayActions(
+            () => Dispatcher.BeginInvoke(new Action(ShowFromTray)),
+            () => Dispatcher.BeginInvoke(new Action(() => KillRoblox_Click(KillRobloxButton, new RoutedEventArgs()))));
+        _windowsNotifications.UpdateTrayState(false, null, TimeSpan.Zero,
+            TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds)), _settings.FastFlags?.Count ?? 0);
         SourceInitialized += (_, _) => ApplyNativeTitleBarAppearance();
         SelectNav(NavHome);
         StatusBar.Visibility = Visibility.Collapsed;
@@ -121,6 +126,13 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await LoadRecentPlacesAsync();
 
         if (!_settings.FirstRunCompleted) ShowWelcome();
+    }
+
+    private void ShowFromTray()
+    {
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
     }
 
     // ---------- Ortak durum çubuğu ----------
