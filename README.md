@@ -10,7 +10,13 @@
 
 ## Screenshots / Ekran görüntüleri
 
-![PieStrap FastFlags settings / PieStrap FastFlag ayarları](assets/screenshots/fastflags.png)
+<p align="center">
+  <img src="assets/screenshots/home.png" alt="PieStrap home page / PieStrap ana sayfası" width="49%">
+  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlags settings / PieStrap FastFlag ayarları" width="49%">
+</p>
+<p align="center">
+  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music / Spotify, Apple Music, SoundCloud ve YouTube Music destekli PieStrap müzik katmanı" width="88%">
+</p>
 
 ## Features
 
