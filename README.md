@@ -10,7 +10,7 @@
 
 ## Screenshots / Ekran görüntüleri
 
-![PieStrap FastFlags settings / PieStrap FastFlag ayarları](assets/screenshots/fastflags.jpg)
+![PieStrap FastFlags settings / PieStrap FastFlag ayarları](assets/screenshots/fastflags.png)
 
 ## Features
 
