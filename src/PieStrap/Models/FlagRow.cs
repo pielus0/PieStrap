@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap.Models;
+namespace PieStrap.Models;
 
 /// <summary>Düzenleyici tablosundaki bir satır: bayrak adı + düzenlenebilir değer.</summary>
 public sealed class FlagRow : INotifyPropertyChanged

@@ -5,10 +5,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using FStrap.Models;
-using FStrap.Services;
+using PieStrap.Models;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 // FastFlag sekmesi: kartlı "Ayarlar" sayfası + tablolu "Düzenleyici".
 // Tek veri kaynağı _settings.FastFlags'tir; kartlar ve tablo aynı sözlüğü okur/yazar, bu yüzden hep tutarlıdır.

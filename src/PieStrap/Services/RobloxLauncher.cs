@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public static class RobloxLauncher
 {

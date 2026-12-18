@@ -10,7 +10,7 @@ using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using WinForms = System.Windows.Forms;
 
-namespace FStrap.Setup;
+namespace PieStrap.Setup;
 
 public partial class MainWindow : Window
 {
@@ -52,6 +52,8 @@ public partial class MainWindow : Window
             ShortcutsDescription.Text = "Choose which shortcuts to create.";
             DesktopShortcutToggle.Content = "Desktop icon";
             StartMenuShortcutToggle.Content = "Start Menu icon";
+            StudioInstallTitle.Text = "Roblox Studio (optional)";
+            StudioInstallDescription.Text = "Open Roblox's official Studio download page after setup finishes.";
             ProgressTitle.Text = "Installing PieStrap";
             ProgressDescription.Text = "Copying files and preparing Roblox links…";
             CompletionTitle.Text = "PieStrap is ready!";
@@ -82,6 +84,8 @@ public partial class MainWindow : Window
             ShortcutsDescription.Text = "Oluşturulacak kısayolları seç.";
             DesktopShortcutToggle.Content = "Masaüstü kısayolu";
             StartMenuShortcutToggle.Content = "Başlat menüsü kısayolu";
+            StudioInstallTitle.Text = "Roblox Studio (isteğe bağlı)";
+            StudioInstallDescription.Text = "Kurulum bitince Roblox'un resmi Studio indirme sayfası açılır.";
             ProgressTitle.Text = "PieStrap kuruluyor";
             ProgressDescription.Text = "Dosyalar kopyalanıyor ve Roblox bağlantıları hazırlanıyor…";
             CompletionTitle.Text = "PieStrap hazır!";
@@ -268,10 +272,11 @@ public partial class MainWindow : Window
         string msiPath = Path.Combine(tempRoot, "PieStrap.msi");
         string logPath = Path.Combine(tempRoot, "install.log");
         bool keepInstallLog = false;
+        bool studioPageOpened = false;
         try
         {
             Directory.CreateDirectory(tempRoot);
-            using (Stream? payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("FStrap.Setup.Payload.msi"))
+            using (Stream? payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("PieStrap.Setup.Payload.msi"))
             {
                 if (payload is null) throw new InvalidOperationException("Setup payload is missing.");
                 using (var output = File.Create(msiPath)) payload.CopyTo(output);
@@ -318,8 +323,36 @@ public partial class MainWindow : Window
                     }
                 }
             }
-            FooterStatusText.Text = string.Empty;
-            FooterStatusText.Foreground = (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["MutedText"];
+
+            if (StudioInstallToggle.IsChecked == true)
+            {
+                try
+                {
+                    using (Process.Start(new ProcessStartInfo("https://www.roblox.com/download/studio")
+                    {
+                        UseShellExecute = true,
+                    })) { }
+                    studioPageOpened = true;
+                }
+                catch (Exception ex)
+                {
+                    FooterStatusText.Text = _english
+                        ? $"PieStrap installed, but the Studio download page could not be opened: {ex.Message}"
+                        : $"PieStrap kuruldu ancak Studio indirme sayfası açılamadı: {ex.Message}";
+                    FooterStatusText.Foreground = System.Windows.Media.Brushes.Salmon;
+                }
+            }
+
+            CompletionDescription.Text = _english
+                ? "PieStrap was installed. The official Roblox client installs the first time you launch Roblox through PieStrap." +
+                    (studioPageOpened ? " Roblox's official Studio download page was opened." : string.Empty)
+                : "PieStrap başarıyla kuruldu. Roblox'u PieStrap üzerinden ilk kez açtığında resmi Roblox istemcisi kurulacak." +
+                    (studioPageOpened ? " Roblox'un resmi Studio indirme sayfası açıldı." : string.Empty);
+            if (studioPageOpened || StudioInstallToggle.IsChecked != true)
+            {
+                FooterStatusText.Text = string.Empty;
+                FooterStatusText.Foreground = (System.Windows.Media.Brush)System.Windows.Application.Current.Resources["MutedText"];
+            }
             await TransitionToPageAsync(3);
         }
         catch (Exception ex)

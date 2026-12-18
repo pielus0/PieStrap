@@ -1,4 +1,4 @@
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>"Model ayrıntısı" kaydırıcısının (varsayılanın yüzdesi) bayrak değerlerine dönüşümü; arayüzden bağımsız.</summary>
 internal static class FlagMath

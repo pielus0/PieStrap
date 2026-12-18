@@ -2,9 +2,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 public partial class ServerLocationToastWindow : Window
 {
@@ -12,7 +12,7 @@ public partial class ServerLocationToastWindow : Window
 
     public ServerLocationToastWindow(string country, string? countryCode, string? gameTitle)
     {
-        var settings = new FStrap.Models.AppSettings();
+        var settings = new PieStrap.Models.AppSettings();
         try { settings = new SettingsService().Load(); } catch { }
         UiLocalization.SetLanguage(settings.Language);
         InitializeComponent();

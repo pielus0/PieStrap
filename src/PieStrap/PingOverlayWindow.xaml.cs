@@ -5,9 +5,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 /// <summary>
 /// Roblox penceresinin köşesinde FPS ve ping gösteren, tıklamaları geçiren şeffaf gösterge.
@@ -102,6 +102,16 @@ public partial class PingOverlayWindow : Window
             if (_fps is int fps && now - _fpsReadUtc <= StaleAfter) parts.Add($"{fps} FPS");
             if (_icmpPing is int icmp && now - _icmpPingUtc <= StaleAfter) parts.Add($"{icmp} ms");
             return parts.Count > 0 ? string.Join(" · ", parts) : null;
+        }
+    }
+
+    public (int Fps, DateTime SampledAtUtc)? CurrentFpsSample
+    {
+        get
+        {
+            var now = DateTime.UtcNow;
+            if (_fps is not int fps || now - _fpsReadUtc > StaleAfter) return null;
+            return (fps, _fpsReadUtc);
         }
     }
 

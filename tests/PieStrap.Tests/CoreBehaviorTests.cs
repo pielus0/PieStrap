@@ -1,8 +1,10 @@
 using System.IO.Compression;
-using FStrap.Services;
+using System.Net;
+using System.Text;
+using PieStrap.Services;
 using Xunit;
 
-namespace FStrap.Tests;
+namespace PieStrap.Tests;
 
 public sealed class CoreBehaviorTests
 {
@@ -17,7 +19,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void SavedAccountNames_AreOptInAndEmptyByDefault()
     {
-        var settings = new FStrap.Models.AppSettings();
+        var settings = new PieStrap.Models.AppSettings();
 
         Assert.False(settings.SaveAccountNames);
         Assert.Empty(settings.SavedAccountNames);
@@ -74,7 +76,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void ExtractZip_RejectsPathTraversal()
     {
-        var root = Path.Combine(Path.GetTempPath(), "FStrap.Tests", Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "PieStrap.Tests", Guid.NewGuid().ToString("N"));
         var archivePath = Path.Combine(root, "payload.zip");
         var targetDir = Path.Combine(root, "safe");
         var escapedPath = Path.Combine(root, "escaped.txt");
@@ -123,7 +125,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void ProtocolOwnership_RequiresExactExecutablePathAndArguments()
     {
-        var currentExe = Path.Combine(Path.GetTempPath(), "FStrap.exe");
+        var currentExe = Path.Combine(Path.GetTempPath(), "PieStrap.exe");
         var otherExe = Path.Combine(Path.GetTempPath(), "Other", "FStrap.exe");
 
         Assert.True(ProtocolRegistrar.IsCommandFor($"\"{currentExe}\" \"%1\"", currentExe));
@@ -136,9 +138,45 @@ public sealed class CoreBehaviorTests
     [InlineData("0.650.0.6500707", "0.650.0.6500707", false)]
     [InlineData("0.649.0.1", "0.650.0.1", false)]
     [InlineData("0.650.0.6500707", "version-abc123", true)]   // ayrıştırılamayan etiket: "güncel" sayılmaz
+    [InlineData("v0.3.0", "0.2.0", true)]
+    [InlineData("v0.2.0", "0.2.0", false)]
+    [InlineData("V0.3.0", "v0.2.0", true)]
     public void VersionCompare_DecidesWhetherAnUpdateExists(string latest, string installed, bool expected)
     {
         Assert.Equal(expected, VersionCompare.IsNewer(latest, installed));
+    }
+
+    [Fact]
+    public async Task AppUpdateService_ReturnsTheGitHubReleasePageForAVersionWithVPrefix()
+    {
+        const string releaseUrl = "https://github.com/pielus0/PieStrap/releases/tag/v0.3.0";
+        var handler = new StaticHttpMessageHandler(
+            "{\"tag_name\":\"v0.3.0\",\"html_url\":\"" + releaseUrl + "\"}");
+        using var http = new HttpClient(handler);
+        var service = new AppUpdateService(http);
+
+        var update = await service.GetAvailableUpdateAsync("0.2.0");
+
+        Assert.NotNull(update);
+        Assert.Equal("v0.3.0", update.Version);
+        Assert.Equal(releaseUrl, update.ReleaseUri.AbsoluteUri);
+        Assert.Equal("https://api.github.com/repos/pielus0/PieStrap/releases/latest", handler.RequestUri?.AbsoluteUri);
+        Assert.Equal("application/vnd.github+json", handler.AcceptHeader);
+    }
+
+    [Fact]
+    public async Task AppUpdateService_DoesNotReturnTheInstalledReleaseOrOpenAnUntrustedUrl()
+    {
+        using var sameVersionHttp = new HttpClient(new StaticHttpMessageHandler(
+            "{\"tag_name\":\"v0.2.0\",\"html_url\":\"https://github.com/pielus0/PieStrap/releases/tag/v0.2.0\"}"));
+        var sameVersion = await new AppUpdateService(sameVersionHttp).GetAvailableUpdateAsync("0.2.0");
+
+        using var untrustedUrlHttp = new HttpClient(new StaticHttpMessageHandler(
+            "{\"tag_name\":\"v0.3.0\",\"html_url\":\"https://example.com/download\"}"));
+        var untrustedUrl = await new AppUpdateService(untrustedUrlHttp).GetAvailableUpdateAsync("0.2.0");
+
+        Assert.Null(sameVersion);
+        Assert.Null(untrustedUrl);
     }
 
     [Theory]
@@ -274,7 +312,7 @@ public sealed class CoreBehaviorTests
     public void FlagRow_EditParsesValueAndNotifiesOnlyOnRealChanges()
     {
         var edits = new List<string>();
-        var row = new FStrap.Models.FlagRow("FIntDebugForceMSAASamples", 0L, true, r => edits.Add(r.Name));
+        var row = new PieStrap.Models.FlagRow("FIntDebugForceMSAASamples", 0L, true, r => edits.Add(r.Name));
 
         row.ValueText = "4";
         Assert.Equal(4L, row.Value);
@@ -293,8 +331,8 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void FlagRow_ReportsWhetherRobloxWillReadTheFlag()
     {
-        var known = new FStrap.Models.FlagRow("DFFlagDisableDPIScale", true, true, _ => { });
-        var unknown = new FStrap.Models.FlagRow("DFIntTaskSchedulerTargetFps", 144L, true, _ => { });
+        var known = new PieStrap.Models.FlagRow("DFFlagDisableDPIScale", true, true, _ => { });
+        var unknown = new PieStrap.Models.FlagRow("DFIntTaskSchedulerTargetFps", 144L, true, _ => { });
 
         Assert.True(known.Allowed);
         Assert.Equal("✓", known.AllowedMark);
@@ -320,7 +358,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void GameInfoService_ReadsLegacyNameCacheAndFlagsStaleRefresh()
     {
-        var cacheDir = Path.Combine(Path.GetTempPath(), "FStrap.Tests", Guid.NewGuid().ToString("N"));
+        var cacheDir = Path.Combine(Path.GetTempPath(), "PieStrap.Tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(cacheDir);
         try
         {
@@ -344,7 +382,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void TryRenameProfile_RenamesActiveProfileAndPreservesFlags()
     {
-        var settings = new FStrap.Models.AppSettings
+        var settings = new PieStrap.Models.AppSettings
         {
             ActiveFastFlagProfile = "Varsayılan",
             FastFlags = new Dictionary<string, object> { ["FFlagDebugGraphicsPreferD3D11"] = true },
@@ -368,7 +406,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void TryRenameProfile_RejectsEmptyAndDuplicateNamesCaseInsensitively()
     {
-        var settings = new FStrap.Models.AppSettings
+        var settings = new PieStrap.Models.AppSettings
         {
             ActiveFastFlagProfile = "Varsayılan",
             FastFlagProfiles = new Dictionary<string, Dictionary<string, object>>
@@ -439,7 +477,7 @@ public sealed class CoreBehaviorTests
     public void RecentGameItem_MergePlacesPinsFavoritesFirstAndDeduplicates()
     {
         var now = DateTime.Now;
-        var merged = FStrap.Models.RecentGameItem.MergePlaces(
+        var merged = PieStrap.Models.RecentGameItem.MergePlaces(
             new[] { "999", "1818", "invalid-id", "999" },
             new[]
             {
@@ -463,7 +501,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void SessionTracker_RecordsAndResetsHistoryIgnoringBriefRuns()
     {
-        var settings = new FStrap.Models.AppSettings();
+        var settings = new PieStrap.Models.AppSettings();
 
         Assert.False(SessionTrackerService.RecordCompletedSession(settings, TimeSpan.FromSeconds(3), "1818", DateTime.UtcNow));
         Assert.Equal(0, settings.TotalSessionCount);
@@ -498,7 +536,7 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void FastFlagProfiles_ResolvePerGameAndFallBackWhenMappingIsMissing()
     {
-        var settings = new FStrap.Models.AppSettings
+        var settings = new PieStrap.Models.AppSettings
         {
             ActiveFastFlagProfile = "Genel",
             FastFlagProfiles = new()
@@ -521,11 +559,11 @@ public sealed class CoreBehaviorTests
     public void SessionTracker_PeriodTotalsClipSessionsAtPeriodBoundary()
     {
         var monday = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc);
-        var settings = new FStrap.Models.AppSettings
+        var settings = new PieStrap.Models.AppSettings
         {
             GameSessions = new()
             {
-                new FStrap.Models.GameSessionRecord
+                new PieStrap.Models.GameSessionRecord
                 {
                     PlaceId = "1818",
                     StartedAtUtc = monday.AddDays(6).AddMinutes(-5),
@@ -567,9 +605,25 @@ public sealed class CoreBehaviorTests
     [Fact]
     public void AppSettings_OptInDefaultsForDiscordAndSession()
     {
-        var settings = new FStrap.Models.AppSettings();
+        var settings = new PieStrap.Models.AppSettings();
         Assert.False(settings.EnableDiscordRpc);
         Assert.True(settings.ShowLiveStatus);
         Assert.Empty(settings.FavoritePlaceIds);
+    }
+
+    private sealed class StaticHttpMessageHandler(string responseJson) : HttpMessageHandler
+    {
+        public Uri? RequestUri { get; private set; }
+        public string? AcceptHeader { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestUri = request.RequestUri;
+            AcceptHeader = request.Headers.Accept.FirstOrDefault()?.MediaType;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json"),
+            });
+        }
     }
 }

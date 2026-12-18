@@ -6,7 +6,7 @@ using System.Net.Sockets;
 using System.Collections.Concurrent;
 using System.Net.Http.Json;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record GameInfo(string? Name, string? IconPath);
 

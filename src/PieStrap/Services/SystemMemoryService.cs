@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public readonly record struct PhysicalMemoryStatus(ulong TotalBytes, ulong AvailableBytes);
 

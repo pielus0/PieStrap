@@ -1,4 +1,4 @@
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 internal static class VersionCompare
 {
@@ -8,7 +8,17 @@ internal static class VersionCompare
     /// </summary>
     public static bool IsNewer(string latest, string installed)
     {
+        latest = RemoveVersionPrefix(latest);
+        installed = RemoveVersionPrefix(installed);
         if (Version.TryParse(latest, out var l) && Version.TryParse(installed, out var i)) return l > i;
         return !string.Equals(latest.Trim(), installed.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string RemoveVersionPrefix(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.Length > 1 && (trimmed[0] is 'v' or 'V') && char.IsAsciiDigit(trimmed[1])
+            ? trimmed[1..]
+            : trimmed;
     }
 }

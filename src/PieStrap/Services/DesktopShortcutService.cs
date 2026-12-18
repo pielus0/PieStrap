@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record ShortcutSpec(
     string ShortcutPath,

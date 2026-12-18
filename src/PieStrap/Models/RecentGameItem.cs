@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Windows.Media;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap.Models;
+namespace PieStrap.Models;
 
 /// <summary>Ana ekrandaki "Oynamaya devam et" satırı; ad, simge ve sabitleme durumu sonradan değişebilir.</summary>
 public sealed class RecentGameItem : INotifyPropertyChanged
@@ -10,6 +10,7 @@ public sealed class RecentGameItem : INotifyPropertyChanged
     private string _title = "Roblox oyunu";
     private ImageSource? _icon;
     private bool _isPinned;
+    private int? _averageFps;
 
     public RecentGameItem(string placeId, DateTime? playedAt, bool isPinned = false)
     {
@@ -65,6 +66,24 @@ public sealed class RecentGameItem : INotifyPropertyChanged
         get => _icon;
         set { if (!ReferenceEquals(_icon, value)) { _icon = value; Raise(nameof(Icon)); } }
     }
+
+    public int? AverageFps
+    {
+        get => _averageFps;
+        set
+        {
+            if (_averageFps == value) return;
+            _averageFps = value;
+            Raise(nameof(AverageFps));
+            Raise(nameof(HasAverageFps));
+            Raise(nameof(AverageFpsText));
+        }
+    }
+
+    public bool HasAverageFps => AverageFps is not null;
+    public string AverageFpsText => AverageFps is int fps
+        ? UiLocalization.FormatKey("Favorite_AverageFps", fps)
+        : string.Empty;
 
     /// <summary>Sabitlenen favorileri en üstte tutup son oyunlarla tekilleştirerek birleştirir.</summary>
     public static List<RecentGameItem> MergePlaces(

@@ -2,6 +2,22 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- Per-game weekly and lifetime playtime summaries, plus an optional break reminder.
+- Average FPS on favorite game cards when activity and FPS samples are available.
+- Roblox Studio launch and official download shortcuts, with an optional setup choice to open its download page.
+- A Discord Rich Presence preview and server country in the notification-area menu when location lookup is enabled.
+- One-click diagnostic ZIP exports with optional Roblox logs.
+- Separate in-app Roblox account sessions and a startup check for new PieStrap releases.
+
+### Updated
+
+- Renamed the remaining application and setup namespaces to PieStrap while preserving existing user-data and registry migration behavior.
+- Refreshed the setup wizard and updated the bilingual README for the current features.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
@@ -45,6 +61,22 @@ All notable user-facing changes to PieStrap are recorded here.
 # Değişiklik günlüğü
 
 PieStrap'teki kullanıcıya dönük önemli değişiklikler burada listelenir.
+
+## [0.3.0] - 2026-12-18
+
+### Eklendi
+
+- Oyun başına haftalık ve toplam oynama süresi özeti ile isteğe bağlı mola hatırlatıcısı.
+- Etkinlik takibi ve FPS örneği varsa favori oyun kartlarında ortalama FPS.
+- Roblox Studio'yu açma ve resmi indirme sayfasına gitme seçenekleri; kurulumda indirme sayfasını açan isteğe bağlı seçim.
+- Discord Rich Presence önizlemesi ve konum sorgusu açıksa bildirim alanı menüsünde sunucu ülkesi.
+- Roblox günlüğünü isteğe bağlı ekleyebilen tek tık tanılama ZIP'i.
+- Uygulama içinde ayrı Roblox hesap oturumları ve açılışta PieStrap güncelleme denetimi.
+
+### Güncellendi
+
+- Eski kullanıcı verisi ve kayıt defteri taşıma davranışları korunarak uygulama ve kurulum ad alanları PieStrap olarak tamamlandı.
+- Kurulum sihirbazı yenilendi ve iki dilli README güncel özelliklere göre düzenlendi.
 
 ## [0.2.0] - 2026-12-16
 

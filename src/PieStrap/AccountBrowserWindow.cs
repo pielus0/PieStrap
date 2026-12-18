@@ -1,0 +1,200 @@
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using PieStrap.Services;
+
+namespace PieStrap;
+
+/// <summary>
+/// Bir hesabın kendi WebView2 profiliyle Roblox'u açar.
+/// "Hesap aç" modunda (ForAccount) roblox.com'daki Oyna bağlantısını PieStrap'e verir.
+/// "Hesap ekle" modunda (ForNewAccount) kullanıcı giriş yapınca Roblox'un herkese açık
+/// "giriş yapan kullanıcı kim" uç noktasından yalnızca kullanıcı adını okur.
+/// PieStrap şifreyi ya da çerezi hiçbir zaman kendisi okumaz.
+/// </summary>
+public sealed class AccountBrowserWindow : Window
+{
+    // Roblox, mobileapi/userinfo adresini kaldırdı. Kimliği güncel authenticated endpoint'inden
+    // alıyoruz; Roblox bu istekte www.roblox.com kaynağına credential'lı CORS erişimi tanıyor.
+    private const string DetectScript =
+        "(()=>{" +
+        "try{" +
+        "const c=window.Roblox&&window.Roblox.CurrentUser;" +
+        "const m=document.querySelector('meta[name=\"user-data\"]');" +
+        "const n=m&&(m.dataset.name||m.getAttribute('data-name'));" +
+        "const name=c&&c.isAuthenticated&&typeof c.name==='string'&&c.name?c.name:n;" +
+        "const x={currentUser:!!c,authenticated:c?String(c.isAuthenticated):'missing'," +
+        "currentName:!!(c&&c.name),meta:!!m,metaName:!!n,metaId:!!(m&&m.dataset.userid)};" +
+        "return {name:name||null,diagnostic:JSON.stringify(x)};" +
+        "}catch(e){return {name:null,diagnostic:'script error: '+String(e)}}" +
+        "})()";
+
+    private readonly WebView2 _view = new();
+    private readonly TextBox _address = new() { IsReadOnly = true, Margin = new Thickness(6) };
+    private readonly System.Windows.Controls.Button? _saveButton;
+    private readonly TextBlock? _hint;
+    private readonly string _profileDir;
+    private readonly string? _accountName;
+    private readonly Action<string>? _launch;
+    private readonly Func<string, Task>? _onDetectedName;
+    private readonly DispatcherTimer? _pollTimer;
+    private bool _handled;
+    private bool _closed;
+    private bool _detecting;
+    private bool _forceRequested;
+
+    public static AccountBrowserWindow ForAccount(string accountName, Action<string> launch) =>
+        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null);
+
+    public static AccountBrowserWindow ForNewAccount(string pendingDir, Func<string, Task> onDetectedName) =>
+        new(pendingDir, null, null, onDetectedName);
+
+    private AccountBrowserWindow(string profileDir, string? accountName, Action<string>? launch, Func<string, Task>? onDetectedName)
+    {
+        _profileDir = profileDir;
+        _accountName = accountName;
+        _launch = launch;
+        _onDetectedName = onDetectedName;
+        Title = "PieStrap - " + (accountName ?? UiLocalization.Translate("Hesap ekle"));
+        Width = 1100;
+        Height = 760;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        var panel = new DockPanel();
+        if (onDetectedName is not null)
+        {
+            var top = new DockPanel();
+            DockPanel.SetDock(top, Dock.Top);
+            _hint = new TextBlock
+            {
+                Text = UiLocalization.Translate("Giriş yapınca hesap otomatik eklenir. Eklenmezse giriş yaptıktan sonra bu düğmeye bas:"),
+                TextWrapping = TextWrapping.Wrap,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(6, 6, 6, 0),
+            };
+            _saveButton = new System.Windows.Controls.Button
+            {
+                Content = UiLocalization.Translate("Hesabı kaydet"),
+                Margin = new Thickness(6, 6, 6, 0),
+                Padding = new Thickness(10, 4, 10, 4),
+            };
+            _saveButton.Click += async (_, _) => await TryDetectAccountAsync(force: true);
+            DockPanel.SetDock(_saveButton, Dock.Right);
+            top.Children.Add(_saveButton);
+            top.Children.Add(_hint);
+            panel.Children.Add(top);
+        }
+        DockPanel.SetDock(_address, Dock.Top);
+        panel.Children.Add(_address);
+        panel.Children.Add(_view);
+        Content = panel;
+
+        if (onDetectedName is not null)
+            _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _pollTimer?.Stop();
+            _view.Dispose();
+        };
+    }
+
+    public async Task OpenAsync()
+    {
+        Show();
+        try
+        {
+            _view.CreationProperties = new CoreWebView2CreationProperties { UserDataFolder = _profileDir };
+            await _view.EnsureCoreWebView2Async();
+            if (_closed) return;
+
+            var core = _view.CoreWebView2;
+            core.Settings.IsPasswordAutosaveEnabled = false;
+            core.Settings.IsGeneralAutofillEnabled = false;
+            core.SourceChanged += (_, _) => _address.Text = core.Source;
+
+            if (_launch is not null)
+                core.LaunchingExternalUriScheme += OnExternalUri;
+
+            if (_onDetectedName is not null)
+            {
+                core.SourceChanged += async (_, _) => await TryDetectAccountAsync();
+                _pollTimer!.Tick += async (_, _) => await TryDetectAccountAsync();
+                _pollTimer.Start();
+            }
+
+            core.Navigate(_accountName is not null ? "https://www.roblox.com/home" : "https://www.roblox.com/login");
+        }
+        catch (Exception) when (_closed) { }
+    }
+
+    private void OnExternalUri(object? sender, CoreWebView2LaunchingExternalUriSchemeEventArgs e)
+    {
+        if (!RobloxLauncher.IsRobloxUri(e.Uri)) return;
+        e.Cancel = true;
+
+        // Yalnızca roblox.com'dan gelen bağlantı oyunu başlatabilir.
+        if (!Uri.TryCreate(e.InitiatingOrigin, UriKind.Absolute, out var origin) ||
+            origin.Scheme != Uri.UriSchemeHttps ||
+            !(origin.Host == "roblox.com" || origin.Host.EndsWith(".roblox.com", StringComparison.Ordinal)))
+            return;
+
+        var uri = e.Uri;
+        Dispatcher.BeginInvoke(() => _launch!(uri));
+    }
+
+    private async Task TryDetectAccountAsync(bool force = false)
+    {
+        if (_handled || _closed || _onDetectedName is null) return;
+        if (_detecting)
+        {
+            _forceRequested |= force;
+            return;
+        }
+        var source = _view.CoreWebView2?.Source;
+        if (source is null || !source.StartsWith("https://www.roblox.com/", StringComparison.OrdinalIgnoreCase)) return;
+
+        _detecting = true;
+        try
+        {
+            AccountDetection detection;
+            try { detection = await GetAuthenticatedUsernameAsync(); }
+            catch (Exception ex) { detection = new AccountDetection(null, ex.GetType().Name); }
+
+            if (_handled || _closed) return;
+            if (string.IsNullOrWhiteSpace(detection.Name))
+            {
+                if ((force || _forceRequested) && _hint is not null)
+                {
+                    _forceRequested = false;
+                    _hint.Text = UiLocalization.Translate("Hesap bulunamadı. Bu PieStrap penceresinde Roblox'a giriş yap; normal tarayıcıdaki oturum aktarılmaz. Sonra tekrar dene.") +
+                        "\nTanı: " + detection.Diagnostic;
+                    _hint.Foreground = System.Windows.Media.Brushes.OrangeRed;
+                }
+                return;
+            }
+
+            _forceRequested = false;
+            _handled = true;
+            await _onDetectedName(detection.Name);
+        }
+        finally { _detecting = false; }
+    }
+
+    private async Task<AccountDetection> GetAuthenticatedUsernameAsync()
+    {
+        var raw = await _view.CoreWebView2.ExecuteScriptAsync(DetectScript);
+        using var json = JsonDocument.Parse(raw);
+        var root = json.RootElement;
+        return new AccountDetection(
+            root.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String ? name.GetString() : null,
+            root.TryGetProperty("diagnostic", out var diagnostic) && diagnostic.ValueKind == JsonValueKind.String ? diagnostic.GetString() ?? "" : "unknown result");
+    }
+
+    private sealed record AccountDetection(string? Name, string Diagnostic);
+}

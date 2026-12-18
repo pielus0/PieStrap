@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>
 /// roblox-player: ve roblox: bağlantılarını PieStrap'e yönlendirir (yalnızca HKCU, yönetici izni gerekmez).

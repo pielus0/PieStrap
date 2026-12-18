@@ -76,6 +76,8 @@ Görünüm
 Görünüm ve vurgu rengini değiştir
 Grafik API'si
 Güncelle
+İndir
+PieStrap'in yeni sürümü {0} hazır.
 Günlükler
 Hakkında
 Hazır profiller yalnızca Roblox'un izin verdiği grafik FastFlag'lerini ayarlar, grafik API'sini varsayılanda bırakır ve tüm oyunlara uygulanır. Oyun içi efekt ayarlarını değiştirmez.

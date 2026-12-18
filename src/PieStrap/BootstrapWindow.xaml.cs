@@ -2,10 +2,10 @@ using System.Windows;
 using System.Windows.Input;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using FStrap.Models;
-using FStrap.Services;
+using PieStrap.Models;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 public partial class BootstrapWindow : Window
 {

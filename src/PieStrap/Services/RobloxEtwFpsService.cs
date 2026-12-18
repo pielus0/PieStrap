@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Reads Roblox frame presentations from Windows ETW through PresentMon.</summary>
 public sealed class RobloxEtwFpsService : IDisposable
@@ -192,7 +192,7 @@ public sealed class RobloxEtwFpsService : IDisposable
         Directory.CreateDirectory(directory);
         var exePath = Path.Combine(directory, "PresentMon.exe");
         var assembly = Assembly.GetExecutingAssembly();
-        using var resource = assembly.GetManifestResourceStream("FStrap.PresentMon.exe")
+        using var resource = assembly.GetManifestResourceStream("PieStrap.PresentMon.exe")
             ?? throw new FileNotFoundException("The bundled PresentMon executable is missing.");
         if (File.Exists(exePath) && new FileInfo(exePath).Length == resource.Length) return exePath;
         var temporaryPath = exePath + ".tmp";

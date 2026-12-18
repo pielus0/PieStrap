@@ -4,7 +4,7 @@ using System.Text;
 using Windows.Storage.Streams;
 using Windows.Media.Control;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record NowPlayingTrackInfo(string SourceApp, string Title, string Artist, bool IsPlaying, byte[]? Artwork = null)
 {

@@ -5,9 +5,9 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record InstallProgress(string Status, double Percent);
 

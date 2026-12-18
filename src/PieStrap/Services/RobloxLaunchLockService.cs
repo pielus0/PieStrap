@@ -1,4 +1,4 @@
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Serializes FastFlag file changes and Roblox startup across PieStrap processes.</summary>
 public static class RobloxLaunchLockService

@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Paylaşılan HttpClient örnekleri (soket tükenmesini ve gereksiz TLS el sıkışmasını önler).</summary>
 internal static class AppHttp

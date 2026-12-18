@@ -2,9 +2,9 @@ using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
-using FStrap.Models;
+using PieStrap.Models;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public static class DiagnosticsService
 {

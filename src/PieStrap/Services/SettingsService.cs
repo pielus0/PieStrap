@@ -1,7 +1,7 @@
 using System.Text.Json;
-using FStrap.Models;
+using PieStrap.Models;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public class SettingsService
 {

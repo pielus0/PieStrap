@@ -1,4 +1,4 @@
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Local, opt-in username labels only. This type never accepts or stores credentials.</summary>
 public static class SavedAccountNames

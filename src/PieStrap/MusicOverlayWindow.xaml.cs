@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 /// <summary>Ekranda seçili müzik uygulamasında çalan şarkıyı gösterir.</summary>
 public partial class MusicOverlayWindow : Window

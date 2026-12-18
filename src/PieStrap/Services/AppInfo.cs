@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public static class AppInfo
 {

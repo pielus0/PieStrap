@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using FStrap.Models;
+using PieStrap.Models;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record FastFlagProfileData(Dictionary<string, object> Flags, List<string> DisabledFlags);
 

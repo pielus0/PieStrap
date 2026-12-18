@@ -3,14 +3,14 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Interop;
-using FStrap.Models;
+using PieStrap.Models;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
-using FStrap.Services;
+using PieStrap.Services;
 using Microsoft.Win32;
 
-namespace FStrap;
+namespace PieStrap;
 
 public partial class MainWindow : Window
 {
@@ -39,6 +39,8 @@ public partial class MainWindow : Window
     private string? _lastStatusKey;
     private object?[] _lastStatusArguments = Array.Empty<object?>();
     private string? _installWarningPackages;
+    private int _appUpdateCheckStarted;
+    private Uri? _appUpdateReleaseUri;
 
     private string InstallRoot => AppPaths.ResolveInstallRoot(_settings.InstallDir);
 
@@ -113,17 +115,26 @@ public partial class MainWindow : Window
         _settings.FavoritePlaceIds ??= new();
         _settings.GameFastFlagProfiles ??= new();
         _settings.GameSessions ??= new();
+        _settings.GamePlaytimeSeconds ??= new(StringComparer.Ordinal);
+        _settings.BreakReminderMinutes = _settings.BreakReminderMinutes is 60 or 90 or 120 or 180
+            ? _settings.BreakReminderMinutes : 120;
+        SessionTrackerService.BackfillLifetimeGameTotals(_settings);
+        BreakReminderCheck.IsChecked = _settings.BreakReminderEnabled;
+        BreakReminderIntervalBox.SelectedValue = _settings.BreakReminderMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        BreakReminderIntervalBox.IsEnabled = _settings.BreakReminderEnabled;
         SaveAccountNamesCheck.IsChecked = _settings.SaveAccountNames;
         RefreshAccountProfilesUi();
         InitFlagsUi();
         RefreshSessionStatsUi();
         _loading = false;
+        RefreshDiscordPreview();
 
         UpdateInstallDirText();
         RefreshRegistration();
         RefreshInstalledVersion();
         InitLiveTracking();
         Loaded += async (_, _) => await LoadRecentPlacesAsync();
+        Loaded += (_, _) => _ = CheckForAppUpdateAsync();
 
         if (!_settings.FirstRunCompleted) ShowWelcome();
     }
@@ -197,6 +208,7 @@ public partial class MainWindow : Window
     {
         OperationPanel.Visibility = Visibility.Visible;
         LaunchButton.Visibility = Visibility.Collapsed;
+        LaunchOptionsButton.Visibility = Visibility.Collapsed;
         RefreshHomeStatus();
         ProgressPercentText.Text = $"{Math.Clamp((int)percent, 0, 100)}%";
         HomeProgressBar.Value = Math.Clamp(percent, 0, 100);
@@ -206,6 +218,7 @@ public partial class MainWindow : Window
     {
         OperationPanel.Visibility = Visibility.Collapsed;
         LaunchButton.Visibility = Visibility.Visible;
+        LaunchOptionsButton.Visibility = Visibility.Visible;
         RefreshHomeStatus();
     }
 
@@ -220,6 +233,7 @@ public partial class MainWindow : Window
     private void SetBusy(bool busy)
     {
         LaunchButton.IsEnabled = !busy;
+        LaunchOptionsButton.IsEnabled = !busy;
         UpdateButton.IsEnabled = !busy;
         InstallButton.IsEnabled = !busy;
         RepairButton.IsEnabled = !busy;
@@ -228,6 +242,7 @@ public partial class MainWindow : Window
         {
             OperationPanel.Visibility = Visibility.Visible;
             LaunchButton.Visibility = Visibility.Collapsed;
+            LaunchOptionsButton.Visibility = Visibility.Collapsed;
             RefreshHomeStatus();
         }
     }
@@ -245,12 +260,12 @@ public partial class MainWindow : Window
 
     private void UpdateInstallDirText() => InstallDirText.Text = InstallRoot;
 
-    private void SaveAccountNames_Changed(object sender, RoutedEventArgs e)
+    private async void SaveAccountNames_Changed(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
         var enableSaving = SaveAccountNamesCheck.IsChecked == true;
         if (!enableSaving && _settings.SavedAccountNames.Count > 0 &&
-                MessageBox.Show(this, UiLocalization.Translate("Kaydedilmiş kullanıcı adları bu cihazdan silinsin mi?"), UiLocalization.Translate("Kayıtlı hesap adları"),
+                MessageBox.Show(this, UiLocalization.Translate("Kaydedilmiş kullanıcı adları ve oturumlar bu cihazdan silinsin mi?"), UiLocalization.Translate("Kayıtlı hesap adları"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             _loading = true;
@@ -264,6 +279,7 @@ public partial class MainWindow : Window
             _settings.SavedAccountNames.Clear();
         RefreshAccountProfilesUi();
         SaveSettingsNow();
+        if (!enableSaving) await DeleteAccountSessionAsync(AccountSessions.Root);
     }
 
     private void RefreshAccountProfilesUi()
@@ -276,46 +292,14 @@ public partial class MainWindow : Window
             AccountNamesBox.SelectedIndex = 0;
     }
 
-    private void AddAccountName_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_settings.SaveAccountNames)
-        {
-            SetStatus("Önce kullanıcı adlarını kaydetme seçeneğini aç.");
-            return;
-        }
-        if (!SavedAccountNames.TryAdd(_settings.SavedAccountNames, AccountNameBox.Text, out var name, out var error))
-        {
-            SetStatus(error);
-            return;
-        }
-
-        AccountNameBox.Clear();
-        RefreshAccountProfilesUi();
-        AccountNamesBox.SelectedItem = name;
-        SaveSettingsNow();
-        SetStatusKey("Status_AccountNameSaved", name);
-    }
-
-    private void RemoveAccountName_Click(object sender, RoutedEventArgs e)
+    private async void RemoveAccountName_Click(object sender, RoutedEventArgs e)
     {
         if (AccountNamesBox.SelectedItem is not string name) return;
         _settings.SavedAccountNames.RemoveAll(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase));
         RefreshAccountProfilesUi();
         SaveSettingsNow();
         SetStatusKey("Status_AccountNameRemoved", name);
-    }
-
-    private void OpenAccountSwitcher_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo("https://www.roblox.com/home") { UseShellExecute = true });
-            if (AccountNamesBox.SelectedItem is string name)
-                SetStatusKey("Status_AccountSwitcherNamed", name);
-            else
-                SetStatus("Roblox.com açıldı. Hesap menüsünden bir hesap seçip oyunu Roblox sayfasındaki Oyna düğmesiyle başlat.");
-        }
-        catch (Exception ex) { ShowError("Roblox hesabı açılamadı", "Hata", ex); }
+        await DeleteAccountSessionAsync(AccountSessions.DirectoryFor(name));
     }
 
     private void ShowSettings(int tab = TabGeneral)
@@ -385,6 +369,8 @@ public partial class MainWindow : Window
         _settings.Language = (LanguageBox.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag?.ToString() == "en" ? "en" : "tr";
         UiLocalization.SetLanguage(_settings.Language);
         RefreshLanguageQuickButton();
+        RefreshDiscordPreview();
+        RefreshSessionStatsUi();
         SaveSettingsNow();
         RefreshRegistration();
         RefreshInstalledVersion();
@@ -616,8 +602,67 @@ public partial class MainWindow : Window
 
     // ---------- Başlat / güncelle ----------
 
-    private async void Launch_Click(object sender, RoutedEventArgs e) =>
+    private async void Launch_Click(object sender, RoutedEventArgs e)
+    {
+        LaunchOptionsPopup.IsOpen = false;
         await LaunchAsync(RobloxLauncher.DesktopAppUri);
+    }
+
+    private void LaunchOptions_Click(object sender, RoutedEventArgs e)
+    {
+        LaunchOptionsPopup.IsOpen = true;
+    }
+
+    private void DownloadStudio_Click(object sender, RoutedEventArgs e) => OpenRobloxStudioDownloadPage();
+
+    private void LaunchStudio_Click(object sender, RoutedEventArgs e)
+    {
+        LaunchOptionsPopup.IsOpen = false;
+        try
+        {
+            var studioExe = FindRobloxStudioExecutable();
+            if (studioExe is null)
+            {
+                SetStatus(UiLocalization.Translate("Roblox Studio kurulu değil; resmi indirme sayfası açılıyor."));
+                OpenRobloxStudioDownloadPage();
+                return;
+            }
+
+            Process.Start(new ProcessStartInfo(studioExe)
+            {
+                UseShellExecute = true,
+                WorkingDirectory = Path.GetDirectoryName(studioExe)!,
+            });
+            SetStatus(UiLocalization.Translate("Roblox Studio açılıyor."));
+        }
+        catch (Exception ex) { ShowError("Roblox Studio açılamadı", "Roblox Studio", ex); }
+    }
+
+    private void OpenRobloxStudioDownloadPage()
+    {
+        LaunchOptionsPopup.IsOpen = false;
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://www.roblox.com/download/studio") { UseShellExecute = true });
+        }
+        catch (Exception ex) { ShowError("Roblox Studio indirme sayfası açılamadı", "Roblox Studio", ex); }
+    }
+
+    private static string? FindRobloxStudioExecutable()
+    {
+        var versionsRoot = Path.Combine(AppPaths.LocalAppData, "Roblox", "Versions");
+        if (!Directory.Exists(versionsRoot)) return null;
+
+        return Directory.EnumerateDirectories(versionsRoot, "version-*", SearchOption.TopDirectoryOnly)
+            .SelectMany(directory => new[]
+            {
+                Path.Combine(directory, "RobloxStudioBeta.exe"),
+                Path.Combine(directory, "RobloxStudio.exe"),
+            })
+            .Where(File.Exists)
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .FirstOrDefault();
+    }
 
     private async void JoinPlace_Click(object sender, RoutedEventArgs e)
     {
@@ -775,6 +820,8 @@ public partial class MainWindow : Window
                 : Array.Empty<RecentPlace>();
 
             var items = RecentGameItem.MergePlaces(favorites, places);
+            foreach (var item in items)
+                ApplyAverageFps(item);
             var favoriteItems = items.Where(item => item.IsPinned).ToList();
             var recentItems = items.Where(item => !item.IsPinned).ToList();
             FavoriteGamesList.ItemsSource = favoriteItems;
@@ -822,6 +869,25 @@ public partial class MainWindow : Window
         if (icon is not null) item.Icon = icon;
     }
 
+    private void ApplyAverageFps(RecentGameItem item)
+    {
+        long fpsTotal = 0;
+        long sampleCount = 0;
+        foreach (var session in _settings.GameSessions ?? new List<GameSessionRecord>())
+        {
+            if (!string.Equals(session.PlaceId, item.PlaceId, StringComparison.Ordinal) ||
+                session.FpsSampleCount <= 0 || session.FpsTotal < 0)
+                continue;
+
+            fpsTotal += session.FpsTotal;
+            sampleCount += session.FpsSampleCount;
+        }
+
+        item.AverageFps = sampleCount > 0
+            ? (int)Math.Round(fpsTotal / (double)sampleCount, MidpointRounding.AwayFromZero)
+            : null;
+    }
+
     private static ImageSource? LoadIcon(string? path)
     {
         if (path is null || !File.Exists(path)) return null;
@@ -866,6 +932,42 @@ public partial class MainWindow : Window
     }
 
     private int _versionRefreshId;
+
+    private async Task CheckForAppUpdateAsync()
+    {
+        if (Interlocked.Exchange(ref _appUpdateCheckStarted, 1) != 0) return;
+
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            var update = await new AppUpdateService(AppHttp.Shared)
+                .GetAvailableUpdateAsync(AppInfo.Version, timeout.Token);
+            if (update is null || !IsLoaded) return;
+
+            _appUpdateReleaseUri = update.ReleaseUri;
+            AppUpdateText.Text = UiLocalization.FormatKey(
+                "AppUpdate_Available", update.Version);
+            AppUpdatePanel.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("PieStrap güncelleme bilgisi alınamadı.", ex);
+        }
+    }
+
+    private void AppUpdateDownload_Click(object sender, RoutedEventArgs e)
+    {
+        if (_appUpdateReleaseUri is null) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(_appUpdateReleaseUri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("PieStrap sürüm sayfası açılamadı.", ex);
+        }
+    }
 
     /// <summary>Çağıranların beklemesi gerekmeyen yerlerde kullanılır; hata içeride yakalanır, yutulmaz.</summary>
     private void RefreshInstalledVersion() => _ = RefreshInstalledVersionAsync();
@@ -1087,24 +1189,20 @@ public partial class MainWindow : Window
 
     private void ExportDiagnostics_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.SaveFileDialog
-        {
-            Title = "Tanılama raporunu kaydet",
-            Filter = "Zip dosyası (*.zip)|*.zip",
-            FileName = $"PieStrap-tanilama-{DateTime.Now:yyyyMMdd-HHmm}.zip",
-        };
-        if (dlg.ShowDialog(this) != true) return;
-
-        var includeRoblox = MessageBox.Show(this,
-            UiLocalization.Translate("Roblox'un son oyun günlüğü de rapora eklensin mi?\n\n" +
-            "Bu günlük hesabına ait kullanıcı numarası ve bağlandığın sunucunun IP adresi gibi bilgiler içerebilir. " +
-            "Raporu paylaşmadan önce içeriğine bakabilirsin."),
-            UiLocalization.Translate("Tanılama raporu"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
-
         try
         {
-            DiagnosticsService.Export(dlg.FileName, _settings, InstallRoot, _exePath, includeRoblox);
-            SetStatusKey("Status_DiagnosticSaved", dlg.FileName);
+            var reportsDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PieStrap Reports");
+            Directory.CreateDirectory(reportsDirectory);
+            var reportPath = Path.Combine(reportsDirectory,
+                $"PieStrap-diagnosis-{DateTime.Now:yyyyMMdd-HHmmss-fff}.zip");
+            var includeRoblox = IncludeRobloxLogCheck.IsChecked == true;
+            DiagnosticsService.Export(reportPath, _settings, InstallRoot, _exePath, includeRoblox);
+            SetStatusKey("Status_DiagnosticSaved", reportPath);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{reportPath}\"")
+            {
+                UseShellExecute = true,
+            });
         }
         catch (Exception ex)
         {

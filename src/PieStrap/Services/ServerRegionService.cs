@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record ServerInfo(string Ip, string? PlaceId, DateTime LogTime, string LogName, string? FallbackIp = null);
 public sealed record RecentPlace(string PlaceId, DateTime PlayedAt);

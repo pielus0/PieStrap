@@ -1,4 +1,4 @@
-<Window x:Class="FStrap.PingOverlayWindow"
+<Window x:Class="PieStrap.PingOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"

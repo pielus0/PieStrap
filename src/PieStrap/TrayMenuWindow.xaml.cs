@@ -3,10 +3,11 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using PieStrap.Services;
 using Forms = System.Windows.Forms;
 using System.Runtime.InteropServices;
 
-namespace FStrap;
+namespace PieStrap;
 
 public partial class TrayMenuWindow : Window
 {
@@ -30,14 +31,14 @@ public partial class TrayMenuWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetCursorPos(out NativePoint point);
 
-    public TrayMenuWindow(bool isRobloxRunning, string status, string? gameTitle,
+    public TrayMenuWindow(bool isRobloxRunning, string status, string? gameTitle, string? serverCountry,
         string playTime, string flags, string memory, string openLabel, string closeLabel,
         Action openApp, Action closeRoblox)
     {
         InitializeComponent();
         _openApp = openApp;
         _closeRoblox = closeRoblox;
-        UpdateState(isRobloxRunning, status, gameTitle, playTime, flags, memory, openLabel, closeLabel);
+        UpdateState(isRobloxRunning, status, gameTitle, serverCountry, playTime, flags, memory, openLabel, closeLabel);
 
         Deactivated += (_, _) => Close();
         PreviewKeyDown += (_, args) =>
@@ -69,7 +70,7 @@ public partial class TrayMenuWindow : Window
         PlaceNearPointer();
     }
 
-    public void UpdateState(bool isRobloxRunning, string status, string? gameTitle,
+    public void UpdateState(bool isRobloxRunning, string status, string? gameTitle, string? serverCountry,
         string playTime, string flags, string memory, string openLabel, string closeLabel)
     {
         StatusText.Text = status;
@@ -80,6 +81,12 @@ public partial class TrayMenuWindow : Window
             ? Visibility.Visible
             : Visibility.Collapsed;
         GameText.Text = gameTitle;
+        ServerCountryText.Text = string.IsNullOrWhiteSpace(serverCountry)
+            ? string.Empty
+            : UiLocalization.FormatKey("Tray_ServerCountry", serverCountry);
+        ServerCountryText.Visibility = isRobloxRunning && !string.IsNullOrWhiteSpace(serverCountry)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         PlayTimeText.Text = playTime;
         FlagsText.Text = flags;
         MemoryText.Text = memory;

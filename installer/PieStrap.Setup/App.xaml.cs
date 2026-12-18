@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace FStrap.Setup;
+namespace PieStrap.Setup;
 
 public partial class App : System.Windows.Application
 {

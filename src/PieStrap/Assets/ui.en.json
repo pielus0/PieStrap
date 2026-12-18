@@ -320,8 +320,8 @@
     "en": "You don't have any favorite games yet. Add a game link or Place ID above."
   },
   "UiText_462B895A99AF": {
-    "tr": "Hesap verilerine dokunulmaz.",
-    "en": "Account data is never accessed."
+    "tr": "Şifre ve çerezler okunmaz.",
+    "en": "Passwords and cookies are never read."
   },
   "UiText_C606B41925C4": {
     "tr": "Hesaplar ve oyun geçmişi",
@@ -336,8 +336,8 @@
     "en": "Name"
   },
   "UiText_B59E5AEE95C9": {
-    "tr": "İsteğe bağlı olarak en fazla beş kullanıcı adını bu cihazda sakla. Parola ve oturum bilgisi kaydedilmez.",
-    "en": "Optionally save up to five usernames on this device. Passwords and session data are never saved."
+    "tr": "Hesap ekle ile açılan pencerede Roblox'a normal şekilde giriş yap; kullanıcı adı otomatik kaydedilir. En fazla beş hesap eklenebilir.",
+    "en": "Sign in to Roblox normally in the window that opens with Add account; the username is saved automatically. Up to five accounts can be added."
   },
   "UiText_0664D398ABCA": {
     "tr": "İzin listesinde olmayan (✕) tüm bayrakları bu profilden kaldırır",
@@ -404,8 +404,8 @@
     "en": "Install folder"
   },
   "UiText_4C1ECB3825F9": {
-    "tr": "Liste yalnızca kullanıcı adlarını hatırlatır; hesabı otomatik değiştirmez. Roblox.com hesap menüsünden seçip oyunu Oyna ile başlat.",
-    "en": "The list only stores usernames as a reminder; it does not switch accounts. Choose an account on Roblox.com, then start a game with Play."
+    "tr": "Her hesabın oturumu bu bilgisayarda ayrı saklanır. PieStrap şifreni veya çerezlerini hiçbir zaman okumaz; ancak bilgisayarındaki zararlı yazılımlar oturum verisine erişebilir.",
+    "en": "Each account's session is stored separately on this computer. PieStrap never reads your password or cookies, but malware on your computer could access session data."
   },
   "UiText_C0D5F4DE1EB3": {
     "tr": "Masaüstüne oyun kısayolu oluştur",
@@ -576,8 +576,8 @@
     "en": "Install / update Roblox now"
   },
   "UiText_ADAFD1CE2252": {
-    "tr": "Roblox'un resmi istemcisini yalnızca Roblox'un kendi sunucularından indirir. İstemciye enjeksiyon yapmaz, belleği değiştirmez, anti-cheat'e müdahale etmez ve hesap verilerine dokunmaz.",
-    "en": "Downloads the official Roblox client only from Roblox servers. It does not inject into or modify the client, interfere with anti-cheat, or access account data."
+    "tr": "Roblox'un resmi istemcisini yalnızca Roblox'un kendi sunucularından indirir. İstemciye enjeksiyon yapmaz, belleği değiştirmez, anti-cheat'e müdahale etmez ve hesap şifreni veya çerezlerini okumaz.",
+    "en": "Downloads the official Roblox client only from Roblox servers. It does not inject into or modify the client, interfere with anti-cheat, or read your account password or cookies."
   },
   "UiText_89CABDE30570": {
     "tr": "Roblox'un tercih edeceği işleme arayüzü. Yeniden başlatma gerekir.",
@@ -616,16 +616,16 @@
     "en": "Server information"
   },
   "UiText_D4D195A0CF17": {
-    "tr": "Sürüm, sistem ve kurulum bilgilerini tek bir zip dosyasına toplar. Kullanıcı adın yollardan ve günlüklerden maskelenir.",
-    "en": "Collects version, system, and install details in a single ZIP file. Your username is masked in paths and logs."
+    "tr": "PieStrap sürümünü, Windows bilgisini ve son uygulama günlüğünü Belgeler\\PieStrap Reports klasöründe tek ZIP olarak hazırlar. Roblox günlüğü isteğe bağlıdır ve hassas oyun bilgileri içerebilir.",
+    "en": "Creates one ZIP with the PieStrap version, Windows details, and recent app log in Documents\\PieStrap Reports. The Roblox log is optional and may contain sensitive game details."
   },
   "UiText_DE87EF7A6988": {
     "tr": "Tanılama raporu",
     "en": "Diagnostic report"
   },
   "UiText_6A977619B36F": {
-    "tr": "Tanılama raporunu dışa aktar…",
-    "en": "Export diagnostic report…"
+    "tr": "ZIP oluştur ve klasörde göster",
+    "en": "Create ZIP and show in folder"
   },
   "UiText_39D397823938": {
     "tr": "Tarayıcı yönlendirmesi denetleniyor",
@@ -1287,6 +1287,14 @@
     "tr": "Roblox {0}",
     "en": "Roblox {0}"
   },
+  "AppUpdate_Available": {
+    "tr": "PieStrap'in yeni sürümü {0} hazır.",
+    "en": "PieStrap {0} is available."
+  },
+  "UiText_1CDC3B6326F4": {
+    "tr": "İndir",
+    "en": "Download"
+  },
   "Status_InstalledCurrent": {
     "tr": "Roblox {0} · güncel",
     "en": "Roblox {0} · up to date"
@@ -1770,5 +1778,197 @@
   "UiText_C62EE05CC226": {
     "tr": "Bellek kullanımı: {0} GB",
     "en": "Memory usage: {0} GB"
+  },
+  "Acc_Open": {
+    "tr": "Oyna",
+    "en": "Play"
+  },
+  "Acc_Pick": {
+    "tr": "Önce bir kullanıcı adı ekleyip seç.",
+    "en": "Add and select a username first."
+  },
+  "Acc_Busy": {
+    "tr": "Başka bir işlem sürüyor; bitince tekrar Oyna'ya bas.",
+    "en": "Another operation is running; press Play again when it finishes."
+  },
+  "Acc_DelFail": {
+    "tr": "Oturum verisi silinemedi. PieStrap'i kapatıp bu klasörü elle sil:",
+    "en": "Session data could not be deleted. Close PieStrap and delete this folder:"
+  },
+  "Acc_DelAsk": {
+    "tr": "Kaydedilmiş kullanıcı adları ve oturumlar bu cihazdan silinsin mi?",
+    "en": "Delete saved usernames and sessions from this device?"
+  },
+  "Acc_Add": {
+    "tr": "Hesap ekle",
+    "en": "Add account"
+  },
+  "Hesap ekle": {
+    "tr": "Hesap ekle",
+    "en": "Add account"
+  },
+  "Giri\u015f yap\u0131nca hesap otomatik eklenir. Eklenmezse giri\u015f yapt\u0131ktan sonra bu d\u00fc\u011fmeye bas:": {
+    "tr": "Giriş yapınca hesap otomatik eklenir. Eklenmezse giriş yaptıktan sonra bu düğmeye bas:",
+    "en": "The account is added automatically after you sign in. If it isn't, click this button once you're signed in:"
+  },
+  "Hesab\u0131 kaydet": {
+    "tr": "Hesabı kaydet",
+    "en": "Save account"
+  },
+  "Hesap bulunamad\u0131. Bu PieStrap penceresinde Roblox'a giri\u015f yap; normal taray\u0131c\u0131daki oturum aktar\u0131lmaz. Sonra tekrar dene.": {
+    "tr": "Hesap bulunamadı. Bu PieStrap penceresinde Roblox'a giriş yap; normal tarayıcıdaki oturum aktarılmaz. Sonra tekrar dene.",
+    "en": "No account found. Sign in to Roblox in this PieStrap window; your regular browser session isn't shared. Then try again."
+  },
+  "Discord_PreviewTitle": {
+    "tr": "DISCORD DURUM ÖNİZLEMESİ · ROBLOX AÇIKKEN",
+    "en": "DISCORD ACTIVITY PREVIEW · ROBLOX RUNNING"
+  },
+  "Discord_PreviewHint": {
+    "tr": "Örnek görünüm. Oyun adı ve canlı bilgiler Roblox oynarken güncellenir.",
+    "en": "Example preview. Game name and live details update while you play Roblox."
+  },
+  "Örnek Roblox oyunu": {
+    "tr": "Örnek Roblox oyunu",
+    "en": "Example Roblox game"
+  },
+  "Sunucu bölgesi": {
+    "tr": "Sunucu bölgesi",
+    "en": "Server region"
+  },
+  "Müzik parçası (çalarken)": {
+    "tr": "Müzik parçası (çalarken)",
+    "en": "Music track (when playing)"
+  },
+  "Aktif FastFlag profili": {
+    "tr": "Aktif FastFlag profili",
+    "en": "Active FastFlag profile"
+  },
+  "FPS ve ping": {
+    "tr": "FPS ve ping",
+    "en": "FPS and ping"
+  },
+  "Roblox oynanıyor": {
+    "tr": "Roblox oynanıyor",
+    "en": "Playing Roblox"
+  },
+  "Oyun oturumu etkin": {
+    "tr": "Oyun oturumu etkin",
+    "en": "Game session is active"
+  },
+  "00:42 geçti": {
+    "tr": "00:42 geçti",
+    "en": "00:42 elapsed"
+  },
+  "RobloxStudio_Open": {
+    "tr": "Roblox Studio'yu aç",
+    "en": "Open Roblox Studio"
+  },
+  "Roblox'u başlat": {
+    "tr": "Roblox'u başlat",
+    "en": "Launch Roblox"
+  },
+  "Roblox Studio'yu aç": {
+    "tr": "Roblox Studio'yu aç",
+    "en": "Open Roblox Studio"
+  },
+  "Roblox Studio'yu indir / güncelle": {
+    "tr": "Roblox Studio'yu indir / güncelle",
+    "en": "Download / update Roblox Studio"
+  },
+  "Roblox Studio kurulu değil; resmi indirme sayfası açılıyor.": {
+    "tr": "Roblox Studio kurulu değil; resmi indirme sayfası açılıyor.",
+    "en": "Roblox Studio isn't installed; opening the official download page."
+  },
+  "Roblox Studio açılıyor.": {
+    "tr": "Roblox Studio açılıyor.",
+    "en": "Opening Roblox Studio."
+  },
+  "Roblox Studio açılamadı": {
+    "tr": "Roblox Studio açılamadı",
+    "en": "Roblox Studio could not be opened"
+  },
+  "Roblox Studio indirme sayfası açılamadı": {
+    "tr": "Roblox Studio indirme sayfası açılamadı",
+    "en": "Roblox Studio download page could not be opened"
+  },
+  "Roblox Studio": {
+    "tr": "Roblox Studio",
+    "en": "Roblox Studio"
+  },
+  "LaunchMenu_Title": {
+    "tr": "BAŞLATMA SEÇENEKLERİ",
+    "en": "LAUNCH OPTIONS"
+  },
+  "LaunchMenu_Roblox": {
+    "tr": "Roblox'u başlat",
+    "en": "Launch Roblox"
+  },
+  "LaunchMenu_Studio": {
+    "tr": "Roblox Studio'yu aç",
+    "en": "Open Roblox Studio"
+  },
+  "LaunchMenu_StudioDownload": {
+    "tr": "Roblox Studio'yu indir / güncelle",
+    "en": "Download / update Roblox Studio"
+  },
+  "Favorite_AverageFps": {
+    "tr": "Ortalama {0} FPS",
+    "en": "Average {0} FPS"
+  },
+  "SessionStats_ThisWeekGames": {
+    "tr": "Bu hafta oyunlara göre:",
+    "en": "This week by game:"
+  },
+  "SessionStats_TotalTime": {
+    "tr": "Toplam oynama süresi: {0}",
+    "en": "Total play time: {0}"
+  },
+  "SessionStats_LifetimeGames": {
+    "tr": "Toplam oyun süreleri:",
+    "en": "All-time by game:"
+  },
+  "BreakReminder_Enable": {
+    "tr": "Oyun molası hatırlatıcısını etkinleştir",
+    "en": "Enable play break reminders"
+  },
+  "BreakReminder_Interval": {
+    "tr": "Oyun süresi",
+    "en": "Play time"
+  },
+  "BreakReminder_60": {
+    "tr": "1 saat",
+    "en": "1 hour"
+  },
+  "BreakReminder_90": {
+    "tr": "1,5 saat",
+    "en": "1.5 hours"
+  },
+  "BreakReminder_120": {
+    "tr": "2 saat",
+    "en": "2 hours"
+  },
+  "BreakReminder_180": {
+    "tr": "3 saat",
+    "en": "3 hours"
+  },
+  "BreakReminder_Title": {
+    "tr": "Kısa bir mola zamanı",
+    "en": "Time for a short break"
+  },
+  "BreakReminder_Message": {
+    "tr": "{0} dakikadır oynuyorsun. Biraz mola vermeyi düşünebilirsin.",
+    "en": "You've been playing for {0} minutes. Consider taking a short break."
+  },
+  "Diagnostics_IncludeRobloxLog": {
+    "tr": "Roblox oyun günlüğünü ekle (hesap numarası ve sunucu IP'si içerebilir)",
+    "en": "Include Roblox game log (may contain account ID and server IP)"
+  },
+  "SessionStats_LocalNote": {
+    "tr": "Oyun süreleri yalnızca bu bilgisayarda saklanır. İstatistikler için Etkinlik takibi açık olmalıdır.",
+    "en": "Playtime stays on this computer. Activity tracking must be enabled to collect per-game stats."
+  },
+  "Tray_ServerCountry": {
+    "tr": "Sunucu ülkesi: {0}",
+    "en": "Server country: {0}"
   }
 }

@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using FStrap.Models;
+using PieStrap.Models;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 public sealed record LiveSessionSnapshot(
     bool IsRunning,
@@ -17,6 +17,17 @@ public sealed record LiveSessionSnapshot(
 /// </summary>
 public static class SessionTrackerService
 {
+    public static void BackfillLifetimeGameTotals(AppSettings settings)
+    {
+        settings.GamePlaytimeSeconds ??= new(StringComparer.Ordinal);
+        if (settings.GamePlaytimeSeconds.Count > 0) return;
+
+        foreach (var group in (settings.GameSessions ?? new()).Where(s =>
+                     DesktopShortcutService.IsValidPlaceId(s.PlaceId) && s.DurationSeconds > 0)
+                 .GroupBy(s => s.PlaceId!, StringComparer.Ordinal))
+            settings.GamePlaytimeSeconds[group.Key] = group.Sum(s => Math.Max(0, s.DurationSeconds));
+    }
+
     public static DateTime? TryGetRunningRobloxStartUtc()
     {
         Process[] processes = Array.Empty<Process>();
@@ -84,7 +95,9 @@ public static class SessionTrackerService
         AppSettings settings,
         TimeSpan elapsed,
         string? placeId,
-        DateTime endedAtUtc)
+        DateTime endedAtUtc,
+        long fpsTotal = 0,
+        int fpsSampleCount = 0)
     {
         var seconds = (long)Math.Round(elapsed.TotalSeconds);
         if (seconds < 5) return false;
@@ -101,8 +114,15 @@ public static class SessionTrackerService
             PlaceId = DesktopShortcutService.IsValidPlaceId(placeId) ? placeId : null,
             StartedAtUtc = endedAtUtc - TimeSpan.FromSeconds(seconds),
             EndedAtUtc = endedAtUtc,
-            DurationSeconds = seconds
+            DurationSeconds = seconds,
+            FpsTotal = Math.Max(0, fpsTotal),
+            FpsSampleCount = Math.Max(0, fpsSampleCount),
         });
+        if (DesktopShortcutService.IsValidPlaceId(placeId))
+        {
+            settings.GamePlaytimeSeconds ??= new(StringComparer.Ordinal);
+            settings.GamePlaytimeSeconds[placeId!] = Math.Max(0, settings.GamePlaytimeSeconds.GetValueOrDefault(placeId!)) + seconds;
+        }
         if (settings.GameSessions.Count > 2000)
             settings.GameSessions.RemoveRange(0, settings.GameSessions.Count - 2000);
         return true;
@@ -116,6 +136,7 @@ public static class SessionTrackerService
         settings.LastSessionPlaceId = null;
         settings.LastSessionEndedUtc = null;
         settings.GameSessions = new();
+        settings.GamePlaytimeSeconds = new(StringComparer.Ordinal);
     }
 
     public static (long Seconds, int Sessions) GetPeriodTotals(AppSettings settings, DateTime fromUtc, DateTime untilUtc)
@@ -130,6 +151,12 @@ public static class SessionTrackerService
             .Where(x => x.Seconds > 0).GroupBy(x => x.Record.PlaceId)
             .Select(g => (g.Key, g.Sum(s => s.Seconds), g.Count()))
             .OrderByDescending(g => g.Item2);
+
+    public static IEnumerable<(string PlaceId, long Seconds)> GetLifetimeGameTotals(AppSettings settings) =>
+        (settings.GamePlaytimeSeconds ?? new Dictionary<string, long>())
+            .Where(pair => DesktopShortcutService.IsValidPlaceId(pair.Key) && pair.Value > 0)
+            .Select(pair => (pair.Key, pair.Value))
+            .OrderByDescending(pair => pair.Value);
 
     private static long OverlapSeconds(GameSessionRecord session, DateTime fromUtc, DateTime untilUtc)
     {

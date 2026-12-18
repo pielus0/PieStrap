@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Media;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 public partial class App : Application
 {

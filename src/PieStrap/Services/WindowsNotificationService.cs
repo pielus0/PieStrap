@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Owns PieStrap's notification-area icon, styled status popup, and Windows notifications.</summary>
 public sealed class WindowsNotificationService : IDisposable
@@ -15,6 +15,7 @@ public sealed class WindowsNotificationService : IDisposable
     private TrayMenuWindow? _trayMenu;
     private bool _isRobloxRunning;
     private string? _gameTitle;
+    private string? _serverCountry;
     private string _playTimeText = string.Empty;
     private string _flagsText = string.Empty;
     private string _memoryText = string.Empty;
@@ -61,12 +62,13 @@ public sealed class WindowsNotificationService : IDisposable
     }
 
     public void UpdateTrayState(bool isRobloxRunning, string? gameTitle, TimeSpan sessionElapsed,
-        TimeSpan totalPlayTime, int activeFlagCount, double? usedMemoryGb = null)
+        TimeSpan totalPlayTime, int activeFlagCount, double? usedMemoryGb = null, string? serverCountry = null)
     {
         if (_disposed) return;
 
         _isRobloxRunning = isRobloxRunning;
         _gameTitle = gameTitle;
+        _serverCountry = isRobloxRunning ? serverCountry : null;
         _sessionElapsed = sessionElapsed;
         _totalPlayTime = totalPlayTime;
         _flagsText = UiLocalization.FormatKey(UiLocalization.ResourceKey("Etkin FastFlags: {0}"), activeFlagCount);
@@ -94,7 +96,7 @@ public sealed class WindowsNotificationService : IDisposable
             var status = _isRobloxRunning
                 ? UiLocalization.Translate("Roblox çalışıyor")
                 : UiLocalization.Translate("Roblox kapalı");
-            _trayMenu.UpdateState(_isRobloxRunning, status, _gameTitle, _playTimeText, _flagsText, _memoryText,
+            _trayMenu.UpdateState(_isRobloxRunning, status, _gameTitle, _serverCountry, _playTimeText, _flagsText, _memoryText,
                 UiLocalization.Translate("PieStrap'i aç"), UiLocalization.Translate("Roblox'u tamamen kapat"));
         }
     }
@@ -115,6 +117,7 @@ public sealed class WindowsNotificationService : IDisposable
             _isRobloxRunning,
             status,
             _gameTitle,
+            _serverCountry,
             _playTimeText,
             _flagsText,
             _memoryText,

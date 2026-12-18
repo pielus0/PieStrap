@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>10.0</LangVersion>
     <AssemblyName>PieStrap-Setup</AssemblyName>
-    <RootNamespace>FStrap.Setup</RootNamespace>
+    <RootNamespace>PieStrap.Setup</RootNamespace>
     <Company>pielus0</Company>
     <Copyright>Copyright © 2026 pielus0</Copyright>
     <ApplicationIcon>..\..\src\PieStrap\Assets\PieStrap.ico</ApplicationIcon>
@@ -16,7 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <EmbeddedResource Include="$(PayloadMsiPath)" LogicalName="FStrap.Setup.Payload.msi" />
+    <EmbeddedResource Include="$(PayloadMsiPath)" LogicalName="PieStrap.Setup.Payload.msi" />
     <Resource Include="..\..\src\PieStrap\Assets\PieStrap.ico" Link="Assets\PieStrap.ico" />
   </ItemGroup>
 </Project>

@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Collections.Concurrent;
-using FStrap.Services;
+using PieStrap.Services;
 
-namespace FStrap;
+namespace PieStrap;
 
 public partial class MainWindow
 {
@@ -33,6 +33,10 @@ public partial class MainWindow
     private bool _wasRobloxRunning;
     private DateTime? _activeSessionStartUtc;
     private string? _activePlaceId;
+    private long _breakReminderThresholdShown;
+    private long _activeFpsTotal;
+    private int _activeFpsSampleCount;
+    private DateTime _lastRecordedFpsSampleUtc;
     private string? _lastResolvedPlaceId;
     private string? _lastResolvedGameTitle;
     private string? _lastGeoIp;
@@ -156,6 +160,8 @@ public partial class MainWindow
 
             if (snapshot.IsRunning)
             {
+                if (!_wasRobloxRunning) ResetActiveFpsSamples();
+                if (!_wasRobloxRunning) _breakReminderThresholdShown = 0;
                 _wasRobloxRunning = true;
                 _activeSessionStartUtc ??= snapshot.StartedAtUtc ?? nowUtc;
                 if (!string.IsNullOrWhiteSpace(snapshot.PlaceId))
@@ -169,6 +175,8 @@ public partial class MainWindow
                 {
                     ClosePingOverlay();
                 }
+                AccumulateActiveGameFps();
+                CheckBreakReminder(snapshot.Elapsed);
 
                 var gameTitle = await ResolveGameTitleAsync(_activePlaceId);
                 var region = await ResolveRegionIfAllowedAsync(snapshot.ServerIp);
@@ -176,7 +184,7 @@ public partial class MainWindow
                 TryShowServerLocationNotification(snapshot.ServerIp, region, gameTitle);
 
                 UpdateLiveStatusCardRunning(snapshot.Elapsed, _activePlaceId, gameTitle, snapshot.ServerIp, region);
-                UpdateTrayState(true, gameTitle, snapshot.Elapsed);
+                UpdateTrayState(true, gameTitle, snapshot.Elapsed, ServerRegionService.GetCountryName(region));
                 await SyncDiscordPresenceAsync(isRunning: true, gameTitle);
             }
             else
@@ -186,7 +194,8 @@ public partial class MainWindow
                 {
                     var elapsed = nowUtc > startedUtc ? nowUtc - startedUtc : TimeSpan.Zero;
                     if (_settings.TrackGameActivity &&
-                        SessionTrackerService.RecordCompletedSession(_settings, elapsed, _activePlaceId, nowUtc))
+                        SessionTrackerService.RecordCompletedSession(
+                            _settings, elapsed, _activePlaceId, nowUtc, _activeFpsTotal, _activeFpsSampleCount))
                     {
                         SaveSettingsNow();
                         RefreshSessionStatsUi();
@@ -194,6 +203,8 @@ public partial class MainWindow
                     }
                 }
 
+                ResetActiveFpsSamples();
+                _breakReminderThresholdShown = 0;
                 _wasRobloxRunning = false;
                 _activeSessionStartUtc = null;
                 _activePlaceId = null;
@@ -216,7 +227,56 @@ public partial class MainWindow
         }
     }
 
-    private void UpdateTrayState(bool isRunning, string? gameTitle, TimeSpan sessionElapsed)
+    private void AccumulateActiveGameFps()
+    {
+        if (!_settings.TrackGameActivity || !_settings.ShowPingOverlay ||
+            !DesktopShortcutService.IsValidPlaceId(_activePlaceId))
+            return;
+
+        var sample = _pingOverlay?.CurrentFpsSample;
+        if (sample is null || sample.Value.SampledAtUtc <= _lastRecordedFpsSampleUtc) return;
+
+        _activeFpsTotal += sample.Value.Fps;
+        _activeFpsSampleCount++;
+        _lastRecordedFpsSampleUtc = sample.Value.SampledAtUtc;
+    }
+
+    private void ResetActiveFpsSamples()
+    {
+        _activeFpsTotal = 0;
+        _activeFpsSampleCount = 0;
+        _lastRecordedFpsSampleUtc = DateTime.MinValue;
+    }
+
+    private void CheckBreakReminder(TimeSpan elapsed)
+    {
+        if (!_settings.EnableNotifications || !_settings.BreakReminderEnabled || _settings.BreakReminderMinutes <= 0) return;
+        var threshold = (long)Math.Floor(elapsed.TotalMinutes / _settings.BreakReminderMinutes);
+        if (threshold <= _breakReminderThresholdShown) return;
+
+        _breakReminderThresholdShown = threshold;
+        _windowsNotifications.Show(
+            UiLocalization.Translate("BreakReminder_Title"),
+            UiLocalization.FormatKey("BreakReminder_Message", _settings.BreakReminderMinutes));
+    }
+
+    private void BreakReminder_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.BreakReminderEnabled = BreakReminderCheck.IsChecked == true;
+        BreakReminderIntervalBox.IsEnabled = _settings.BreakReminderEnabled;
+        SaveSettingsNow();
+    }
+
+    private void BreakReminderInterval_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_loading || BreakReminderIntervalBox.SelectedValue is not string value ||
+            !int.TryParse(value, out var minutes)) return;
+        _settings.BreakReminderMinutes = minutes;
+        SaveSettingsNow();
+    }
+
+    private void UpdateTrayState(bool isRunning, string? gameTitle, TimeSpan sessionElapsed, string? serverCountry = null)
     {
         var memory = SystemMemoryService.GetPhysicalMemoryStatus();
         var usedMemoryGb = memory is { TotalBytes: > 0 }
@@ -224,7 +284,7 @@ public partial class MainWindow
             : (double?)null;
         var totalPlayTime = TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds));
         _windowsNotifications.UpdateTrayState(isRunning, gameTitle, sessionElapsed, totalPlayTime,
-            _settings.FastFlags?.Count ?? 0, usedMemoryGb);
+            _settings.FastFlags?.Count ?? 0, usedMemoryGb, serverCountry);
     }
 
     private void UpdatePingOverlay(string? serverIp, string? fallbackServerIp = null)
@@ -421,13 +481,11 @@ public partial class MainWindow
         if (SessionStatsText is null) return;
         var nowLocal = DateTime.Now;
         var monday = nowLocal.Date.AddDays(-(((int)nowLocal.DayOfWeek + 6) % 7));
-        var monthStart = new DateTime(nowLocal.Year, nowLocal.Month, 1);
         var weekStartUtc = TimeZoneInfo.ConvertTimeToUtc(monday, TimeZoneInfo.Local);
-        var monthStartUtc = TimeZoneInfo.ConvertTimeToUtc(monthStart, TimeZoneInfo.Local);
         var nowUtc = DateTime.UtcNow;
         var week = SessionTrackerService.GetPeriodTotals(_settings, weekStartUtc, nowUtc.AddTicks(1));
-        var month = SessionTrackerService.GetPeriodTotals(_settings, monthStartUtc, nowUtc.AddTicks(1));
-        if ((_settings.GameSessions?.Count ?? 0) == 0)
+        if (_settings.TotalTrackedSeconds <= 0 && (_settings.GameSessions?.Count ?? 0) == 0 &&
+            !SessionTrackerService.GetLifetimeGameTotals(_settings).Any())
         {
             SessionStatsText.Text = UiLocalization.Translate("No playtime has been recorded yet.");
             return;
@@ -435,16 +493,22 @@ public partial class MainWindow
 
         var lines = new List<string>
         {
+            UiLocalization.FormatKey("SessionStats_TotalTime", SessionTrackerService.FormatDurationShort(_settings.TotalTrackedSeconds)),
             UiLocalization.FormatKey("UiText_WeekStats", SessionTrackerService.FormatDurationShort(week.Seconds), week.Sessions),
-            UiLocalization.FormatKey("UiText_MonthStats", SessionTrackerService.FormatDurationShort(month.Seconds), month.Sessions),
-            UiLocalization.Translate("Most played games:")
+            UiLocalization.Translate("SessionStats_ThisWeekGames")
         };
-        foreach (var game in SessionTrackerService.GetGameTotals(_settings, monthStartUtc, nowUtc.AddTicks(1)).Take(5))
+        foreach (var game in SessionTrackerService.GetGameTotals(_settings, weekStartUtc, nowUtc.AddTicks(1)).Take(5))
         {
-            var title = game.PlaceId;
-            if (!string.IsNullOrWhiteSpace(game.PlaceId))
-                title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
-            lines.Add($"• {title ?? UiLocalization.Translate("Unknown game")} — {SessionTrackerService.FormatDurationShort(game.Seconds)} ({game.Sessions})");
+            if (string.IsNullOrWhiteSpace(game.PlaceId)) continue;
+            var title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
+            lines.Add($"• {title} — {SessionTrackerService.FormatDurationShort(game.Seconds)}");
+        }
+
+        lines.Add(UiLocalization.Translate("SessionStats_LifetimeGames"));
+        foreach (var game in SessionTrackerService.GetLifetimeGameTotals(_settings).Take(5))
+        {
+            var title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
+            lines.Add($"• {title} — {SessionTrackerService.FormatDurationShort(game.Seconds)}");
         }
         SessionStatsText.Text = string.Join(Environment.NewLine, lines);
     }
@@ -896,6 +960,7 @@ public partial class MainWindow
         _settings.DiscordShowSpotify = DiscordShowSpotifyCheck.IsChecked == true;
         _settings.DiscordShowProfile = DiscordShowProfileCheck.IsChecked == true;
         _settings.DiscordShowPerf = DiscordShowPerfCheck.IsChecked == true;
+        RefreshDiscordPreview();
         SaveSettingsNow();
 
         if (_settings.EnableDiscordRpc && !DiscordIpcCodec.IsValidClientId(AppInfo.DiscordApplicationId))
@@ -903,6 +968,39 @@ public partial class MainWindow
             SetStatus("PieStrap Discord Application ID geçersiz.");
         }
         await PollLiveStateAsync();
+    }
+
+    private void RefreshDiscordPreview()
+    {
+        var showGameName = DiscordShowGameNameCheck.IsChecked == true;
+        var details = showGameName
+            ? UiLocalization.Translate("Örnek Roblox oyunu")
+            : "Roblox";
+        if (DiscordShowServerRegionCheck.IsChecked == true)
+            details += " · " + UiLocalization.Translate("Sunucu bölgesi");
+
+        DiscordPreviewDetailsText.Text = details;
+
+        if (DiscordShowSpotifyCheck.IsChecked == true)
+        {
+            DiscordPreviewStateText.Text = "♫ " + UiLocalization.Translate("Müzik parçası (çalarken)");
+        }
+        else
+        {
+            var extraLines = new List<string>();
+            if (DiscordShowProfileCheck.IsChecked == true)
+                extraLines.Add(UiLocalization.Translate("Aktif FastFlag profili"));
+            if (DiscordShowPerfCheck.IsChecked == true)
+                extraLines.Add(UiLocalization.Translate("FPS ve ping"));
+
+            DiscordPreviewStateText.Text = extraLines.Count > 0
+                ? string.Join(" · ", extraLines)
+                : UiLocalization.Translate(showGameName ? "Roblox oynanıyor" : "Oyun oturumu etkin");
+        }
+
+        var showElapsed = DiscordShowElapsedCheck.IsChecked == true;
+        DiscordPreviewElapsedText.Text = UiLocalization.Translate("00:42 geçti");
+        DiscordPreviewElapsedText.Visibility = showElapsed ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void TestDiscordRpc_Click(object sender, RoutedEventArgs e)

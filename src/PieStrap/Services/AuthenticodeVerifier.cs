@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>
 /// İndirilen bir yürütülebilir dosyayı çalıştırmadan önce Windows'un Authenticode doğrulamasından (WinVerifyTrust)

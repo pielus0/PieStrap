@@ -1,4 +1,4 @@
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Hataları uygulama günlük klasörüne yazar (tanılama raporuna eklenir).</summary>
 public static class AppLog

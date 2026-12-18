@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace FStrap.Services;
+namespace PieStrap.Services;
 
 /// <summary>Discord yerel IPC çerçeve kodlaması ve doğrulama yardımcıları.</summary>
 public static class DiscordIpcCodec

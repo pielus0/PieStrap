@@ -1,4 +1,4 @@
-namespace FStrap.Models;
+namespace PieStrap.Models;
 
 public class AppSettings
 {
@@ -67,6 +67,10 @@ public class AppSettings
     public string? LastSessionPlaceId { get; set; }
     public DateTime? LastSessionEndedUtc { get; set; }
     public List<GameSessionRecord> GameSessions { get; set; } = new();
+    /// <summary>Lifetime per-game totals kept separately from the bounded session history; stored locally.</summary>
+    public Dictionary<string, long> GamePlaytimeSeconds { get; set; } = new(StringComparer.Ordinal);
+    public bool BreakReminderEnabled { get; set; }
+    public int BreakReminderMinutes { get; set; } = 120;
 
     /// <summary>Oynanan oyunu yerel Discord masaüstü istemcisine IPC üzerinden bildirir. Varsayılan: kapalı.</summary>
     public bool EnableDiscordRpc { get; set; }
@@ -84,4 +88,6 @@ public sealed class GameSessionRecord
     public DateTime StartedAtUtc { get; set; }
     public DateTime EndedAtUtc { get; set; }
     public long DurationSeconds { get; set; }
+    public long FpsTotal { get; set; }
+    public int FpsSampleCount { get; set; }
 }
