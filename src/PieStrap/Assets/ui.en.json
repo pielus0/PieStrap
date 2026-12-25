@@ -1970,5 +1970,281 @@
   "Tray_ServerCountry": {
     "tr": "Sunucu ülkesi: {0}",
     "en": "Server country: {0}"
+  },
+  "Settings_MultiInstance": {
+    "tr": "Çoklu Roblox istemcisine izin ver (Multi-Instance)",
+    "en": "Allow multiple Roblox instances (Multi-Instance)"
+  },
+  "Settings_MultiInstanceDesc": {
+    "tr": "Birden fazla hesapla aynı anda birden çok Roblox penceresi açılabilmesi için PieStrap açıkken tek-örnek kilidini yönetir.",
+    "en": "Manages the single-instance lock while PieStrap is open so you can run multiple Roblox windows with different accounts at once."
+  },
+  "Status_MultiInstanceNeedsRestart": {
+    "tr": "Çoklu istemci açıldı, ancak halihazırda açık bir Roblox penceresi var. Etkin olması için açık Roblox'u kapatıp PieStrap üzerinden yeniden aç.",
+    "en": "Multi-instance enabled, but Roblox is already running. Close open Roblox windows and relaunch via PieStrap for it to take effect."
+  },
+  "FlagTab_PresetsCompare": {
+    "tr": "Hazır Paketler & Karşılaştırma",
+    "en": "Presets & Compare"
+  },
+  "FlagPresets_Title": {
+    "tr": "FastFlag Hazır Paketleri",
+    "en": "FastFlag Presets"
+  },
+  "FlagPresets_Subtitle": {
+    "tr": "Yalnızca Roblox'un izin listesindeki bayrakları kullanan hazır profilleri tek tıkla aktif profile uygulayın.",
+    "en": "Apply curated presets using only Roblox-allowlisted flags to your active profile in one click."
+  },
+  "FlagPreset_Apply": {
+    "tr": "Aktif Profile Uygula",
+    "en": "Apply to Active Profile"
+  },
+  "FlagPreset_Count": {
+    "tr": "{0} bayrak",
+    "en": "{0} flags"
+  },
+  "Preset_FpsMax_Title": {
+    "tr": "Maksimum FPS / Performans",
+    "en": "Max FPS / Performance"
+  },
+  "Preset_FpsMax_Desc": {
+    "tr": "Düşük doku, kapalı çim ve düşük LOD mesafesi ile en yüksek kare hızını hedefler.",
+    "en": "Targets maximum framerate with low textures, disabled grass, and reduced LOD distances."
+  },
+  "Preset_Balanced_Title": {
+    "tr": "Dengeli Akıcılık",
+    "en": "Balanced Smoothness"
+  },
+  "Preset_Balanced_Desc": {
+    "tr": "Görselliği çok bozmadan orta kalite ve azaltılmış çim hareketiyle akıcı deneyim sunar.",
+    "en": "Delivers smooth gameplay with medium quality and reduced grass motion without sacrificing visuals."
+  },
+  "Preset_Visual_Title": {
+    "tr": "Yüksek Görsel Kalite",
+    "en": "High Visual Quality"
+  },
+  "Preset_Visual_Desc": {
+    "tr": "4x MSAA, yüksek doku, tam çim ve geniş LOD mesafesi ile en net görüntüyü sağlar.",
+    "en": "Provides crisp visuals with 4x MSAA, high textures, full grass, and extended LOD distances."
+  },
+  "Preset_Defaults_Title": {
+    "tr": "Roblox Varsayılanları",
+    "en": "Roblox Defaults"
+  },
+  "Preset_Defaults_Desc": {
+    "tr": "Aktif profildeki özel ayarları Roblox'un varsayılan değerlerine sıfırlar.",
+    "en": "Resets custom overrides in the active profile back to Roblox's default values."
+  },
+  "Status_PresetApplied": {
+    "tr": "\"{0}\" paketi \"{1}\" profiline uygulandı.",
+    "en": "Applied \"{0}\" preset to \"{1}\" profile."
+  },
+  "FlagCompare_Title": {
+    "tr": "Profil Karşılaştırma",
+    "en": "Profile Comparison"
+  },
+  "FlagCompare_Subtitle": {
+    "tr": "İki FastFlag profili arasındaki değer ve durum farklarını yan yana inceleyin.",
+    "en": "Inspect value and enabled-state differences between two FastFlag profiles side by side."
+  },
+  "FlagCompare_ColFlag": {
+    "tr": "Bayrak",
+    "en": "Flag"
+  },
+  "FlagCompare_ColLeft": {
+    "tr": "Sol Profil",
+    "en": "Left Profile"
+  },
+  "FlagCompare_ColRight": {
+    "tr": "Sağ Profil",
+    "en": "Right Profile"
+  },
+  "FlagCompare_ColStatus": {
+    "tr": "Durum",
+    "en": "Status"
+  },
+  "FlagCompare_Identical": {
+    "tr": "Seçili iki profil birebir aynı.",
+    "en": "The two selected profiles are identical."
+  },
+  "FlagCompare_DiffCount": {
+    "tr": "{0} farklılık bulundu.",
+    "en": "{0} differences found."
+  },
+  "FlagCompare_Disabled": {
+    "tr": "devre dışı",
+    "en": "disabled"
+  },
+  "FlagCompare_Added": {
+    "tr": "Eklendi",
+    "en": "Added"
+  },
+  "FlagCompare_Removed": {
+    "tr": "Kaldırıldı",
+    "en": "Removed"
+  },
+  "FlagCompare_Changed": {
+    "tr": "Değişti",
+    "en": "Changed"
+  },
+  "Charts_Playtime7Days": {
+    "tr": "Son 7 Gün Oynama Süresi",
+    "en": "Last 7 Days Playtime"
+  },
+  "Charts_Fps7Days": {
+    "tr": "Son 7 Gün Ortalama FPS",
+    "en": "Last 7 Days Average FPS"
+  },
+  "Charts_NoFpsData": {
+    "tr": "Son 7 gün için henüz FPS örneği kaydedilmedi.",
+    "en": "No FPS samples recorded for the last 7 days yet."
+  },
+  "Status_MaxFiveAccounts": {
+    "tr": "En fazla beş kullanıcı adı kaydedebilirsin.",
+    "en": "You can save at most five usernames."
+  },
+  "Status_AccountSessionSaveFailed": {
+    "tr": "Hesap oturumu kaydedilemedi. PieStrap'i kapatıp tekrar dene.",
+    "en": "Could not save the account session. Close PieStrap and try again."
+  },
+  "Status_SelectAccountFirst": {
+    "tr": "Önce bir hesap ekleyip seç.",
+    "en": "Add and select an account first."
+  },
+  "Prompt_RepairRoblox": {
+    "tr": "Kurulu Roblox istemcisi silinip resmi sunuculardan baştan indirilecek. Ayarların ve FastFlag'lerin korunur.\n\nDevam edilsin mi?",
+    "en": "The installed Roblox client will be deleted and re-downloaded from official servers. Your settings and FastFlags will be preserved.\n\nDo you want to continue?"
+  },
+  "Status_LaunchingWithCrashCheck": {
+    "tr": "Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılacak...",
+    "en": "Launching Roblox; crash monitoring active for the first 30 seconds..."
+  },
+  "Dialog_ImportIntoProfile": {
+    "tr": "Seçili profile içe aktar",
+    "en": "Import into selected profile"
+  },
+  "Status_RobloxRunningSentence": {
+    "tr": "Roblox çalışıyor.",
+    "en": "Roblox is running."
+  },
+  "Status_RobloxClosedSentence": {
+    "tr": "Roblox kapatıldı.",
+    "en": "Roblox closed."
+  },
+  "AppUpdate_ReleaseNotes": {
+    "tr": "Sürüm Notları",
+    "en": "Release Notes"
+  },
+  "AppUpdate_InstallNow": {
+    "tr": "Güncelle ve Kur",
+    "en": "Update & Install"
+  },
+  "AppUpdate_DownloadingPct": {
+    "tr": "İndiriliyor %{0}",
+    "en": "Downloading {0}%"
+  },
+  "Status_AppUpdateFailed": {
+    "tr": "Güncelleme indirilemedi veya doğrulanamadı. Sürüm Notları üzerinden elle indirebilirsin.",
+    "en": "Update could not be downloaded or verified. You can download it manually from Release Notes."
+  },
+  "Nav_Mods": {
+    "tr": "Modlar",
+    "en": "Mods"
+  },
+  "Mods_Title": {
+    "tr": "Özel Modlar & İçerik Yöneticisi",
+    "en": "Custom Mods & Content Manager"
+  },
+  "Mods_Subtitle": {
+    "tr": "Yalnızca Roblox content/ altındaki medya ve yazı tipi dosyalarını değiştirir; sürüm güncellense bile başlatmada otomatik yeniden uygular.",
+    "en": "Overrides only media and font files under Roblox content/; automatically re-applies on launch even after client updates."
+  },
+  "Mods_QuickTitle": {
+    "tr": "Hızlı Özel Modlar",
+    "en": "Quick Custom Mods"
+  },
+  "Mods_DeathSound": {
+    "tr": "Özel Ölüm Sesi (ouch.ogg)",
+    "en": "Custom Death Sound (ouch.ogg)"
+  },
+  "Mods_Cursor": {
+    "tr": "Özel Fare İmleci (PNG)",
+    "en": "Custom Mouse Cursor (PNG)"
+  },
+  "Mods_Font": {
+    "tr": "Özel Yazı Tipi (.ttf / .otf)",
+    "en": "Custom Font (.ttf / .otf)"
+  },
+  "Mods_Browse": {
+    "tr": "Seç…",
+    "en": "Browse…"
+  },
+  "Mods_Clear": {
+    "tr": "Temizle",
+    "en": "Clear"
+  },
+  "Mods_NoFileSelected": {
+    "tr": "Dosya seçilmedi",
+    "en": "No file selected"
+  },
+  "Mods_PickDeathSound": {
+    "tr": "Özel ölüm sesi seç (.ogg)",
+    "en": "Select custom death sound (.ogg)"
+  },
+  "Mods_PickCursor": {
+    "tr": "Özel imleç görseli seç (.png)",
+    "en": "Select custom cursor image (.png)"
+  },
+  "Mods_PickFont": {
+    "tr": "Özel yazı tipi seç (.ttf / .otf)",
+    "en": "Select custom font (.ttf / .otf)"
+  },
+  "Mods_PacksTitle": {
+    "tr": "İçerik Yöneticisi (Mods Klasörü)",
+    "en": "Content Manager (Mods Folder)"
+  },
+  "Mods_PacksHint": {
+    "tr": "Mods/<PaketAdı>/content/... yapısındaki özel ses, doku ve yazı tipi paketlerini buradan açıp kapatabilirsiniz. Yürütülebilir dosyalar (.exe/.dll) engellenir.",
+    "en": "Toggle custom sound, texture, and font packs structured as Mods/<PackName>/content/... here. Executables (.exe/.dll) are blocked."
+  },
+  "Mods_OpenFolder": {
+    "tr": "Klasörü Aç",
+    "en": "Open Folder"
+  },
+  "Mods_Refresh": {
+    "tr": "Yenile",
+    "en": "Refresh"
+  },
+  "Mods_RestoreAll": {
+    "tr": "Orijinale Dön",
+    "en": "Restore Originals"
+  },
+  "Mods_NoPacks": {
+    "tr": "Henüz mod paketi bulunamadı. Klasörü Aç ile yeni bir paket klasörü ekleyebilirsiniz.",
+    "en": "No mod packs found yet. Click Open Folder to add a new pack folder."
+  },
+  "Mods_FileCount": {
+    "tr": "{0} dosya",
+    "en": "{0} files"
+  },
+  "Status_ModsRefreshed": {
+    "tr": "Mod paketleri yenilendi.",
+    "en": "Mod packs refreshed."
+  },
+  "Status_ModsCloseRobloxFirst": {
+    "tr": "Modları geri yüklemek için önce açık Roblox pencerelerini kapat.",
+    "en": "Close open Roblox windows before restoring mods."
+  },
+  "Status_ModsNoInstall": {
+    "tr": "Kurulu Roblox sürümü bulunamadı.",
+    "en": "No installed Roblox version found."
+  },
+  "Status_ModsRestored": {
+    "tr": "Tüm modlar kaldırıldı ve orijinal dosyalar geri yüklendi.",
+    "en": "All mods removed and original files restored."
+  },
+  "Status_ProtocolPassive": {
+    "tr": "Pasif: Roblox bağlantıları şu an PieStrap'e yönlendirilmiyor.",
+    "en": "Inactive: Roblox links are not currently routed through PieStrap."
   }
 }

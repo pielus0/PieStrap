@@ -276,7 +276,7 @@ public static class MusicNowPlayingService
                 }
                 return new NowPlayingTrackInfo("Spotify", title, string.Empty, true);
             }
-            catch { }
+            catch (Exception ex) { AppLog.Write("Spotify pencere başlığı okunamadı.", ex); }
             finally { process.Dispose(); }
         }
         return null;

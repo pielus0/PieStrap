@@ -51,6 +51,7 @@ public partial class MainWindow
         if (!await AccountSessions.MoveAsync(pendingDir, AccountSessions.DirectoryFor(name)))
         {
             _settings.SavedAccountNames.Remove(name);
+            await AccountSessions.DeleteAsync(pendingDir);
             SetStatus("Hesap oturumu kaydedilemedi. PieStrap'i kapatıp tekrar dene.");
             return;
         }

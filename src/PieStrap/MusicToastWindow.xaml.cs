@@ -14,7 +14,7 @@ public partial class MusicToastWindow : Window
     public MusicToastWindow(NowPlayingTrackInfo track)
     {
         var settings = new PieStrap.Models.AppSettings();
-        try { settings = new SettingsService().Load(); } catch { }
+        try { settings = new SettingsService().Load(); } catch (Exception ex) { AppLog.Write("Müzik bildirimi ayarları yüklenemedi.", ex); }
         UiLocalization.SetLanguage(settings.Language);
         InitializeComponent();
 

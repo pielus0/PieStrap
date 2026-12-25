@@ -444,4 +444,164 @@ public class FastFlagService
         error = string.Empty;
         return true;
     }
+
+    public sealed record FastFlagPreset(
+        string Id,
+        string TitleKey,
+        string DescriptionKey,
+        IReadOnlyDictionary<string, object> Flags);
+
+    public enum FastFlagDiffKind
+    {
+        Added,
+        Removed,
+        Changed
+    }
+
+    public sealed record FastFlagDiffEntry(
+        string Key,
+        string? LeftValue,
+        bool LeftEnabled,
+        string? RightValue,
+        bool RightEnabled,
+        FastFlagDiffKind Kind);
+
+    public static readonly IReadOnlyList<FastFlagPreset> Presets = new List<FastFlagPreset>
+    {
+        new(
+            "fps-max",
+            "Preset_FpsMax_Title",
+            "Preset_FpsMax_Desc",
+            new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["DFIntDebugFRMQualityLevelOverride"] = 1L,
+                ["DFFlagTextureQualityOverrideEnabled"] = true,
+                ["DFIntTextureQualityOverride"] = 0L,
+                ["FIntDebugForceMSAASamples"] = 0L,
+                ["FIntFRMMinGrassDistance"] = 0L,
+                ["FIntFRMMaxGrassDistance"] = 0L,
+                ["FIntGrassMovementReducedMotionFactor"] = 0L,
+                ["FFlagDebugSkyGray"] = true,
+                ["DFIntCSGLevelOfDetailSwitchingDistance"] = 100L,
+                ["DFIntCSGLevelOfDetailSwitchingDistanceL12"] = 200L,
+                ["DFIntCSGLevelOfDetailSwitchingDistanceL23"] = 300L,
+                ["DFIntCSGLevelOfDetailSwitchingDistanceL34"] = 400L,
+            }),
+        new(
+            "balanced",
+            "Preset_Balanced_Title",
+            "Preset_Balanced_Desc",
+            new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["DFIntDebugFRMQualityLevelOverride"] = 6L,
+                ["DFFlagTextureQualityOverrideEnabled"] = true,
+                ["DFIntTextureQualityOverride"] = 2L,
+                ["FIntDebugForceMSAASamples"] = 0L,
+                ["FIntFRMMinGrassDistance"] = 50L,
+                ["FIntFRMMaxGrassDistance"] = 120L,
+                ["FIntGrassMovementReducedMotionFactor"] = 2L,
+                ["FFlagDebugSkyGray"] = false,
+            }),
+        new(
+            "visual-quality",
+            "Preset_Visual_Title",
+            "Preset_Visual_Desc",
+            new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["DFIntDebugFRMQualityLevelOverride"] = 21L,
+                ["DFFlagTextureQualityOverrideEnabled"] = true,
+                ["DFIntTextureQualityOverride"] = 3L,
+                ["FIntDebugForceMSAASamples"] = 4L,
+                ["FIntFRMMinGrassDistance"] = 100L,
+                ["FIntFRMMaxGrassDistance"] = 290L,
+                ["FIntGrassMovementReducedMotionFactor"] = 5L,
+                ["FFlagDebugSkyGray"] = false,
+                ["DFIntCSGLevelOfDetailSwitchingDistance"] = 500L,
+                ["DFIntCSGLevelOfDetailSwitchingDistanceL12"] = 1000L,
+                ["DFIntCSGLevelOfDetailSwitchingDistanceL23"] = 1500L,
+                ["DFIntCSGLevelOfDetailSwitchingDistanceL34"] = 2000L,
+            }),
+        new(
+            "roblox-defaults",
+            "Preset_Defaults_Title",
+            "Preset_Defaults_Desc",
+            new Dictionary<string, object>(Defaults, StringComparer.Ordinal)),
+    };
+
+    /// <summary>Applies a built-in allowlist-only preset to the specified profile.</summary>
+    public bool ApplyPreset(AppSettings settings, string profileName, string presetId)
+    {
+        var preset = Presets.FirstOrDefault(p => string.Equals(p.Id, presetId, StringComparison.OrdinalIgnoreCase));
+        if (preset is null) return false;
+
+        settings.FastFlagProfiles ??= new();
+        settings.DisabledFastFlagProfiles ??= new();
+
+        var target = settings.FastFlagProfiles.TryGetValue(profileName, out var existing)
+            ? Normalize(existing)
+            : new Dictionary<string, object>(StringComparer.Ordinal);
+        var disabled = settings.DisabledFastFlagProfiles.GetValueOrDefault(profileName, new()).ToHashSet(StringComparer.Ordinal);
+
+        if (string.Equals(preset.Id, "roblox-defaults", StringComparison.OrdinalIgnoreCase))
+        {
+            target.Clear();
+            disabled.Clear();
+        }
+
+        foreach (var (key, value) in preset.Flags)
+        {
+            target[key] = value;
+            disabled.Remove(key);
+        }
+
+        settings.FastFlagProfiles[profileName] = target;
+        settings.DisabledFastFlagProfiles[profileName] = disabled.ToList();
+        if (string.Equals(settings.ActiveFastFlagProfile, profileName, StringComparison.Ordinal))
+            settings.FastFlags = new Dictionary<string, object>(target, StringComparer.Ordinal);
+
+        return true;
+    }
+
+    /// <summary>Compares two FastFlag profiles and returns all differing keys.</summary>
+    public IReadOnlyList<FastFlagDiffEntry> CompareProfiles(AppSettings settings, string leftProfile, string rightProfile)
+    {
+        var leftFlags = GetProfileFlags(settings, leftProfile, out var leftDisabled);
+        var rightFlags = GetProfileFlags(settings, rightProfile, out var rightDisabled);
+
+        var allKeys = leftFlags.Keys.Union(rightFlags.Keys, StringComparer.Ordinal)
+            .OrderBy(k => k, StringComparer.Ordinal);
+
+        var diffs = new List<FastFlagDiffEntry>();
+        foreach (var key in allKeys)
+        {
+            var hasLeft = leftFlags.TryGetValue(key, out var leftRaw);
+            var hasRight = rightFlags.TryGetValue(key, out var rightRaw);
+            var leftVal = hasLeft ? FormatValue(leftRaw!) : null;
+            var rightVal = hasRight ? FormatValue(rightRaw!) : null;
+            var leftOn = hasLeft && !leftDisabled.Contains(key);
+            var rightOn = hasRight && !rightDisabled.Contains(key);
+
+            if (!hasLeft && hasRight)
+                diffs.Add(new FastFlagDiffEntry(key, null, false, rightVal, rightOn, FastFlagDiffKind.Added));
+            else if (hasLeft && !hasRight)
+                diffs.Add(new FastFlagDiffEntry(key, leftVal, leftOn, null, false, FastFlagDiffKind.Removed));
+            else if (!string.Equals(leftVal, rightVal, StringComparison.Ordinal) || leftOn != rightOn)
+                diffs.Add(new FastFlagDiffEntry(key, leftVal, leftOn, rightVal, rightOn, FastFlagDiffKind.Changed));
+        }
+        return diffs;
+    }
+
+    private Dictionary<string, object> GetProfileFlags(AppSettings settings, string profileName, out HashSet<string> disabled)
+    {
+        disabled = (settings.DisabledFastFlagProfiles?.GetValueOrDefault(profileName) ?? new List<string>())
+            .ToHashSet(StringComparer.Ordinal);
+
+        if (settings.FastFlagProfiles is not null && settings.FastFlagProfiles.TryGetValue(profileName, out var flags))
+            return Normalize(flags);
+
+        if (string.Equals(profileName, settings.ActiveFastFlagProfile, StringComparison.Ordinal))
+            return Normalize(settings.FastFlags ?? new());
+
+        return new Dictionary<string, object>(StringComparer.Ordinal);
+    }
 }

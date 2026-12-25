@@ -254,7 +254,7 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
                     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
                     await SendAndDrainAsync(DiscordIpcCodec.OpFrame, clearJson, cts.Token);
                 }
-                catch { }
+                catch (Exception ex) { AppLog.Write("Discord RPC temizleme çerçevesi gönderilemedi.", ex); }
             }
             DisconnectLocked();
             StatusText = status;
@@ -355,7 +355,7 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
         _hasActivePresence = false;
         _lastActivityKey = null;
         _connectedClientId = null;
-        try { _pipe?.Dispose(); } catch { }
+        try { _pipe?.Dispose(); } catch (Exception ex) { AppLog.Write("Discord RPC pipe kapatılamadı.", ex); }
         _pipe = null;
     }
 
@@ -375,7 +375,7 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
                     _pipe.Write(frame, 0, frame.Length);
                     _pipe.Flush();
                 }
-                catch { }
+                catch (Exception ex) { AppLog.Write("Discord RPC kapanış temizlemesi başarısız.", ex); }
             }
             DisconnectLocked();
         }

@@ -69,6 +69,7 @@ public partial class MainWindow
         FlagsGrid.ItemsSource = _flagView;
 
         RefreshFlagProfileList();
+        RefreshFlagPresetsList();
 
         foreach (var name in FastFlagService.AllowedFlags.OrderBy(x => x, StringComparer.Ordinal))
             AllowedFlagPicker.Items.Add(name);
@@ -89,6 +90,74 @@ public partial class MainWindow
         _settings.FastFlagProfiles[_settings.ActiveFastFlagProfile] = new(_settings.FastFlags);
         if (debounce) QueueSettingsSave(); else SaveSettingsNow();
         UpdateFlagCount();
+        RefreshProfileDiff();
+    }
+
+    private sealed record FlagPresetItem(string Id, string Title, string Description, string FlagCountText);
+
+    private sealed record FlagDiffRowItem(string Key, string LeftDisplay, string RightDisplay, string KindLabel, System.Windows.Media.Brush KindBrush);
+
+    private void RefreshFlagPresetsList()
+    {
+        if (FlagPresetsList is null) return;
+        FlagPresetsList.ItemsSource = FastFlagService.Presets
+            .Select(p => new FlagPresetItem(
+                p.Id,
+                UiLocalization.TranslateKey(p.TitleKey),
+                UiLocalization.TranslateKey(p.DescriptionKey),
+                UiLocalization.FormatKey("FlagPreset_Count", p.Flags.Count)))
+            .ToList();
+    }
+
+    private void ApplyFlagPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: string presetId }) return;
+        var profile = _settings.ActiveFastFlagProfile;
+        if (!_fastFlagService.ApplyPreset(_settings, profile, presetId)) return;
+
+        SaveSettingsNow();
+        RefreshFlagRows();
+        SyncFlagControls();
+        RefreshProfileDiff();
+        var titleKey = FastFlagService.Presets.FirstOrDefault(p => p.Id == presetId)?.TitleKey ?? presetId;
+        SetStatusKey("Status_PresetApplied", UiLocalization.TranslateKey(titleKey), profile);
+    }
+
+    private void CompareProfiles_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        RefreshProfileDiff();
+    }
+
+    private void RefreshProfileDiff()
+    {
+        if (CompareLeftProfileBox is null || CompareRightProfileBox is null || FlagDiffGrid is null || FlagDiffSummaryText is null)
+            return;
+        if (CompareLeftProfileBox.SelectedItem is not string left || CompareRightProfileBox.SelectedItem is not string right)
+        {
+            FlagDiffGrid.ItemsSource = null;
+            FlagDiffSummaryText.Text = string.Empty;
+            return;
+        }
+
+        var diffs = _fastFlagService.CompareProfiles(_settings, left, right);
+        FlagDiffSummaryText.Text = diffs.Count == 0
+            ? UiLocalization.TranslateKey("FlagCompare_Identical")
+            : UiLocalization.FormatKey("FlagCompare_DiffCount", diffs.Count);
+
+        FlagDiffGrid.ItemsSource = diffs.Select(d =>
+        {
+            var leftStr = d.LeftValue is null ? "—" : (d.LeftEnabled ? d.LeftValue : $"{d.LeftValue} ({UiLocalization.TranslateKey("FlagCompare_Disabled")})");
+            var rightStr = d.RightValue is null ? "—" : (d.RightEnabled ? d.RightValue : $"{d.RightValue} ({UiLocalization.TranslateKey("FlagCompare_Disabled")})");
+            var (kindLabel, brushHex) = d.Kind switch
+            {
+                FastFlagService.FastFlagDiffKind.Added => (UiLocalization.TranslateKey("FlagCompare_Added"), "#4ADE80"),
+                FastFlagService.FastFlagDiffKind.Removed => (UiLocalization.TranslateKey("FlagCompare_Removed"), "#F87171"),
+                _ => (UiLocalization.TranslateKey("FlagCompare_Changed"), "#FBBF24"),
+            };
+            var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(brushHex));
+            return new FlagDiffRowItem(d.Key, leftStr, rightStr, kindLabel, brush);
+        }).ToList();
     }
 
     private void RefreshFlagRows()
@@ -314,11 +383,30 @@ public partial class MainWindow
             FlagProfileBox.SelectedItem = _settings.ActiveFastFlagProfile;
             FavoriteFlagProfileBox.SelectedItem = _settings.ActiveFastFlagProfile;
             DeleteFlagProfileButton.IsEnabled = _settings.FastFlagProfiles.Count > 1;
+
+            if (CompareLeftProfileBox is not null && CompareRightProfileBox is not null)
+            {
+                var prevLeft = CompareLeftProfileBox.SelectedItem as string;
+                var prevRight = CompareRightProfileBox.SelectedItem as string;
+                var ordered = _settings.FastFlagProfiles.Keys.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+                CompareLeftProfileBox.Items.Clear();
+                CompareRightProfileBox.Items.Clear();
+                foreach (var p in ordered)
+                {
+                    CompareLeftProfileBox.Items.Add(p);
+                    CompareRightProfileBox.Items.Add(p);
+                }
+                CompareLeftProfileBox.SelectedItem = prevLeft is not null && ordered.Contains(prevLeft) ? prevLeft : _settings.ActiveFastFlagProfile;
+                CompareRightProfileBox.SelectedItem = prevRight is not null && ordered.Contains(prevRight)
+                    ? prevRight
+                    : ordered.FirstOrDefault(p => !string.Equals(p, CompareLeftProfileBox.SelectedItem as string, StringComparison.Ordinal)) ?? _settings.ActiveFastFlagProfile;
+            }
         }
         finally
         {
             _loading = previous;
         }
+        RefreshProfileDiff();
     }
 
     private void FlagProfile_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -345,6 +433,7 @@ public partial class MainWindow
         _ = GetActiveDisabledFlags();
         SaveSettingsNow();
         RefreshFlagProfileList();
+        RefreshFlagPresetsList();
         RefreshFlagRows();
         SyncFlagControls();
         SetStatusKey("Status_ProfileSelected", name);
@@ -360,6 +449,7 @@ public partial class MainWindow
         _settings.DisabledFastFlagProfiles[name] = new(GetActiveDisabledFlags());
         _settings.ActiveFastFlagProfile = name;
         RefreshFlagProfileList();
+        RefreshFlagPresetsList();
         SaveSettingsNow();
         SetStatusKey("Status_ProfileCreated", name);
     }
@@ -410,6 +500,7 @@ public partial class MainWindow
 
         RenameProfilePanel.Visibility = Visibility.Collapsed;
         RefreshFlagProfileList();
+        RefreshFlagPresetsList();
         SaveSettingsNow();
         if (string.Equals(oldName, newName, StringComparison.Ordinal)) SetStatusKey("Status_ProfileRenameNoop", newName);
         else SetStatusKey("Status_ProfileRenamed", oldName, newName);
@@ -431,6 +522,7 @@ public partial class MainWindow
         _settings.ActiveFastFlagProfile = next;
         _settings.FastFlags = new(_settings.FastFlagProfiles[next]);
         RefreshFlagProfileList();
+        RefreshFlagPresetsList();
         SaveSettingsNow();
         RefreshFlagRows();
         SyncFlagControls();

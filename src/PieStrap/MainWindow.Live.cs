@@ -256,7 +256,7 @@ public partial class MainWindow
 
         _breakReminderThresholdShown = threshold;
         _windowsNotifications.Show(
-            UiLocalization.Translate("BreakReminder_Title"),
+            UiLocalization.TranslateKey("BreakReminder_Title"),
             UiLocalization.FormatKey("BreakReminder_Message", _settings.BreakReminderMinutes));
     }
 
@@ -299,7 +299,7 @@ public partial class MainWindow
                     if (!process.HasExited && process.MainWindowHandle != IntPtr.Zero)
                         targetHandle = process.MainWindowHandle;
                 }
-                catch { }
+                catch (Exception ex) { AppLog.Write("Roblox pencere tutamacı okunamadı.", ex); }
                 finally { process.Dispose(); }
             }
 
@@ -488,6 +488,7 @@ public partial class MainWindow
             !SessionTrackerService.GetLifetimeGameTotals(_settings).Any())
         {
             SessionStatsText.Text = UiLocalization.Translate("No playtime has been recorded yet.");
+            if (PlaytimeChartsPanel is not null) PlaytimeChartsPanel.Visibility = Visibility.Collapsed;
             return;
         }
 
@@ -495,7 +496,7 @@ public partial class MainWindow
         {
             UiLocalization.FormatKey("SessionStats_TotalTime", SessionTrackerService.FormatDurationShort(_settings.TotalTrackedSeconds)),
             UiLocalization.FormatKey("UiText_WeekStats", SessionTrackerService.FormatDurationShort(week.Seconds), week.Sessions),
-            UiLocalization.Translate("SessionStats_ThisWeekGames")
+            UiLocalization.TranslateKey("SessionStats_ThisWeekGames")
         };
         foreach (var game in SessionTrackerService.GetGameTotals(_settings, weekStartUtc, nowUtc.AddTicks(1)).Take(5))
         {
@@ -504,13 +505,60 @@ public partial class MainWindow
             lines.Add($"• {title} — {SessionTrackerService.FormatDurationShort(game.Seconds)}");
         }
 
-        lines.Add(UiLocalization.Translate("SessionStats_LifetimeGames"));
+        lines.Add(UiLocalization.TranslateKey("SessionStats_LifetimeGames"));
         foreach (var game in SessionTrackerService.GetLifetimeGameTotals(_settings).Take(5))
         {
             var title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
             lines.Add($"• {title} — {SessionTrackerService.FormatDurationShort(game.Seconds)}");
         }
         SessionStatsText.Text = string.Join(Environment.NewLine, lines);
+        RefreshPlaytimeChartsUi();
+    }
+
+    private sealed record ChartBarItem(string DayLabel, string ValueLabel, double BarHeight, string Tooltip);
+
+    private void RefreshPlaytimeChartsUi()
+    {
+        if (PlaytimeChartsPanel is null || PlaytimeChartItems is null || FpsChartItems is null || FpsChartEmptyText is null)
+            return;
+
+        var series = SessionTrackerService.GetDailySeries(_settings, days: 7);
+        var maxSeconds = Math.Max(60L, series.Max(p => p.Seconds));
+        const double maxBarHeight = 64.0;
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
+
+        PlaytimeChartItems.ItemsSource = series.Select(p =>
+        {
+            var height = p.Seconds > 0 ? Math.Max(4.0, (double)p.Seconds / maxSeconds * maxBarHeight) : 2.0;
+            var label = p.Seconds <= 0 ? "0" : SessionTrackerService.FormatDurationShort(p.Seconds);
+            var day = p.LocalDate.ToString("ddd", culture);
+            var tip = $"{p.LocalDate:d}: {SessionTrackerService.FormatDurationShort(p.Seconds)}";
+            return new ChartBarItem(day, label, height, tip);
+        }).ToList();
+
+        var fpsValues = series.Where(p => p.AverageFps.HasValue).Select(p => p.AverageFps!.Value).ToList();
+        if (fpsValues.Count == 0)
+        {
+            FpsChartItems.Visibility = Visibility.Collapsed;
+            FpsChartEmptyText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            FpsChartItems.Visibility = Visibility.Visible;
+            FpsChartEmptyText.Visibility = Visibility.Collapsed;
+            var maxFps = Math.Max(60.0, fpsValues.Max());
+            FpsChartItems.ItemsSource = series.Select(p =>
+            {
+                var fps = p.AverageFps;
+                var height = fps.HasValue ? Math.Max(4.0, fps.Value / maxFps * maxBarHeight) : 2.0;
+                var label = fps.HasValue ? $"{Math.Round(fps.Value):0}" : "—";
+                var day = p.LocalDate.ToString("ddd", culture);
+                var tip = fps.HasValue ? $"{p.LocalDate:d}: {Math.Round(fps.Value):0} FPS" : $"{p.LocalDate:d}: —";
+                return new ChartBarItem(day, label, height, tip);
+            }).ToList();
+        }
+
+        PlaytimeChartsPanel.Visibility = Visibility.Visible;
     }
 
     private void ObserveRobloxProcesses()

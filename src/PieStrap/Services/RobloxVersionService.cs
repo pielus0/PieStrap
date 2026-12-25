@@ -459,6 +459,8 @@ public sealed class RobloxVersionService
         catch { return null; }
     }
 
+    public string? GetInstalledExecutablePath() => FindInstalledExe();
+
     private string? FindInstalledExe()
     {
         try

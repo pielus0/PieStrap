@@ -15,7 +15,7 @@
     <Copyright>Copyright © 2026 pielus0</Copyright>
     <ApplicationIcon>Assets\PieStrap.ico</ApplicationIcon>
     <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
 
     <!-- Boyut: WPF'in diğer diller için yerelleştirilmiş kaynak klasörlerini paketleme. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

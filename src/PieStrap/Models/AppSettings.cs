@@ -7,6 +7,9 @@ public class AppSettings
     /// <summary>İlk 30 sn içinde hata koduyla kapanan istemciyi yeniden başlat (en çok 5). Varsayılan: kapalı.</summary>
     public bool AutoRestartOnCrash { get; set; }
 
+    /// <summary>Aynı anda birden fazla Roblox istemcisi çalıştırmaya izin ver. Varsayılan: kapalı.</summary>
+    public bool AllowMultipleInstances { get; set; }
+
     /// <summary>Oyun adı/simgesi için Roblox'un herkese açık API'lerine istek at. Varsayılan: açık.</summary>
     public bool FetchGameInfo { get; set; } = true;
 
@@ -30,7 +33,7 @@ public class AppSettings
     /// <summary>Açıkça izin verilirse sunucu IP'si ipinfo.io'ya sorulup konum gösterilir. Varsayılan: kapalı.</summary>
     public bool LookupServerLocation { get; set; }
 
-    /// <summary>Show an OCR-read FPS overlay while Roblox is running. Disabled by default.</summary>
+    /// <summary>Show an FPS/ping overlay while Roblox is running. Disabled by default.</summary>
     public bool ShowPingOverlay { get; set; }
     public string PingOverlayPosition { get; set; } = "BottomLeft";
 
@@ -80,6 +83,15 @@ public class AppSettings
     public bool DiscordShowSpotify { get; set; }
     public bool DiscordShowProfile { get; set; }
     public bool DiscordShowPerf { get; set; }
+
+    /// <summary>Özel modlar ve içerik yöneticisi ayarları.</summary>
+    public bool EnableCustomDeathSound { get; set; }
+    public string? CustomDeathSoundPath { get; set; }
+    public bool EnableCustomCursor { get; set; }
+    public string? CustomCursorPath { get; set; }
+    public bool EnableCustomFont { get; set; }
+    public string? CustomFontPath { get; set; }
+    public List<string> EnabledModPacks { get; set; } = new();
 }
 
 public sealed class GameSessionRecord

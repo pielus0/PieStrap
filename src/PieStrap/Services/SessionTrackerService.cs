@@ -195,4 +195,50 @@ public static class SessionTrackerService
         var gamePart = !string.IsNullOrWhiteSpace(lastGameTitle) ? $"{lastGameTitle} ({lastDuration})" : lastDuration;
         return UiLocalization.FormatKey("Status_SessionSummary", gamePart, totalDuration, settings.TotalSessionCount);
     }
+
+    public sealed record DailyPlaytimePoint(DateTime LocalDate, long Seconds, double? AverageFps);
+
+    /// <summary>Returns daily playtime and weighted average FPS for the last N local calendar days (oldest to newest).</summary>
+    public static IReadOnlyList<DailyPlaytimePoint> GetDailySeries(
+        AppSettings settings,
+        int days = 7,
+        DateTime? nowLocal = null)
+    {
+        if (days <= 0) return Array.Empty<DailyPlaytimePoint>();
+
+        var today = (nowLocal ?? DateTime.Now).Date;
+        var sessions = settings.GameSessions ?? new();
+        var points = new List<DailyPlaytimePoint>(days);
+
+        for (var offset = days - 1; offset >= 0; offset--)
+        {
+            var dayStartLocal = today.AddDays(-offset);
+            var dayEndLocal = dayStartLocal.AddDays(1);
+            var fromUtc = TimeZoneInfo.ConvertTimeToUtc(dayStartLocal, TimeZoneInfo.Local);
+            var untilUtc = TimeZoneInfo.ConvertTimeToUtc(dayEndLocal, TimeZoneInfo.Local);
+
+            long totalSeconds = 0;
+            long fpsTotal = 0;
+            int fpsSamples = 0;
+
+            foreach (var s in sessions)
+            {
+                var overlap = OverlapSeconds(s, fromUtc, untilUtc);
+                if (overlap > 0)
+                    totalSeconds += overlap;
+
+                var endedLocalDate = s.EndedAtUtc.ToLocalTime().Date;
+                if (endedLocalDate == dayStartLocal && s.FpsSampleCount > 0 && s.FpsTotal > 0)
+                {
+                    fpsTotal += s.FpsTotal;
+                    fpsSamples += s.FpsSampleCount;
+                }
+            }
+
+            double? avgFps = fpsSamples > 0 ? Math.Round((double)fpsTotal / fpsSamples, 1) : null;
+            points.Add(new DailyPlaytimePoint(dayStartLocal, totalSeconds, avgFps));
+        }
+
+        return points;
+    }
 }

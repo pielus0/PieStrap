@@ -14,7 +14,7 @@ namespace PieStrap;
 
 public partial class MainWindow : Window
 {
-    private const int TabGeneral = 0, TabFlags = 1, TabTroubleshoot = 2, TabAppearance = 3, TabAbout = 4, TabIntegrations = 5, TabDiscord = 6;
+    private const int TabGeneral = 0, TabFlags = 1, TabTroubleshoot = 2, TabAppearance = 3, TabAbout = 4, TabIntegrations = 5, TabDiscord = 6, TabMods = 7;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
@@ -27,6 +27,7 @@ public partial class MainWindow : Window
 
     private readonly SettingsService _settingsService = new();
     private readonly FastFlagService _fastFlagService = new();
+    private readonly RobloxMultiInstanceService _multiInstanceService = new();
     private readonly AppSettings _settings;
     private readonly System.Windows.Threading.DispatcherTimer _settingsSaveDebounce = new()
     {
@@ -41,6 +42,8 @@ public partial class MainWindow : Window
     private string? _installWarningPackages;
     private int _appUpdateCheckStarted;
     private Uri? _appUpdateReleaseUri;
+    private AppUpdate? _availableAppUpdate;
+    private bool _appUpdateDownloading;
 
     private string InstallRoot => AppPaths.ResolveInstallRoot(_settings.InstallDir);
 
@@ -73,6 +76,7 @@ public partial class MainWindow : Window
         };
         Closed += async (_, _) =>
         {
+            _multiInstanceService.Dispose();
             await CleanupLiveServicesAsync();
             Application.Current.Shutdown();
         };
@@ -85,6 +89,9 @@ public partial class MainWindow : Window
         RefreshLanguageQuickButton();
         LookupLocationCheck.IsChecked = _settings.LookupServerLocation;
         AutoRestartCheck.IsChecked = _settings.AutoRestartOnCrash;
+        MultiInstanceCheck.IsChecked = _settings.AllowMultipleInstances;
+        MultiInstanceAccountsCheck.IsChecked = _settings.AllowMultipleInstances;
+        ApplyMultiInstanceSetting(showWarningIfBlocked: false);
         FetchGameInfoCheck.IsChecked = _settings.FetchGameInfo;
         TrackGameActivityCheck.IsChecked = _settings.TrackGameActivity;
         ShowLiveStatusCheck.IsChecked = _settings.ShowLiveStatus;
@@ -125,6 +132,7 @@ public partial class MainWindow : Window
         SaveAccountNamesCheck.IsChecked = _settings.SaveAccountNames;
         RefreshAccountProfilesUi();
         InitFlagsUi();
+        InitModsUi();
         RefreshSessionStatsUi();
         _loading = false;
         RefreshDiscordPreview();
@@ -138,6 +146,8 @@ public partial class MainWindow : Window
 
         if (!_settings.FirstRunCompleted) ShowWelcome();
     }
+
+    internal void BringToFront() => ShowFromTray();
 
     private void ShowFromTray()
     {
@@ -307,10 +317,10 @@ public partial class MainWindow : Window
         WelcomeView.Visibility = Visibility.Collapsed;
         HomeView.Visibility = Visibility.Collapsed;
         SettingsView.Visibility = Visibility.Visible;
-        StatusBar.Visibility = tab is TabGeneral or TabFlags or TabTroubleshoot or TabAppearance or TabIntegrations or TabDiscord ? Visibility.Visible : Visibility.Collapsed;
+        StatusBar.Visibility = tab is TabGeneral or TabFlags or TabTroubleshoot or TabAppearance or TabIntegrations or TabDiscord or TabMods ? Visibility.Visible : Visibility.Collapsed;
         SettingsTabs.SelectedIndex = tab;
         AnimatePageTransition(SettingsView);
-        SelectNav(tab == TabAbout ? null : tab == TabFlags ? NavFlags : tab == TabTroubleshoot ? NavTroubleshoot : tab == TabDiscord ? NavDiscord : NavSettings);
+        SelectNav(tab == TabAbout ? null : tab == TabFlags ? NavFlags : tab == TabMods ? NavMods : tab == TabTroubleshoot ? NavTroubleshoot : tab == TabDiscord ? NavDiscord : NavSettings);
     }
 
     private static void AnimatePageTransition(UIElement view)
@@ -328,7 +338,7 @@ public partial class MainWindow : Window
 
     private void SelectNav(System.Windows.Controls.Button? selected)
     {
-        foreach (var button in new[] { NavHome, NavFlags, NavDiscord, NavSettings, NavTroubleshoot })
+        foreach (var button in new[] { NavHome, NavFlags, NavMods, NavDiscord, NavSettings, NavTroubleshoot })
             button.Tag = button == selected ? "Selected" : null;
     }
 
@@ -346,6 +356,8 @@ public partial class MainWindow : Window
     private void Troubleshoot_Click(object sender, RoutedEventArgs e) => ShowSettings(TabTroubleshoot);
 
     private void Flags_Click(object sender, RoutedEventArgs e) => ShowSettings(TabFlags);
+
+    private void Mods_Click(object sender, RoutedEventArgs e) => ShowSettings(TabMods);
 
     private void Discord_Click(object sender, RoutedEventArgs e) => ShowSettings(TabDiscord);
 
@@ -371,6 +383,10 @@ public partial class MainWindow : Window
         RefreshLanguageQuickButton();
         RefreshDiscordPreview();
         RefreshSessionStatsUi();
+        RefreshFlagPresetsList();
+        RefreshProfileDiff();
+        UpdateModPathLabels();
+        RefreshModPacksList();
         SaveSettingsNow();
         RefreshRegistration();
         RefreshInstalledVersion();
@@ -770,6 +786,10 @@ public partial class MainWindow : Window
             else
                 _fastFlagService.RemoveFlags(robloxExe);
 
+            var versionDir = Path.GetDirectoryName(robloxExe);
+            if (!string.IsNullOrEmpty(versionDir) && Process.GetProcessesByName("RobloxPlayerBeta").Length == 0)
+                _modService.ApplyMods(versionDir, _settings);
+
             if (_settings.AutoRestartOnCrash)
             {
                 ProgressStatusText.Text = UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılıyor...");
@@ -944,9 +964,12 @@ public partial class MainWindow : Window
                 .GetAvailableUpdateAsync(AppInfo.Version, timeout.Token);
             if (update is null || !IsLoaded) return;
 
+            _availableAppUpdate = update;
             _appUpdateReleaseUri = update.ReleaseUri;
             AppUpdateText.Text = UiLocalization.FormatKey(
                 "AppUpdate_Available", update.Version);
+            if (update.CanSelfUpdate)
+                AppUpdateDownloadButton.Content = UiLocalization.TranslateKey("AppUpdate_InstallNow");
             AppUpdatePanel.Visibility = Visibility.Visible;
         }
         catch (Exception ex)
@@ -955,10 +978,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void AppUpdateDownload_Click(object sender, RoutedEventArgs e)
+    private void AppUpdateReleaseNotes_Click(object sender, RoutedEventArgs e)
     {
         if (_appUpdateReleaseUri is null) return;
-
         try
         {
             Process.Start(new ProcessStartInfo(_appUpdateReleaseUri.AbsoluteUri) { UseShellExecute = true });
@@ -967,6 +989,45 @@ public partial class MainWindow : Window
         {
             AppLog.Write("PieStrap sürüm sayfası açılamadı.", ex);
         }
+    }
+
+    private async void AppUpdateDownload_Click(object sender, RoutedEventArgs e)
+    {
+        if (_appUpdateDownloading) return;
+
+        if (_availableAppUpdate is { CanSelfUpdate: true } update)
+        {
+            _appUpdateDownloading = true;
+            AppUpdateDownloadButton.IsEnabled = false;
+            try
+            {
+                var updatesDir = Path.Combine(AppPaths.BaseDir, "updates");
+                var progress = new Progress<double>(pct =>
+                {
+                    AppUpdateDownloadButton.Content = UiLocalization.FormatKey("AppUpdate_DownloadingPct", (int)Math.Round(pct));
+                });
+                var setupPath = await new AppUpdateService(AppHttp.Shared)
+                    .DownloadVerifiedSetupAsync(update, updatesDir, progress);
+
+                Process.Start(new ProcessStartInfo(setupPath) { UseShellExecute = true });
+                Close();
+                return;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("PieStrap otomatik güncellemesi başarısız oldu.", ex);
+                SetStatusKey("Status_AppUpdateFailed");
+                AppUpdateDownloadButton.Content = UiLocalization.TranslateKey("AppUpdate_InstallNow");
+                AppUpdateDownloadButton.IsEnabled = true;
+            }
+            finally
+            {
+                _appUpdateDownloading = false;
+            }
+            return;
+        }
+
+        AppUpdateReleaseNotes_Click(sender, e);
     }
 
     /// <summary>Çağıranların beklemesi gerekmeyen yerlerde kullanılır; hata içeride yakalanır, yutulmaz.</summary>
@@ -1011,6 +1072,32 @@ public partial class MainWindow : Window
         if (_loading) return;
         _settings.AutoRestartOnCrash = AutoRestartCheck.IsChecked == true;
         SaveSettingsNow();
+    }
+
+    private void MultiInstanceCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var enabled = sender is System.Windows.Controls.CheckBox cb && cb.IsChecked == true;
+        _loading = true;
+        try
+        {
+            MultiInstanceCheck.IsChecked = enabled;
+            MultiInstanceAccountsCheck.IsChecked = enabled;
+        }
+        finally
+        {
+            _loading = false;
+        }
+        _settings.AllowMultipleInstances = enabled;
+        SaveSettingsNow();
+        ApplyMultiInstanceSetting(showWarningIfBlocked: true);
+    }
+
+    private void ApplyMultiInstanceSetting(bool showWarningIfBlocked)
+    {
+        var acquired = _multiInstanceService.SetEnabled(_settings.AllowMultipleInstances);
+        if (_settings.AllowMultipleInstances && !acquired && showWarningIfBlocked)
+            SetStatusKey("Status_MultiInstanceNeedsRestart");
     }
 
     private async void Repair_Click(object sender, RoutedEventArgs e)

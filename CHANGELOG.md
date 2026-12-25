@@ -2,6 +2,18 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.3.1] - 2026-12-26
+
+### Added
+
+- Optional Roblox multi-instance support, a content mod manager for sounds, cursors, fonts, and packs, and seven-day playtime/FPS charts.
+- Verified setup downloads from the in-app PieStrap update prompt.
+
+### Fixed
+
+- Sign-in data from an unfinished "Add account" attempt is now removed when the window closes, and leftovers are cleared at startup.
+- README: corrected the FPS description and build folder, and documented the multiple-instance option.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added
@@ -61,6 +73,18 @@ All notable user-facing changes to PieStrap are recorded here.
 # Değişiklik günlüğü
 
 PieStrap'teki kullanıcıya dönük önemli değişiklikler burada listelenir.
+
+## [0.3.1] - 2026-12-26
+
+### Eklendi
+
+- İsteğe bağlı Roblox çoklu örnek desteği; ses, imleç, yazı tipi ve içerik paketleri için mod yöneticisi; son yedi günlük oynama süresi/FPS grafikleri.
+- Uygulama içi PieStrap güncelleme bildirimi üzerinden SHA-256 doğrulamalı setup indirme.
+
+### Düzeltildi
+
+- Tamamlanmamış hesap ekleme penceresi kapandığında geçici oturum verileri temizlenir; önceki çalıştırmalardan kalan geçici profiller açılışta silinir.
+- README'deki FPS açıklaması ve derleme klasörü düzeltildi; çoklu örnek seçeneği belgelendi.
 
 ## [0.3.0] - 2026-12-18
 

@@ -11,6 +11,21 @@ public static class AccountSessions
     /// <summary>Giriş tamamlanana kadar kullanılan geçici, adı henüz bilinmeyen profil klasörü.</summary>
     public static string PendingDirectory() => Path.Combine(Root, "pending_" + Guid.NewGuid().ToString("N"));
 
+    /// <summary>Önceki çalışmalardan kalan, tamamlanmamış giriş profillerini siler.</summary>
+    public static async Task DeletePendingAsync(string? root = null)
+    {
+        try
+        {
+            root ??= Root;
+            if (!Directory.Exists(root)) return;
+            // Liste hemen alınır: sonradan açılan "Hesap ekle" klasörleri etkilenmez.
+            foreach (var directory in Directory.GetDirectories(root, "pending_*"))
+                if (!await DeleteAsync(directory))
+                    AppLog.Write("Yarım kalan hesap oturumu silinemedi.");
+        }
+        catch (Exception ex) { AppLog.Write("Yarım kalan hesap oturumları temizlenemedi.", ex); }
+    }
+
     /// <summary>WebView2 süreci dosyaları geç bırakabildiği için birkaç kez dener.</summary>
     public static async Task<bool> MoveAsync(string from, string to)
     {

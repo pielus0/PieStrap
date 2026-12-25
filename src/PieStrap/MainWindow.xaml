@@ -117,6 +117,7 @@
                     </StackPanel>
                     <Button x:Name="NavHome" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_F463B54275F3}" HorizontalContentAlignment="Left" Click="Home_Click" />
                     <Button x:Name="NavFlags" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_AF4A1944ED59}" HorizontalContentAlignment="Left" Click="Flags_Click" />
+                    <Button x:Name="NavMods" Style="{StaticResource NavButton}" Content="{DynamicResource Nav_Mods}" HorizontalContentAlignment="Left" Click="Mods_Click" />
                     <Button x:Name="NavDiscord" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_053BC65874AD}" HorizontalContentAlignment="Left" Click="Discord_Click" />
                     <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_80AD54AD05FA}" HorizontalContentAlignment="Left" Click="Settings_Click" />
                     <Button x:Name="NavTroubleshoot" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_F4A6EBDF98CB}" HorizontalContentAlignment="Left" Click="Troubleshoot_Click" />
@@ -188,11 +189,13 @@
                     Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource AccentBrush}"
                     BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,18">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBlock x:Name="AppUpdateText" VerticalAlignment="Center" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
-                    <Button Grid.Column="1" Content="{DynamicResource UiText_1CDC3B6326F4}"
-                            Style="{StaticResource PrimaryButton}" Margin="16,0,0,0"
+                    <Button x:Name="AppUpdateReleaseNotesButton" Grid.Column="1" Content="{DynamicResource AppUpdate_ReleaseNotes}"
+                            Margin="12,0,0,0" Click="AppUpdateReleaseNotes_Click" />
+                    <Button x:Name="AppUpdateDownloadButton" Grid.Column="2" Content="{DynamicResource UiText_1CDC3B6326F4}"
+                            Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
                             Click="AppUpdateDownload_Click" />
                 </Grid>
             </Border>
@@ -438,6 +441,12 @@
                             <CheckBox x:Name="AutoRestartCheck"
                                       Content="{DynamicResource UiText_36B4B26201C1}"
                                       Checked="AutoRestartCheck_Changed" Unchecked="AutoRestartCheck_Changed" />
+                            <CheckBox x:Name="MultiInstanceCheck"
+                                      Content="{DynamicResource Settings_MultiInstance}"
+                                      Checked="MultiInstanceCheck_Changed" Unchecked="MultiInstanceCheck_Changed"
+                                      Margin="0,8,0,0" />
+                            <TextBlock Text="{DynamicResource Settings_MultiInstanceDesc}"
+                                       Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="22,2,0,4" />
                         
                             </StackPanel>
                     </ScrollViewer>
@@ -786,6 +795,77 @@
                                 </DockPanel>
                             </Grid>
                         </TabItem>
+                        <TabItem Header="{DynamicResource FlagTab_PresetsCompare}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="12">
+                                    <TextBlock Text="{DynamicResource FlagPresets_Title}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource FlagPresets_Subtitle}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                    <ItemsControl x:Name="FlagPresetsList" Margin="0,0,0,14">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="2" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource FlagCard}" Margin="0,0,8,8">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Bottom" Content="{DynamicResource FlagPreset_Apply}"
+                                                                Tag="{Binding Id}" Click="ApplyFlagPreset_Click"
+                                                                HorizontalAlignment="Left" Margin="0,10,0,0" />
+                                                        <StackPanel>
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding FlagCountText}"
+                                                                           Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                            </DockPanel>
+                                                            <TextBlock Text="{Binding Description}" Style="{StaticResource FlagDesc}" Margin="0,4,0,0" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Border Style="{StaticResource FlagCard}" Padding="14">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource FlagCompare_Title}" FontSize="15" FontWeight="SemiBold" />
+                                            <TextBlock Text="{DynamicResource FlagCompare_Subtitle}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="CompareLeftProfileBox" Grid.Column="0" VerticalContentAlignment="Center"
+                                                          SelectionChanged="CompareProfiles_SelectionChanged" />
+                                                <TextBlock Grid.Column="1" Text="vs" Foreground="{DynamicResource TextMuted}"
+                                                           VerticalAlignment="Center" Margin="10,0" FontWeight="SemiBold" />
+                                                <ComboBox x:Name="CompareRightProfileBox" Grid.Column="2" VerticalContentAlignment="Center"
+                                                          SelectionChanged="CompareProfiles_SelectionChanged" />
+                                            </Grid>
+                                            <TextBlock x:Name="FlagDiffSummaryText" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8" />
+                                            <DataGrid x:Name="FlagDiffGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                                      MaxHeight="240" HeadersVisibility="Column">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="{DynamicResource FlagCompare_ColFlag}" Binding="{Binding Key}" Width="2*" />
+                                                    <DataGridTextColumn Header="{DynamicResource FlagCompare_ColLeft}" Binding="{Binding LeftDisplay}" Width="*" />
+                                                    <DataGridTextColumn Header="{DynamicResource FlagCompare_ColRight}" Binding="{Binding RightDisplay}" Width="*" />
+                                                    <DataGridTemplateColumn Header="{DynamicResource FlagCompare_ColStatus}" Width="96">
+                                                        <DataGridTemplateColumn.CellTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding KindLabel}" Foreground="{Binding KindBrush}"
+                                                                           FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                            </DataTemplate>
+                                                        </DataGridTemplateColumn.CellTemplate>
+                                                    </DataGridTemplateColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
                     </TabControl>
                 </Grid>
                 </TabItem>
@@ -962,6 +1042,57 @@
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource UiText_GameStats}" FontWeight="SemiBold" FontSize="15" />
                                     <TextBlock x:Name="SessionStatsText" Text="{DynamicResource UiText_NoGameStats}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    <StackPanel x:Name="PlaytimeChartsPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                                        <Border Background="{DynamicResource SubCardBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Charts_Playtime7Days}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,8" />
+                                                <ItemsControl x:Name="PlaytimeChartItems">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="7" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="3,0" VerticalAlignment="Bottom" ToolTip="{Binding Tooltip}">
+                                                                <TextBlock Text="{Binding ValueLabel}" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                                                <Grid Height="68" VerticalAlignment="Bottom">
+                                                                    <Border Width="22" Height="{Binding BarHeight}" VerticalAlignment="Bottom"
+                                                                            Background="{DynamicResource AccentBrush}" CornerRadius="4,4,0,0" />
+                                                                </Grid>
+                                                                <TextBlock Text="{Binding DayLabel}" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource SubCardBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="6" Padding="10">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Charts_Fps7Days}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,8" />
+                                                <TextBlock x:Name="FpsChartEmptyText" Text="{DynamicResource Charts_NoFpsData}" Foreground="{DynamicResource TextMuted}" FontSize="11" Visibility="Collapsed" />
+                                                <ItemsControl x:Name="FpsChartItems">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="7" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="3,0" VerticalAlignment="Bottom" ToolTip="{Binding Tooltip}">
+                                                                <TextBlock Text="{Binding ValueLabel}" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                                                <Grid Height="68" VerticalAlignment="Bottom">
+                                                                    <Border Width="22" Height="{Binding BarHeight}" VerticalAlignment="Bottom"
+                                                                            Background="#32C48D" CornerRadius="4,4,0,0" />
+                                                                </Grid>
+                                                                <TextBlock Text="{Binding DayLabel}" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
                                     <TextBlock Text="{DynamicResource SessionStats_LocalNote}" Foreground="{DynamicResource TextMuted}"
                                                FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
                                 </StackPanel>
@@ -1004,6 +1135,10 @@
                                             <Button Grid.Column="1" Content="{DynamicResource Acc_Open}" Click="OpenWithAccount_Click" Margin="8,0,0,0" />
                                             <Button Grid.Column="2" Content="{DynamicResource UiText_51E6B45CACC0}" Click="RemoveAccountName_Click" Margin="8,0,0,0" />
                                         </Grid>
+                                        <CheckBox x:Name="MultiInstanceAccountsCheck"
+                                                  Content="{DynamicResource Settings_MultiInstance}"
+                                                  Checked="MultiInstanceCheck_Changed" Unchecked="MultiInstanceCheck_Changed"
+                                                  Margin="0,10,0,0" />
                                         <TextBlock Text="{DynamicResource UiText_4C1ECB3825F9}" Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
                                     </StackPanel>
                                 </StackPanel>
@@ -1077,7 +1212,80 @@
                                         </Border>
                                     </StackPanel>
                                 </ScrollViewer>
-                            </TabItem></TabControl>
+                            </TabItem>
+                            <TabItem Header="{DynamicResource Nav_Mods}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Margin="16" MaxWidth="680" HorizontalAlignment="Left">
+                                        <TextBlock Text="{DynamicResource Mods_Title}" FontSize="18" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Mods_Subtitle}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,14" />
+
+                                        <Border Style="{StaticResource FlagCard}">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Mods_QuickTitle}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,10" />
+
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <CheckBox x:Name="CustomDeathSoundCheck" Content="{DynamicResource Mods_DeathSound}" Checked="ModSetting_Changed" Unchecked="ModSetting_Changed" />
+                                                        <TextBlock x:Name="CustomDeathSoundPathText" Foreground="{DynamicResource TextMuted}" FontSize="11" Margin="22,2,0,0" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="{DynamicResource Mods_Browse}" Click="PickDeathSound_Click" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="2" Content="{DynamicResource Mods_Clear}" Click="ClearDeathSound_Click" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </Grid>
+
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <CheckBox x:Name="CustomCursorCheck" Content="{DynamicResource Mods_Cursor}" Checked="ModSetting_Changed" Unchecked="ModSetting_Changed" />
+                                                        <TextBlock x:Name="CustomCursorPathText" Foreground="{DynamicResource TextMuted}" FontSize="11" Margin="22,2,0,0" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="{DynamicResource Mods_Browse}" Click="PickCursor_Click" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="2" Content="{DynamicResource Mods_Clear}" Click="ClearCursor_Click" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </Grid>
+
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <CheckBox x:Name="CustomFontCheck" Content="{DynamicResource Mods_Font}" Checked="ModSetting_Changed" Unchecked="ModSetting_Changed" />
+                                                        <TextBlock x:Name="CustomFontPathText" Foreground="{DynamicResource TextMuted}" FontSize="11" Margin="22,2,0,0" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="{DynamicResource Mods_Browse}" Click="PickFont_Click" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="2" Content="{DynamicResource Mods_Clear}" Click="ClearFont_Click" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource FlagCard}" Margin="0,12,0,0">
+                                            <StackPanel>
+                                                <DockPanel Margin="0,0,0,8">
+                                                    <WrapPanel DockPanel.Dock="Right">
+                                                        <Button Content="{DynamicResource Mods_OpenFolder}" Click="OpenModsFolder_Click" Margin="0,0,6,0" />
+                                                        <Button Content="{DynamicResource Mods_Refresh}" Click="RefreshModPacks_Click" Margin="0,0,6,0" />
+                                                        <Button Content="{DynamicResource Mods_RestoreAll}" Click="RestoreModsNow_Click" />
+                                                    </WrapPanel>
+                                                    <TextBlock Text="{DynamicResource Mods_PacksTitle}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                                <TextBlock Text="{DynamicResource Mods_PacksHint}" Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                                <TextBlock x:Name="ModPacksEmptyText" Text="{DynamicResource Mods_NoPacks}" Foreground="{DynamicResource TextMuted}" Margin="0,4" />
+                                                <ItemsControl x:Name="ModPacksList">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="{DynamicResource SubCardBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                                                <DockPanel>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding FileCountText}" Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center" />
+                                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled, Mode=OneWay}" Tag="{Binding Name}"
+                                                                              Checked="ModPackCheck_Changed" Unchecked="ModPackCheck_Changed" VerticalAlignment="Center" />
+                                                                </DockPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+                        </TabControl>
         </Grid>
     </Grid>
 

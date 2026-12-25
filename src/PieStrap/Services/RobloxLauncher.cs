@@ -97,14 +97,14 @@ public static class RobloxLauncher
             var startupWindow = Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
             if (await Task.WhenAny(exited, startupWindow) != exited)
             {
-                report?.Invoke("Roblox çalışıyor.");
+                report?.Invoke(UiLocalization.Translate("Roblox çalışıyor."));
                 return;
             }
 
             await exited;
             if (process.ExitCode == 0)
             {
-                report?.Invoke("Roblox kapatıldı.");
+                report?.Invoke(UiLocalization.Translate("Roblox kapatıldı."));
                 return;
             }
 

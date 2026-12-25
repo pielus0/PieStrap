@@ -8,7 +8,7 @@ namespace PieStrap.Services;
 /// <summary>Reads Roblox frame presentations from Windows ETW through PresentMon.</summary>
 public sealed class RobloxEtwFpsService : IDisposable
 {
-    private const string SessionName = "FStrap_Roblox";
+    private const string SessionName = "PieStrap_Roblox";
     private const uint EventTraceControlStop = 1;
     private const int MaxTraceSessions = 64;
     private const int NameBufferBytes = 2048;
@@ -236,7 +236,8 @@ public sealed class RobloxEtwFpsService : IDisposable
                 if (props.LoggerNameOffset == 0 || props.LoggerNameOffset >= totalSize) continue;
                 var name = Marshal.PtrToStringUni(IntPtr.Add(ptr, (int)props.LoggerNameOffset));
                 if (!string.IsNullOrEmpty(name) &&
-                    (name.StartsWith("FStrap_Roblox", StringComparison.OrdinalIgnoreCase) ||
+                    (name.StartsWith("PieStrap_Roblox", StringComparison.OrdinalIgnoreCase) ||
+                     name.StartsWith("FStrap_Roblox", StringComparison.OrdinalIgnoreCase) ||
                      name.StartsWith("FStrapDiag", StringComparison.OrdinalIgnoreCase)))
                 {
                     ControlTraceW(0, name, ptr, EventTraceControlStop);
@@ -273,7 +274,7 @@ public sealed class RobloxEtwFpsService : IDisposable
             Marshal.StructureToPtr(props, ptr, false);
             ControlTraceW(0, sessionName, ptr, EventTraceControlStop);
         }
-        catch { }
+        catch (Exception ex) { AppLog.Write("ETW oturumu durdurulamadı.", ex); }
         finally
         {
             Marshal.FreeHGlobal(ptr);

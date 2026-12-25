@@ -101,6 +101,9 @@ public sealed class AccountBrowserWindow : Window
             _closed = true;
             _pollTimer?.Stop();
             _view.Dispose();
+            // Hesap algılanmadan kapatıldıysa geçici oturumu diskte bırakma.
+            if (_onDetectedName is not null && !_handled)
+                _ = AccountSessions.DeleteAsync(_profileDir);
         };
     }
 

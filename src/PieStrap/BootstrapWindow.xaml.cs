@@ -78,6 +78,10 @@ public partial class BootstrapWindow : Window
                 new FastFlagService().RemoveFlags(robloxExe);
             }
 
+            var versionDir = Path.GetDirectoryName(robloxExe);
+            if (!string.IsNullOrEmpty(versionDir) && Process.GetProcessesByName("RobloxPlayerBeta").Length == 0)
+                new ModService().ApplyMods(versionDir, settings);
+
             if (settings.AutoRestartOnCrash)
             {
                 StatusText.Text = UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılacak...");
@@ -124,7 +128,7 @@ public partial class BootstrapWindow : Window
                         break;
                     }
                 }
-                catch { }
+                catch (Exception ex) { AppLog.Write("Açık PieStrap penceresi kontrol edilemedi.", ex); }
             }
         }
 

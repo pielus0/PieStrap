@@ -6,6 +6,7 @@ namespace PieStrap;
 
 public partial class App : Application
 {
+    private AppSingleInstanceService? _singleInstance;
     public static void ApplyAppearance(string theme, string accent)
     {
         var (bg, card, subCard, inputBg, border, primary, muted, button, buttonHover, buttonBorder, tabSelected, tabHover, rowHover, rowSelected, rowAlt, tag) = theme switch
@@ -93,11 +94,38 @@ public partial class App : Application
             return;
         }
 
+        var singleInstance = new AppSingleInstanceService();
+        if (!singleInstance.TryAcquireOrSignalExisting(() =>
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (MainWindow is MainWindow main)
+                        main.BringToFront();
+                    else if (MainWindow is not null)
+                    {
+                        if (!MainWindow.IsVisible) MainWindow.Show();
+                        MainWindow.Activate();
+                    }
+                })))
+        {
+            singleInstance.Dispose();
+            Shutdown(0);
+            return;
+        }
+        _singleInstance = singleInstance;
+        _ = AccountSessions.DeletePendingAsync();
+
         var startupSettings = new SettingsService().Load();
         ApplyAppearance(startupSettings.Theme, startupSettings.AccentColor);
         var splash = new StartupSplashWindow();
         MainWindow = splash;
         splash.Show();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _singleInstance?.Dispose();
+        _singleInstance = null;
+        base.OnExit(e);
     }
 }
 

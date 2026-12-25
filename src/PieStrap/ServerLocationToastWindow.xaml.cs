@@ -13,7 +13,7 @@ public partial class ServerLocationToastWindow : Window
     public ServerLocationToastWindow(string country, string? countryCode, string? gameTitle)
     {
         var settings = new PieStrap.Models.AppSettings();
-        try { settings = new SettingsService().Load(); } catch { }
+        try { settings = new SettingsService().Load(); } catch (Exception ex) { AppLog.Write("Sunucu bildirimi ayarları yüklenemedi.", ex); }
         UiLocalization.SetLanguage(settings.Language);
         InitializeComponent();
         CountryText.Text = UiLocalization.Translate("Tahmini sunucu: ") + country;

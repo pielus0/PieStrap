@@ -17,6 +17,27 @@ public sealed class CoreBehaviorTests
     }
 
     [Fact]
+    public async Task DeletePendingAsync_RemovesOnlyPendingSessions()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "piestrap-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var pending = Directory.CreateDirectory(Path.Combine(root, "pending_abc")).FullName;
+            var saved = Directory.CreateDirectory(Path.Combine(root, "u_eymen")).FullName;
+            File.WriteAllText(Path.Combine(pending, "Cookies"), "x");
+
+            await AccountSessions.DeletePendingAsync(root);
+
+            Assert.False(Directory.Exists(pending));
+            Assert.True(Directory.Exists(saved));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SavedAccountNames_AreOptInAndEmptyByDefault()
     {
         var settings = new PieStrap.Models.AppSettings();
@@ -607,8 +628,302 @@ public sealed class CoreBehaviorTests
     {
         var settings = new PieStrap.Models.AppSettings();
         Assert.False(settings.EnableDiscordRpc);
+        Assert.False(settings.AllowMultipleInstances);
         Assert.True(settings.ShowLiveStatus);
         Assert.Empty(settings.FavoritePlaceIds);
+    }
+
+    [Fact]
+    public void MultiInstanceService_AcquiresReleasesAndDetectsExistingOwner()
+    {
+        var mutexName = "PieStrap_Test_MultiInstance_" + Guid.NewGuid().ToString("N");
+        using var primary = new PieStrap.Services.RobloxMultiInstanceService(mutexName);
+        using var secondary = new PieStrap.Services.RobloxMultiInstanceService(mutexName);
+
+        Assert.True(primary.SetEnabled(true));
+        Assert.True(primary.IsEnabled);
+        Assert.True(primary.IsMutexHeld);
+
+        // Another service cannot acquire the same mutex while primary holds it.
+        Assert.False(secondary.SetEnabled(true));
+        Assert.False(secondary.IsMutexHeld);
+
+        // Releasing primary allows secondary to acquire cleanly.
+        Assert.True(primary.SetEnabled(false));
+        Assert.False(primary.IsMutexHeld);
+        Assert.True(secondary.SetEnabled(true));
+        Assert.True(secondary.IsMutexHeld);
+    }
+
+    [Fact]
+    public void FastFlagPresets_UseOnlyAllowlistedFlagsAndApplyToActiveProfile()
+    {
+        var service = new PieStrap.Services.FastFlagService();
+        var settings = new PieStrap.Models.AppSettings
+        {
+            ActiveFastFlagProfile = "Perf",
+            FastFlagProfiles = new() { ["Perf"] = new() },
+            DisabledFastFlagProfiles = new() { ["Perf"] = new() { "DFIntDebugFRMQualityLevelOverride" } }
+        };
+
+        foreach (var preset in PieStrap.Services.FastFlagService.Presets)
+            Assert.All(preset.Flags.Keys, key => Assert.Contains(key, PieStrap.Services.FastFlagService.AllowedFlags));
+
+        Assert.True(service.ApplyPreset(settings, "Perf", "fps-max"));
+        Assert.Equal(1L, settings.FastFlags["DFIntDebugFRMQualityLevelOverride"]);
+        Assert.DoesNotContain("DFIntDebugFRMQualityLevelOverride", settings.DisabledFastFlagProfiles["Perf"]);
+        Assert.False(service.ApplyPreset(settings, "Perf", "does-not-exist"));
+    }
+
+    [Fact]
+    public void FastFlagCompareProfiles_DetectsAddedRemovedAndChangedFlags()
+    {
+        var service = new PieStrap.Services.FastFlagService();
+        var settings = new PieStrap.Models.AppSettings
+        {
+            FastFlagProfiles = new()
+            {
+                ["Left"] = new()
+                {
+                    ["DFIntDebugFRMQualityLevelOverride"] = 1L,
+                    ["FFlagDebugSkyGray"] = true,
+                    ["FIntDebugForceMSAASamples"] = 0L,
+                },
+                ["Right"] = new()
+                {
+                    ["DFIntDebugFRMQualityLevelOverride"] = 10L,
+                    ["FFlagDebugSkyGray"] = true,
+                    ["DFFlagDisableDPIScale"] = true,
+                }
+            }
+        };
+
+        var diffs = service.CompareProfiles(settings, "Left", "Right");
+        Assert.Equal(3, diffs.Count);
+        Assert.Contains(diffs, d => d.Key == "DFFlagDisableDPIScale" && d.Kind == PieStrap.Services.FastFlagService.FastFlagDiffKind.Added);
+        Assert.Contains(diffs, d => d.Key == "FIntDebugForceMSAASamples" && d.Kind == PieStrap.Services.FastFlagService.FastFlagDiffKind.Removed);
+        Assert.Contains(diffs, d => d.Key == "DFIntDebugFRMQualityLevelOverride" && d.Kind == PieStrap.Services.FastFlagService.FastFlagDiffKind.Changed);
+    }
+
+    [Fact]
+    public void SessionTracker_GetDailySeriesAggregatesPlaytimeAndWeightedFps()
+    {
+        var nowLocal = new DateTime(2026, 12, 25, 14, 0, 0, DateTimeKind.Local);
+        var todayEndUtc = TimeZoneInfo.ConvertTimeToUtc(new DateTime(2026, 12, 25, 12, 0, 0, DateTimeKind.Local), TimeZoneInfo.Local);
+        var yesterdayEndUtc = TimeZoneInfo.ConvertTimeToUtc(new DateTime(2026, 12, 24, 18, 0, 0, DateTimeKind.Local), TimeZoneInfo.Local);
+
+        var settings = new PieStrap.Models.AppSettings
+        {
+            GameSessions = new()
+            {
+                new PieStrap.Models.GameSessionRecord
+                {
+                    PlaceId = "12345",
+                    StartedAtUtc = todayEndUtc.AddMinutes(-30),
+                    EndedAtUtc = todayEndUtc,
+                    DurationSeconds = 1800,
+                    FpsTotal = 12000,
+                    FpsSampleCount = 100
+                },
+                new PieStrap.Models.GameSessionRecord
+                {
+                    PlaceId = "12345",
+                    StartedAtUtc = yesterdayEndUtc.AddMinutes(-10),
+                    EndedAtUtc = yesterdayEndUtc,
+                    DurationSeconds = 600,
+                    FpsTotal = 3000,
+                    FpsSampleCount = 50
+                }
+            }
+        };
+
+        var series = PieStrap.Services.SessionTrackerService.GetDailySeries(settings, days: 7, nowLocal: nowLocal);
+        Assert.Equal(7, series.Count);
+        Assert.Equal(600, series[5].Seconds);
+        Assert.Equal(60.0, series[5].AverageFps);
+        Assert.Equal(1800, series[6].Seconds);
+        Assert.Equal(120.0, series[6].AverageFps);
+    }
+
+    [Fact]
+    public void UiLocalization_ResourceFileHasCompleteEntriesAndCoversAllCodeKeyLookups()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PieStrap.sln")))
+            dir = dir.Parent;
+
+        Assert.NotNull(dir);
+        var srcDir = Path.Combine(dir!.FullName, "src", "PieStrap");
+        var jsonPath = Path.Combine(srcDir, "Assets", "ui.en.json");
+        Assert.True(File.Exists(jsonPath));
+
+        var entries = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, PieStrap.Services.UiLocalization.LocalizedText>>(
+            File.ReadAllText(jsonPath),
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        Assert.NotNull(entries);
+        Assert.NotEmpty(entries!);
+
+        foreach (var (key, value) in entries!)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(value.Tr), $"Missing TR text for {key}");
+            Assert.False(string.IsNullOrWhiteSpace(value.En), $"Missing EN text for {key}");
+        }
+
+        var keyRegex = new System.Text.RegularExpressions.Regex(
+            @"(?:TranslateKey|FormatKey|SetStatusKey)\(\s*""([^""]+)""",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+        foreach (var csFile in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(csFile);
+            foreach (System.Text.RegularExpressions.Match match in keyRegex.Matches(text))
+            {
+                var key = match.Groups[1].Value;
+                Assert.True(entries.ContainsKey(key), $"Missing ui.en.json key '{key}' referenced in {Path.GetFileName(csFile)}");
+            }
+        }
+    }
+
+    [Fact]
+    public void AppSingleInstance_SignalsPrimaryAndBlocksSecondaryUntilDisposed()
+    {
+        var scope = Guid.NewGuid().ToString("N");
+        using var activated = new ManualResetEventSlim(false);
+        using var primary = new PieStrap.Services.AppSingleInstanceService(scope);
+        using var secondary = new PieStrap.Services.AppSingleInstanceService(scope);
+
+        Assert.True(primary.TryAcquireOrSignalExisting(() => activated.Set()));
+        Assert.True(primary.IsPrimaryInstance);
+
+        Assert.False(secondary.TryAcquireOrSignalExisting(() => { }));
+        Assert.False(secondary.IsPrimaryInstance);
+        Assert.True(activated.Wait(TimeSpan.FromSeconds(3)));
+
+        primary.Dispose();
+        using var replacement = new PieStrap.Services.AppSingleInstanceService(scope);
+        Assert.True(replacement.TryAcquireOrSignalExisting(() => { }));
+    }
+
+    [Fact]
+    public void AppUpdateService_ParsesSha256AndVerifiesDownloadedSetup()
+    {
+        var payload = Encoding.UTF8.GetBytes("fake-installer-binary-content");
+        var expectedHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(payload)).ToLowerInvariant();
+        var checksums = $"{expectedHash}  PieStrap-Setup.exe\n";
+
+        Assert.Equal(expectedHash, PieStrap.Services.AppUpdateService.ParseSha256ForFile(checksums, "PieStrap-Setup.exe"));
+        Assert.Null(PieStrap.Services.AppUpdateService.ParseSha256ForFile("invalid-line", "PieStrap-Setup.exe"));
+    }
+
+    [Fact]
+    public async Task AppUpdateService_DownloadsAndVerifiesSetupAndRejectsCorruptedHash()
+    {
+        var payload = Encoding.UTF8.GetBytes("verified-setup-bytes");
+        var goodHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(payload)).ToLowerInvariant();
+        var badHash = new string('0', 64);
+
+        var tempDir = Path.Combine(Path.GetTempPath(), "PieStrapUpdateTest_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var setupUri = new Uri("https://github.com/pielus0/PieStrap/releases/download/v0.4.0/PieStrap-Setup.exe");
+            var sumUri = new Uri("https://github.com/pielus0/PieStrap/releases/download/v0.4.0/SHA256SUMS.txt");
+            var releaseUri = new Uri("https://github.com/pielus0/PieStrap/releases/tag/v0.4.0");
+
+            var goodHandler = new RouteHttpMessageHandler(new Dictionary<string, byte[]>
+            {
+                [sumUri.AbsoluteUri] = Encoding.UTF8.GetBytes($"{goodHash}  PieStrap-Setup.exe"),
+                [setupUri.AbsoluteUri] = payload
+            });
+            var service = new PieStrap.Services.AppUpdateService(new HttpClient(goodHandler));
+            var update = new PieStrap.Services.AppUpdate("v0.4.0", releaseUri, setupUri, sumUri);
+            var downloaded = await service.DownloadVerifiedSetupAsync(update, tempDir);
+            Assert.True(File.Exists(downloaded));
+            Assert.Equal(payload, await File.ReadAllBytesAsync(downloaded));
+
+            var badHandler = new RouteHttpMessageHandler(new Dictionary<string, byte[]>
+            {
+                [sumUri.AbsoluteUri] = Encoding.UTF8.GetBytes($"{badHash}  PieStrap-Setup.exe"),
+                [setupUri.AbsoluteUri] = payload
+            });
+            var badService = new PieStrap.Services.AppUpdateService(new HttpClient(badHandler));
+            await Assert.ThrowsAsync<InvalidDataException>(() => badService.DownloadVerifiedSetupAsync(update, tempDir));
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    private sealed class RouteHttpMessageHandler(IReadOnlyDictionary<string, byte[]> routes) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var url = request.RequestUri?.AbsoluteUri ?? string.Empty;
+            if (!routes.TryGetValue(url, out var body))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(body)
+            });
+        }
+    }
+
+    [Fact]
+    public void ModService_BlocksUnsafePathsAndAppliesAndRestoresContentOverrides()
+    {
+        Assert.True(PieStrap.Services.ModService.IsAllowedContentRelativePath(@"content\sounds\ouch.ogg"));
+        Assert.False(PieStrap.Services.ModService.IsAllowedContentRelativePath(@"RobloxPlayerBeta.exe"));
+        Assert.False(PieStrap.Services.ModService.IsAllowedContentRelativePath(@"content\..\..\evil.png"));
+        Assert.False(PieStrap.Services.ModService.IsAllowedContentRelativePath(@"content\payload.dll"));
+
+        var tempRoot = Path.Combine(Path.GetTempPath(), "PieStrapModTest_" + Guid.NewGuid().ToString("N"));
+        var modsRoot = Path.Combine(tempRoot, "Mods");
+        var versionDir = Path.Combine(tempRoot, "Version");
+        try
+        {
+            var originalSound = Path.Combine(versionDir, "content", "sounds", "ouch.ogg");
+            Directory.CreateDirectory(Path.GetDirectoryName(originalSound)!);
+            File.WriteAllText(originalSound, "original-ouch");
+
+            var customSound = Path.Combine(tempRoot, "custom-oof.ogg");
+            File.WriteAllText(customSound, "custom-oof");
+
+            var packDir = Path.Combine(modsRoot, "NeonPack", "content", "textures");
+            Directory.CreateDirectory(packDir);
+            File.WriteAllText(Path.Combine(packDir, "ui.png"), "neon-ui");
+            // Unsafe .dll inside pack must be ignored.
+            File.WriteAllText(Path.Combine(packDir, "ignored.dll"), "nope");
+
+            var service = new PieStrap.Services.ModService(modsRoot);
+            var settings = new PieStrap.Models.AppSettings
+            {
+                EnableCustomDeathSound = true,
+                CustomDeathSoundPath = customSound,
+                EnabledModPacks = new() { "NeonPack" }
+            };
+
+            var packs = service.ListModPacks(settings);
+            Assert.Single(packs);
+            Assert.Equal("NeonPack", packs[0].Name);
+            Assert.Equal(1, packs[0].FileCount);
+            Assert.True(packs[0].Enabled);
+
+            var appliedCount = service.ApplyMods(versionDir, settings);
+            Assert.Equal(2, appliedCount);
+            Assert.Equal("custom-oof", File.ReadAllText(originalSound));
+            Assert.Equal("neon-ui", File.ReadAllText(Path.Combine(versionDir, "content", "textures", "ui.png")));
+            Assert.False(File.Exists(Path.Combine(versionDir, "content", "textures", "ignored.dll")));
+
+            // Disable mods and re-apply -> original file restored, added pack file removed.
+            settings.EnableCustomDeathSound = false;
+            settings.EnabledModPacks.Clear();
+            Assert.Equal(0, service.ApplyMods(versionDir, settings));
+            Assert.Equal("original-ouch", File.ReadAllText(originalSound));
+            Assert.False(File.Exists(Path.Combine(versionDir, "content", "textures", "ui.png")));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, recursive: true);
+        }
     }
 
     private sealed class StaticHttpMessageHandler(string responseJson) : HttpMessageHandler
