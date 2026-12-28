@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     private readonly string _exePath = Environment.ProcessPath ?? string.Empty;
     private bool _loading;
     private CancellationTokenSource? _operationCts;
+    // Açma, güncelleme ve onarma sırayla çalışır: biten işlem, sıradakinin _operationCts'ini silmesin.
+    private readonly SemaphoreSlim _operationGate = new(1, 1);
     private string _lastStatus = string.Empty;
     private string? _lastStatusKey;
     private object?[] _lastStatusArguments = Array.Empty<object?>();
@@ -709,7 +711,12 @@ public partial class MainWindow : Window
 
     private void GameProfileBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.ComboBox { Tag: string placeId, SelectedItem: string profile } box || _loading) return;
+        if (sender is not System.Windows.Controls.ComboBox { Tag: string placeId, SelectedItem: string profile } || _loading) return;
+        AssignGameProfile(placeId, profile);
+    }
+
+    private void AssignGameProfile(string placeId, string profile)
+    {
         _settings.GameFastFlagProfiles ??= new();
         if (profile == _settings.ActiveFastFlagProfile) _settings.GameFastFlagProfiles.Remove(placeId);
         else _settings.GameFastFlagProfiles[placeId] = profile;
@@ -777,7 +784,7 @@ public partial class MainWindow : Window
 
     private async Task LaunchAsync(string uri, string? placeId = null)
     {
-        _operationCts?.Dispose();
+        await _operationGate.WaitAsync();
         _operationCts = new CancellationTokenSource();
         SetBusy(true);
         try
@@ -832,6 +839,7 @@ public partial class MainWindow : Window
             SetBusy(false);
             _operationCts?.Dispose();
             _operationCts = null;
+            _operationGate.Release();
             RefreshInstalledVersion();
         }
     }
@@ -1112,7 +1120,7 @@ public partial class MainWindow : Window
                 UiLocalization.Translate("Kurulu Roblox istemcisi silinip resmi sunuculardan baştan indirilecek. Ayarların ve FastFlag'lerin korunur.\n\nDevam edilsin mi?"),
                 UiLocalization.Translate("Onar / yeniden kur"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
-        _operationCts?.Dispose();
+        await _operationGate.WaitAsync();
         _operationCts = new CancellationTokenSource();
         SetBusy(true);
         try
@@ -1142,6 +1150,7 @@ public partial class MainWindow : Window
             SetBusy(false);
             _operationCts?.Dispose();
             _operationCts = null;
+            _operationGate.Release();
             RefreshInstalledVersion();
         }
     }
@@ -1152,7 +1161,7 @@ public partial class MainWindow : Window
 
     private async Task RunInstallAsync()
     {
-        _operationCts?.Dispose();
+        await _operationGate.WaitAsync();
         _operationCts = new CancellationTokenSource();
         SetBusy(true);
         try
@@ -1176,6 +1185,7 @@ public partial class MainWindow : Window
             SetBusy(false);
             _operationCts?.Dispose();
             _operationCts = null;
+            _operationGate.Release();
         }
     }
 

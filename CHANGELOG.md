@@ -2,6 +2,23 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.5.1] - 2026-12-28
+
+### Added
+
+- Profile comparison: see which FastFlag profile gives the most FPS in each game, measured live while you play, and switch to it with one click.
+- If you enter a game from the Roblox home page, PieStrap can't know the game in advance and its own profile isn't applied. PieStrap now tells you and offers to rejoin with it.
+
+### Changed
+
+- The setup file is about 57 MB instead of 175 MB. The installed app is unchanged in size.
+
+### Fixed
+
+- When you moved between games without closing Roblox, FPS from the earlier game was counted toward the last one.
+- Restarting Roblox within a few seconds was recorded as one session.
+- With crash restart on, switching servers or rejoining within 30 seconds of a launch could fail with a launch error.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

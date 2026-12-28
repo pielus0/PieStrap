@@ -37,6 +37,7 @@
 ### Know how your games run
 
 - Give each game its own FastFlag profile.
+- See which profile gives you the most FPS in each game, measured while you play.
 - Track playtime per game and see average FPS for your favorites.
 
 ### Keep your music close

@@ -6,7 +6,7 @@
            Scope="perUser"
            InstallerVersion="500">
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of PieStrap is already installed." />
-    <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Property Id="DESKTOPSHORTCUT" Value="0" Secure="yes" />
     <Property Id="STARTMENUSHORTCUT" Value="1" Secure="yes" />

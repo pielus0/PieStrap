@@ -117,4 +117,6 @@ public sealed class GameSessionRecord
     public long DurationSeconds { get; set; }
     public long FpsTotal { get; set; }
     public int FpsSampleCount { get; set; }
+    /// <summary>Oturum başlarken uygulanmış flag'lerin parmak izi; bilinmiyorsa null.</summary>
+    public string? FlagSignature { get; set; }
 }

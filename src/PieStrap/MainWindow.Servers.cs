@@ -150,14 +150,45 @@ public partial class MainWindow
         }
         _redirects++;
         _lastRedirectUtc = DateTime.UtcNow;
-        // Kapatmadan önce işaretle: çökme bildirimi ve yeniden başlatma tetiklenmesin.
-        _intentionalRobloxShutdowns.TryAdd(processes[0].Id, 0);
-        RobloxLauncher.MarkIntentionalExit(processes[0].Id);
         new MusicToastWindow("PIESTRAP", UiLocalization.TranslateKey("Servers_Switching"), UiLocalization.TranslateKey(reasonKey)).Show();
-        processes[0].Kill();
-        await processes[0].WaitForExitAsync();
+        await CloseRobloxAsync(processes[0]);
         SetStatus(UiLocalization.TranslateKey(reasonKey));
         await JoinServerAsync(placeId, PickServer(options).Id);
+    }
+
+    private async Task CloseRobloxAsync(Process process)
+    {
+        // Kapatmadan önce işaretle: çökme bildirimi ve yeniden başlatma tetiklenmesin.
+        _intentionalRobloxShutdowns.TryAdd(process.Id, 0);
+        RobloxLauncher.MarkIntentionalExit(process.Id);
+        process.Kill();
+        await process.WaitForExitAsync();
+    }
+
+    /// <summary>Roblox'u kapatıp aynı oyuna, oyun için seçilen profille yeniden girer.</summary>
+    private async Task RejoinWithProfileAsync(string placeId)
+    {
+        try
+        {
+            var title = UiLocalization.TranslateKey("ProfileFps_ApplyNow");
+            if (System.Windows.MessageBox.Show(this, UiLocalization.TranslateKey("ProfileFps_ApplyConfirm"), title,
+                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
+
+            var processes = Process.GetProcessesByName("RobloxPlayerBeta");
+            if (processes.Length > 1)
+            {
+                System.Windows.MessageBox.Show(this, UiLocalization.TranslateKey("ProfileFps_ManyClients"), title);
+                return;
+            }
+            var jobId = _settings.ServerHistory.Where(s => s.PlaceId == placeId && !s.Blocked)
+                .OrderByDescending(s => s.LastJoinedUtc).FirstOrDefault()?.JobId;
+            if (processes.Length == 1) await CloseRobloxAsync(processes[0]);
+            _manualJobId = jobId;
+            await (jobId is null
+                ? LaunchAsync($"roblox://experiences/start?placeId={placeId}", placeId)
+                : JoinServerAsync(placeId, jobId));
+        }
+        catch (Exception ex) { ShowError("Başlatma başarısız", "Başlatma hatası", ex); }
     }
 
     /// <summary>
@@ -231,9 +262,28 @@ public partial class MainWindow
             Content = new W.ScrollViewer { Content = list, VerticalScrollBarVisibility = W.ScrollBarVisibility.Auto },
         };
 
+        var fpsHost = new W.ContentControl { Focusable = false };
+        string? shownFps = null;
+
+        void FillFps()
+        {
+            var results = ProfileFpsService.Compare(_settings, placeId, LiveFpsSession());
+            var measuring = _settings.ShowPingOverlay && _settings.TrackGameActivity;
+            // Yalnızca görünen bir değer değişince yenilenir; düğmeler tıklanırken yerinden oynamaz.
+            var state = measuring + string.Join('|', results.Select(r =>
+                $"{string.Join('=', r.Names)};{r.IsCurrent};{r.IsLive};{r.IsBest};{r.Sessions};{r.MeasuredSeconds / 60};{r.AverageFps:F0}"));
+            if (state == shownFps) return;
+            shownFps = state;
+            fpsHost.Content = ProfileFpsPanel.Create(results, measuring,
+                () => { ShowPingOverlayCheck.IsChecked = true; TrackGameActivityCheck.IsChecked = true; FillFps(); },
+                async profile => { AssignGameProfile(placeId, profile); FillFps(); await LoadRecentPlacesAsync(); },
+                async () => await RejoinWithProfileAsync(placeId));
+        }
+
         void Fill()
         {
             list.Children.Clear();
+            list.Children.Add(fpsHost);
             var servers = _settings.ServerHistory.Where(s => s.PlaceId == placeId)
                 .OrderByDescending(s => s.LastJoinedUtc).ToList();
             list.Children.Add(Label(UiLocalization.TranslateKey("Servers_Title"), 20, "", true));
@@ -327,7 +377,12 @@ public partial class MainWindow
             }
         }
 
+        FillFps();
         Fill();
+        var fpsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        fpsTimer.Tick += (_, _) => FillFps();
+        fpsTimer.Start();
+        window.Closed += (_, _) => fpsTimer.Stop();
         window.Loaded += async (_, _) => await BackfillAsync();
         window.ShowDialog();
     }

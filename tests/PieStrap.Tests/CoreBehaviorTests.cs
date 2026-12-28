@@ -941,4 +941,116 @@ public sealed class CoreBehaviorTests
             });
         }
     }
+
+    private static PieStrap.Models.GameSessionRecord FpsSession(string? signature, int fps, int samples, string place = "1818") =>
+        new() { PlaceId = place, FpsTotal = (long)fps * samples, FpsSampleCount = samples, FlagSignature = signature };
+
+    private static PieStrap.Models.AppSettings TwoProfiles() => new()
+    {
+        ActiveFastFlagProfile = "Genel",
+        FastFlagProfiles = new()
+        {
+            ["Genel"] = new() { ["FIntDebugForceMSAASamples"] = 4 },
+            ["Akıcı"] = new() { ["FIntDebugForceMSAASamples"] = 1 },
+        },
+    };
+
+    [Fact]
+    public void ProfileFps_PicksFastestAndIgnoresOtherGamesAndOldSettings()
+    {
+        var settings = TwoProfiles();
+        var general = ProfileFpsService.Signature(settings.FastFlagProfiles["Genel"]);
+        var smooth = ProfileFpsService.Signature(settings.FastFlagProfiles["Akıcı"]);
+        settings.GameSessions = new()
+        {
+            FpsSession(general, 100, 60), FpsSession(smooth, 140, 40), FpsSession(smooth, 110, 20),
+            FpsSession(general, 900, 60, "2222"), FpsSession(null, 900, 60), FpsSession("ESKI", 900, 60),
+        };
+
+        var results = ProfileFpsService.Compare(settings, "1818");
+
+        Assert.Equal("Akıcı", results[0].Names[0]);
+        Assert.Equal(130, results[0].AverageFps);
+        Assert.Equal(2, results[0].Sessions);
+        Assert.True(results[0].IsBest);
+        Assert.True(results[1].IsCurrent);
+        Assert.Equal(100, results[1].AverageFps);
+
+        settings.FastFlagProfiles["Akıcı"]["FIntDebugForceMSAASamples"] = 2;
+        var edited = ProfileFpsService.Compare(settings, "1818").Single(r => r.Names[0] == "Akıcı");
+        Assert.Null(edited.AverageFps);
+        Assert.Equal(0, edited.MeasuredSeconds);
+    }
+
+    [Theory]
+    [InlineData(104, 60, false)] // fark gürültü kadar
+    [InlineData(105, 60, true)]
+    [InlineData(200, 59, false)] // 5 dakikadan az ölçüm
+    public void ProfileFps_NeedsClearLeadAndEnoughData(int fps, int samples, bool best)
+    {
+        var settings = TwoProfiles();
+        settings.GameSessions = new()
+        {
+            FpsSession(ProfileFpsService.Signature(settings.FastFlagProfiles["Genel"]), 100, 60),
+            FpsSession(ProfileFpsService.Signature(settings.FastFlagProfiles["Akıcı"]), fps, samples),
+        };
+        Assert.Equal(best, ProfileFpsService.Compare(settings, "1818").Any(r => r.IsBest));
+    }
+
+    [Fact]
+    public void ProfileFps_AddsLiveSessionOnlyToTheProfileAndGameBeingPlayed()
+    {
+        var settings = TwoProfiles();
+        var smooth = ProfileFpsService.Signature(settings.FastFlagProfiles["Akıcı"]);
+        settings.GameSessions = new() { FpsSession(smooth, 100, 30) };
+        var live = FpsSession(smooth, 140, 30);
+
+        var results = ProfileFpsService.Compare(settings, "1818", live);
+        Assert.Equal("Akıcı", results[0].Names[0]);
+        Assert.True(results[0].IsLive);
+        Assert.Equal(120, results[0].AverageFps);
+        Assert.False(results[1].IsLive);
+        Assert.Single(settings.GameSessions);
+
+        Assert.DoesNotContain(ProfileFpsService.Compare(settings, "2222", live), r => r.IsLive);
+        Assert.True(ProfileFpsService.Compare(settings, "1818", FpsSession(smooth, 0, 0))[0].IsLive);
+    }
+
+    [Fact]
+    public void ProfileFps_FindsGameProfileThatWasNotApplied()
+    {
+        var settings = TwoProfiles();
+        var general = ProfileFpsService.Signature(settings.FastFlagProfiles["Genel"]);
+        var smooth = ProfileFpsService.Signature(settings.FastFlagProfiles["Akıcı"]);
+        Assert.Null(ProfileFpsService.FindUnappliedProfile(settings, "1818", smooth)); // oyuna özel seçim yok
+
+        settings.GameFastFlagProfiles["1818"] = "Akıcı";
+        Assert.Equal("Akıcı", ProfileFpsService.FindUnappliedProfile(settings, "1818", general));
+        Assert.Null(ProfileFpsService.FindUnappliedProfile(settings, "1818", smooth));
+        Assert.Null(ProfileFpsService.FindUnappliedProfile(settings, "2222", general));
+        Assert.Null(ProfileFpsService.FindUnappliedProfile(settings, "1818", null));
+        Assert.Null(ProfileFpsService.FindUnappliedProfile(settings, null, general));
+        settings.ApplyFastFlagsOnLaunch = false;
+        Assert.Null(ProfileFpsService.FindUnappliedProfile(settings, "1818", general));
+    }
+
+    [Fact]
+    public void ProfileFps_ReadsSignatureOfFlagsActuallyApplied()
+    {
+        var root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "piestrap-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var exe = Path.Combine(root, "RobloxPlayerBeta.exe");
+            var flags = new Dictionary<string, object> { ["FIntDebugForceMSAASamples"] = 4, ["FFlagDebugSkyGray"] = true, ["Izinsiz"] = 1 };
+            Assert.Equal(ProfileFpsService.Signature(new Dictionary<string, object>()), ProfileFpsService.ReadAppliedSignature(exe));
+
+            new FastFlagService().ApplyFlags(exe, flags);
+            Assert.Equal(ProfileFpsService.Signature(flags), ProfileFpsService.ReadAppliedSignature(exe));
+
+            File.WriteAllText(Path.Combine(root, "ClientSettings", "ClientAppSettings.json"), "{}");
+            Assert.Null(ProfileFpsService.ReadAppliedSignature(exe));
+            Assert.Null(ProfileFpsService.ReadAppliedSignature(null));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
 }

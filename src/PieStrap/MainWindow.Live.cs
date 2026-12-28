@@ -36,6 +36,8 @@ public partial class MainWindow
     private long _breakReminderThresholdShown;
     private long _activeFpsTotal;
     private int _activeFpsSampleCount;
+    private string? _activeFlagSignature;
+    private string? _profileWarningPlaceId;
     private DateTime _lastRecordedFpsSampleUtc;
     private string? _lastResolvedPlaceId;
     private string? _lastResolvedGameTitle;
@@ -158,14 +160,27 @@ public partial class MainWindow
             KillRobloxButton.IsEnabled = IsRobloxProcessRunning();
             var nowUtc = DateTime.UtcNow;
 
+            // Roblox iki yoklama arasında kapanıp yeniden açıldıysa eski oturumu bitir; ölçümler karışmasın.
+            if (snapshot.IsRunning && _wasRobloxRunning && snapshot.StartedAtUtc != _activeSessionStartUtc)
+                await FinishSessionAsync(nowUtc);
+
             if (snapshot.IsRunning)
             {
-                if (!_wasRobloxRunning) ResetActiveFpsSamples();
+                if (!_wasRobloxRunning)
+                {
+                    ResetActiveFpsSamples();
+                    _activeFlagSignature = ProfileFpsService.ReadAppliedSignature(
+                        new RobloxVersionService(AppHttp.Shared, InstallRoot).GetInstalledExecutablePath());
+                }
                 if (!_wasRobloxRunning) _breakReminderThresholdShown = 0;
                 _wasRobloxRunning = true;
                 _activeSessionStartUtc ??= snapshot.StartedAtUtc ?? nowUtc;
                 if (!string.IsNullOrWhiteSpace(snapshot.PlaceId))
+                {
+                    // Oturum son oyuna yazılır; önceki oyunun FPS'i ona karışmasın.
+                    if (_activePlaceId is not null && _activePlaceId != snapshot.PlaceId) ResetActiveFpsSamples();
                     _activePlaceId = snapshot.PlaceId;
+                }
 
                 if (_settings.ShowPingOverlay)
                 {
@@ -177,6 +192,8 @@ public partial class MainWindow
                 }
                 AccumulateActiveGameFps();
                 CheckBreakReminder(snapshot.Elapsed);
+
+                WarnIfProfileNotApplied();
 
                 var gameTitle = await ResolveGameTitleAsync(_activePlaceId);
                 var region = await ResolveRegionIfAllowedAsync(snapshot.ServerIp);
@@ -190,27 +207,7 @@ public partial class MainWindow
             else
             {
                 ClosePingOverlay();
-                if (_wasRobloxRunning && _activeSessionStartUtc is DateTime startedUtc)
-                {
-                    var elapsed = nowUtc > startedUtc ? nowUtc - startedUtc : TimeSpan.Zero;
-                    if (_settings.TrackGameActivity &&
-                        SessionTrackerService.RecordCompletedSession(
-                            _settings, elapsed, _activePlaceId, nowUtc, _activeFpsTotal, _activeFpsSampleCount))
-                    {
-                        SaveSettingsNow();
-                        RefreshSessionStatsUi();
-                        await LoadRecentPlacesAsync();
-                    }
-                }
-
-                ResetActiveFpsSamples();
-                _breakReminderThresholdShown = 0;
-                _wasRobloxRunning = false;
-                _activeSessionStartUtc = null;
-                _activePlaceId = null;
-                _lastGeoIp = null;
-                _lastGeoRegion = null;
-                _lastNotifiedServerIp = null;
+                await FinishSessionAsync(nowUtc);
 
                 await UpdateLiveStatusCardIdleAsync();
                 UpdateTrayState(false, null, TimeSpan.Zero);
@@ -227,6 +224,46 @@ public partial class MainWindow
         }
     }
 
+    private async Task FinishSessionAsync(DateTime nowUtc)
+    {
+        var recorded = false;
+        if (_wasRobloxRunning && _activeSessionStartUtc is DateTime startedUtc)
+        {
+            var elapsed = nowUtc > startedUtc ? nowUtc - startedUtc : TimeSpan.Zero;
+            recorded = _settings.TrackGameActivity && SessionTrackerService.RecordCompletedSession(
+                _settings, elapsed, _activePlaceId, nowUtc, _activeFpsTotal, _activeFpsSampleCount, _activeFlagSignature);
+        }
+
+        ResetActiveFpsSamples();
+        _activeFlagSignature = null;
+        _profileWarningPlaceId = null;
+        _breakReminderThresholdShown = 0;
+        _wasRobloxRunning = false;
+        _activeSessionStartUtc = null;
+        _activePlaceId = null;
+        _lastGeoIp = null;
+        _lastGeoRegion = null;
+        _lastNotifiedServerIp = null;
+
+        if (!recorded) return;
+        SaveSettingsNow();
+        RefreshSessionStatsUi();
+        await LoadRecentPlacesAsync();
+    }
+
+    /// <summary>Oyuna Roblox ana sayfasından girildiyse seçili profil uygulanmamıştır; oyun başına bir kez haber ver.</summary>
+    private void WarnIfProfileNotApplied()
+    {
+        if (!_settings.EnableNotifications || _activePlaceId is not { } placeId || _profileWarningPlaceId == placeId) return;
+        var profile = ProfileFpsService.FindUnappliedProfile(_settings, placeId, _activeFlagSignature);
+        if (profile is null) return;
+        _profileWarningPlaceId = placeId;
+        new MusicToastWindow("PIESTRAP",
+            UiLocalization.FormatKey("ProfileFps_ToastTitle", profile == "Varsayılan" ? UiLocalization.Translate(profile) : profile),
+            UiLocalization.TranslateKey("ProfileFps_ToastDetail"),
+            async () => await RejoinWithProfileAsync(placeId)).Show();
+    }
+
     private void AccumulateActiveGameFps()
     {
         if (!_settings.TrackGameActivity || !_settings.ShowPingOverlay ||
@@ -240,6 +277,16 @@ public partial class MainWindow
         _activeFpsSampleCount++;
         _lastRecordedFpsSampleUtc = sample.Value.SampledAtUtc;
     }
+
+    /// <summary>Süren oturumun henüz kaydedilmemiş ölçümü; "Hangi profil daha hızlı?" ekranı canlı gösterir.</summary>
+    private Models.GameSessionRecord? LiveFpsSession() =>
+        !_wasRobloxRunning || !_settings.TrackGameActivity || !_settings.ShowPingOverlay ? null : new()
+        {
+            PlaceId = _activePlaceId,
+            FpsTotal = _activeFpsTotal,
+            FpsSampleCount = _activeFpsSampleCount,
+            FlagSignature = _activeFlagSignature,
+        };
 
     private void ResetActiveFpsSamples()
     {

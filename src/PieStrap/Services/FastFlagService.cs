@@ -247,6 +247,9 @@ public class FastFlagService
         File.Delete(statePath);
     }
 
+    /// <summary>Dosyayı PieStrap yazdı ve sonradan kimse değiştirmedi mi?</summary>
+    public static bool IsManagedFile(string flagFile) => IsCurrentManagedFile(flagFile, LoadManagedState(GetStatePath(flagFile)));
+
     private static string GetStatePath(string flagFile) => flagFile + ".fstrap-state.json";
 
     private static ManagedFlagFileState LoadManagedState(string statePath)

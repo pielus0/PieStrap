@@ -97,7 +97,8 @@ public static class SessionTrackerService
         string? placeId,
         DateTime endedAtUtc,
         long fpsTotal = 0,
-        int fpsSampleCount = 0)
+        int fpsSampleCount = 0,
+        string? flagSignature = null)
     {
         var seconds = (long)Math.Round(elapsed.TotalSeconds);
         if (seconds < 5) return false;
@@ -117,6 +118,7 @@ public static class SessionTrackerService
             DurationSeconds = seconds,
             FpsTotal = Math.Max(0, fpsTotal),
             FpsSampleCount = Math.Max(0, fpsSampleCount),
+            FlagSignature = flagSignature,
         });
         if (DesktopShortcutService.IsValidPlaceId(placeId))
         {

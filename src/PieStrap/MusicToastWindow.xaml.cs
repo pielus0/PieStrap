@@ -10,6 +10,7 @@ namespace PieStrap;
 public partial class MusicToastWindow : Window
 {
     private readonly DispatcherTimer _dismissTimer = new() { Interval = TimeSpan.FromSeconds(6) };
+    private readonly Action? _onClick;
 
     public MusicToastWindow(NowPlayingTrackInfo track)
     {
@@ -26,8 +27,10 @@ public partial class MusicToastWindow : Window
     }
 
     /// <summary>Aynı görünümde genel amaçlı bildirim.</summary>
-    public MusicToastWindow(string header, string title, string detail)
+    public MusicToastWindow(string header, string title, string detail, Action? onClick = null)
     {
+        _onClick = onClick;
+        if (onClick is not null) _dismissTimer.Interval = TimeSpan.FromSeconds(12);
         InitializeComponent();
         HeaderText.Text = header;
         TitleText.Text = title;
@@ -49,7 +52,11 @@ public partial class MusicToastWindow : Window
         Closed += (_, _) => _dismissTimer.Stop();
     }
 
-    private void Window_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => Close();
+    private void Window_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        Close();
+        _onClick?.Invoke();
+    }
 
     private void SetArtwork(byte[]? bytes)
     {
