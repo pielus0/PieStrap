@@ -59,12 +59,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Circle" Property="Background" Value="#FF35C96A" />
-                                <Setter TargetName="Circle" Property="BorderBrush" Value="#FF35C96A" />
+                                <Setter TargetName="Circle" Property="Opacity" Value="0.82" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Circle" Property="Background" Value="#FF159447" />
-                                <Setter TargetName="Circle" Property="BorderBrush" Value="#FF159447" />
+                                <Setter TargetName="Circle" Property="Opacity" Value="0.82" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Circle" Property="Opacity" Value="0.42" />

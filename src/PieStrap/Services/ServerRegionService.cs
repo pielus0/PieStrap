@@ -93,12 +93,17 @@ public static partial class ServerRegionService
     internal static IEnumerable<string> MostRecentUniqueFirst(IEnumerable<string> placeIds) =>
         placeIds.Reverse().Distinct(StringComparer.Ordinal);
 
+    private static ((string Path, long Length) Stamp, List<(string JobId, string PlaceId, string Ip)> Joins) _joinCache;
+
     /// <summary>En son günlükteki son katılım. Genel IP henüz yazılmadıysa Ip özel adres olabilir.</summary>
     public static (string JobId, string PlaceId, string Ip, string Key)? ReadLatestJoin(DateTime minLogLastWriteUtc)
     {
         var file = PlayerLogs().FirstOrDefault();
         if (file is null || file.LastWriteTimeUtc < minLogLastWriteUtc) return null;
-        var joins = ReadJoins(file);
+        // Günlük büyümediyse yeniden okuma (her 2 saniyede tüm dosyayı taramamak için).
+        var stamp = (file.FullName, file.Length);
+        if (_joinCache.Stamp != stamp) _joinCache = (stamp, ReadJoins(file));
+        var joins = _joinCache.Joins;
         if (joins.Count == 0) return null;
         // Key her katılımda değişir: aynı sunucuya tekrar giriş de yakalanır.
         var last = joins[^1];

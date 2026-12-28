@@ -13,7 +13,7 @@ $csproj = "$root\src\PieStrap\PieStrap.csproj"
 # Sürüm tek yerden (csproj) okunur; kurulum sihirbazına da aktarılır.
 [xml]$proj = Get-Content $csproj
 $version = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
-if (-not $version) { $version = "0.4.1" }
+if (-not $version) { $version = "0.5.0" }
 Write-Host "==> Sürüm: $version"
 
 if ($SourceZip) {
@@ -108,7 +108,7 @@ $publishOutput = Join-Path $root $publishFolderName
 dotnet publish $csproj `
     -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-    -p:EnableCompressionInSingleFile=true `
+    -p:EnableCompressionInSingleFile=false `
     -o $publishOutput
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish başarısız oldu." }
 $stalePdb = Join-Path $publishOutput "PieStrap.pdb"

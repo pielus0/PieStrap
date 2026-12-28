@@ -75,6 +75,9 @@ public partial class MusicOverlayWindow : Window
     {
         TrackText.Text = track.DisplayText;
         MusicDot.Fill = track.IsPlaying ? PlayingBrush : PausedBrush;
+        var platform = PlatformBrush(track.SourceApp);
+        PlayPauseButton.Background = platform;
+        PlayPauseButton.BorderBrush = platform;
         PlayPauseIcon.Data = Geometry.Parse(track.IsPlaying
             ? "M2,1 H6 V15 H2 Z M10,1 H14 V15 H10 Z"
             : "M4,2 L14,8 L4,14 Z");
@@ -100,6 +103,19 @@ public partial class MusicOverlayWindow : Window
     private void RootPanel_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
         if (_controlsEnabled) _hideControlsTimer.Start();
+    }
+
+    private static System.Windows.Media.SolidColorBrush PlatformBrush(string sourceApp)
+    {
+        var (r, g, b) = sourceApp switch
+        {
+            "Apple Music" => (0xFA, 0x24, 0x3C),
+            "SoundCloud" => (0xFF, 0x55, 0x00),
+            "YouTube Music" => (0xFF, 0x00, 0x00),
+            _ => (0x1D, 0xB9, 0x54), // Spotify
+        };
+        return new System.Windows.Media.SolidColorBrush(
+            System.Windows.Media.Color.FromRgb((byte)r, (byte)g, (byte)b));
     }
 
     private async void Prev_Click(object sender, RoutedEventArgs e)

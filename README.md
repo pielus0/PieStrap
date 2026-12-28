@@ -2,146 +2,102 @@
   <img src="src/PieStrap/Assets/PieStrap-Logo.svg" alt="PieStrap app icon" width="128">
 </p>
 
-# PieStrap
+<h1 align="center">PieStrap</h1>
 
-**PieStrap** is an independent Windows launcher that downloads, verifies, and starts the official Roblox client. It brings installation, FastFlag settings, recently played experiences, and session tools together in one WPF desktop app.
+<p align="center">A Windows launcher for Roblox that lets you choose which servers you stay on.</p>
 
-> PieStrap is not developed, published, or supported by Roblox Corporation. It does not modify the Roblox client, inject code into it, or interfere with anti-cheat systems.
+<p align="center">
+  <a href="https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe"><b>Download PieStrap</b></a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 ## Screenshots
 
 <p align="center">
   <img src="assets/screenshots/home.png" alt="PieStrap home page" width="49%">
-  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlags settings" width="49%">
+  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlag editor" width="49%">
 </p>
 <p align="center">
   <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="88%">
 </p>
 
-## New in 0.4.1
+## Why PieStrap
 
-- **Preferred server region:** choose Europe, Asia, or Americas. If the first server after Roblox starts is outside that region, PieStrap closes Roblox and tries another one, up to 3 times in 2 minutes. This needs server location lookup and activity tracking.
-- When switching servers, PieStrap prefers ones you have joined before, then ones with a lower reported ping. The ping is an average for players in that server, not yours.
-- Redesigned About page.
+### Control your servers
 
-## New in 0.4.0
+- See the servers you joined, with country flag, join times and player count, and rejoin them.
+- Block a server. If you land on it again, PieStrap closes Roblox and moves you to another one.
+- Pick Europe, Asia or the Americas, and PieStrap switches away from a first server outside that region.
 
-- **Server history:** open **Servers** on a favorite game to see the servers you joined, with country flag, first and last join time, join count, and player count, and rejoin one.
-- **Server blocklist:** block a server, and if you land on it again PieStrap closes Roblox and moves you to another public server.
-- Redesigned settings page and FastFlag editor, and more complete English translations.
-- Favorite game names and icons now refresh at startup, so they follow game updates.
-- The built-in per-game FastFlag profiles are no longer added. Unmodified copies are removed.
+### Get connected
 
-The blocklist cannot stop Roblox from placing you on a blocked server; PieStrap switches after you connect. It only works while PieStrap is running with activity tracking enabled, does not switch when several clients are open, and depends on Roblox honoring the requested server. History is cleared each time PieStrap starts; blocked servers are kept.
+- Test whether Roblox is reachable from your network and see what kind of error you get.
+- Optionally install and control [GoodbyeDPI](#goodbyedpi-optional) from the same window.
 
-## Features
+### Know how your games run
 
-- Finds the current Roblox version, downloads required packages, verifies them against the manifest's MD5 values, and extracts them to a local version folder.
-- Checks GitHub for a newer PieStrap release on startup and opens its release page when you choose **Download**.
-- Can register `roblox-player:` and `roblox:` links to open with PieStrap. The previous handler is backed up and restored when PieStrap is unregistered.
-- Can optionally allow multiple Roblox clients at once by holding Roblox's single-instance mutex. Roblox does not officially support this; use it at your own risk.
-- Manages supported FastFlags through settings cards or an advanced editor, with profiles, search, JSON import/export, and automatic saving.
-- Lists recently played experiences from Roblox logs, with options to join, pin favorites, and create desktop shortcuts.
-- Shows download progress, the installed version, live game status, and a local session summary. Its playtime page breaks this week's and all-time playtime down by game; data stays on the computer.
-- Shows each favorite game's average FPS when activity tracking and the FPS overlay are enabled and samples are available; the FPS line stays hidden otherwise.
-- Offers an optional break reminder during Roblox sessions, with 1, 1.5, 2, or 3 hour intervals.
-- Displays current physical RAM usage and available memory in the header, with the indicator color changing as free memory gets low.
-- Follows Spotify, Apple Music, SoundCloud, or YouTube Music through Windows media sessions. Choose a source from an animated selector with app icons; the selected app can show album-art notifications and an optional playback overlay with controls.
-- Adds a PieStrap notification-area menu that changes with Roblox's state. It shows the current experience and live session time while playing, and total play time while Roblox is closed; it also shows FastFlag and memory summaries. The menu closes when you click outside it or press Esc.
-- Can show the Roblox server country in this menu when activity tracking and server location lookup are enabled and a location is available.
-- Shows a short branded startup animation when PieStrap is opened from the desktop, then transitions into the main window.
-- Uses animated transitions when switching app pages, with refreshed app branding and corrected English translations.
-- Includes a Discord Rich Presence preview and optional integrations such as an FPS/ping display, server location, and experience names and icons. Some features are off by default.
-- Provides a Roblox Studio launch menu beside **Play** and an optional setup choice that opens Roblox's official Studio download page after installation.
-- Creates a diagnostic ZIP with the PieStrap version, Windows details, and recent app log. You can choose whether to include the latest Roblox log.
+- Give each game its own FastFlag profile.
+- Track playtime per game and see average FPS for your favorites.
 
-## Installation and use
+### Keep your music close
 
-1. Download and run [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe).
-2. To verify the download, get `SHA256SUMS.txt` from the same [release](https://github.com/pielus0/PieStrap/releases/latest), then compare its hash with `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256`.
-3. Open PieStrap after installation. The protocol registration needed to launch Roblox links from a browser is configured by the installer. If needed, you can also register it with `PieStrap.exe --register`.
-4. Click **Play** in PieStrap or launch an experience from the Roblox website. Use the arrow beside **Play** to open Studio or its official download page. The client may need to download its packages the first time.
-5. Change settings and FastFlags in the app. Changes are saved locally.
+- Control Spotify, Apple Music, SoundCloud or YouTube Music from an overlay that takes on the platform's color.
 
-To remove PieStrap's protocol registration, run `PieStrap.exe --unregister`. This restores the previous link handler. Starting the app without arguments opens its main window.
+## Also included
 
-## Requirements
+- Downloads and verifies the official Roblox client, with a shortcut to Roblox Studio.
+- FastFlag settings cards and an advanced editor with JSON import and export.
+- Cursor, death sound, font and content pack mods.
+- Saved accounts, recent games, favorites and desktop shortcuts.
+- Discord Rich Presence, break reminders and a tray menu.
+- Optional multiple clients. Roblox does not officially support this, so use it at your own risk.
+- Themes, accent colors, and English and Turkish interfaces.
 
-- Windows 10 (build 19041) or later, x64
-- Internet access to download Roblox client packages and use online features such as experience information
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build the project
+## Install
 
-The default `PieStrap.exe` build includes the .NET runtime. The framework-dependent build requires the .NET 10 Desktop Runtime on the target machine.
+1. Run [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe). You need Windows 10 (build 19041) or later, x64.
+2. To verify it, compare `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256` with `SHA256SUMS.txt` from the [release](https://github.com/pielus0/PieStrap/releases/latest).
+3. Press **Play**, or launch a game from the Roblox website.
 
-## Build and test
+## Good to know
 
-Open PowerShell in this directory (the repository root):
+**Server features** need PieStrap running with activity tracking on. Roblox can still place you on a blocked server; PieStrap switches after you connect, at most 3 times in 2 minutes. It does not switch with several clients open, and Roblox may ignore the requested server. Region filtering also needs server location lookup. History resets when PieStrap starts, but blocked servers are kept.
 
-```powershell
-# Single-file app with .NET included, plus the setup wizard
-./build.ps1
+### GoodbyeDPI (optional)
 
-# Smaller app; .NET 10 Desktop Runtime must be installed on the target machine
-./build.ps1 -FrameworkDependent
+PieStrap does not bundle it. If you choose to install it, the official [ValdikSS/GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI) 0.2.3rc3 release is downloaded, checked against a fixed SHA-256 and installed as a Windows service.
 
-# Source archive without build output folders
-./build.ps1 -SourceZip
-
-# Tests
-dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj
-```
-
-The default build requires the .NET 10 SDK and downloads WiX Toolset 5.0.2 to a temporary tools folder. Internet access is therefore needed the first time the installer is packaged. `-FrameworkDependent` creates only the app; it does not create the setup wizard.
-
-| Output | Description |
-| --- | --- |
-| `publish/PieStrap.exe` | Single-file app with the .NET runtime included |
-| `dist/PieStrap-Setup.exe` | Windows setup wizard containing the app |
-| `dist/SHA256SUMS.txt` | SHA-256 checksum for the setup file |
-| `publish-fd/PieStrap.exe` | Smaller app created with `-FrameworkDependent` |
-| `dist/PieStrap-src-<version>.zip` | Source archive created with `-SourceZip` |
-
-The `<Version>` field in `src/PieStrap/PieStrap.csproj` is the single source of the app version. If `publish/PieStrap.exe` is running during a build, the new app is written to a folder such as `publish-next`.
-
-The GitHub Actions workflow runs tests on pushes to `main`, pull requests, and manual runs. On Windows, it builds the app and setup wizard and publishes them with the setup checksum in an artifact named `PieStrap`.
+- It needs administrator approval, loads the WinDivert network driver and may trigger antivirus warnings.
+- It starts with Windows and affects all internet traffic.
+- The presets send your DNS queries to Yandex DNS (77.88.8.8).
+- Bypassing blocks may carry legal risk where you live. Check your local law.
+- The General preset is experimental, and no preset gets around every block.
+- **Uninstalling PieStrap does not remove the service.** Press **Remove** in the Connection window first.
 
 ## Privacy and security
 
-- On startup, PieStrap requests public release metadata from GitHub to check for app updates; no account details are included in the request.
-- Client packages are checked against the MD5 values in the Roblox manifest. ZIP paths are validated to prevent extraction outside the target folder.
-- If the WebView2 installer needs to run, its Windows Authenticode signature is checked and must be from Microsoft.
-- "Add account" opens an in-app Roblox sign-in window. PieStrap reads the public username to identify the signed-in account; WebView2 keeps that account's browser session in a separate profile under `%LocalAppData%\PieStrap\Accounts` until you remove the account. PieStrap does not extract passwords or cookie values, and does not modify Roblox client files.
-- Client packages are downloaded from Roblox infrastructure. When experience names and icons are enabled, only the public place ID is sent to Roblox API endpoints; no session cookie or account information is sent.
-- Server location lookup is off by default. If enabled, ipinfo.io is used to estimate location from the server's IP address, and flag images are loaded from flagcdn.com by country code.
-- With activity tracking enabled, server IDs are read from Roblox logs and stored locally, and Roblox's public server list is queried for player counts and for another server to join.
-- Diagnostic ZIPs are saved under `Documents\PieStrap Reports`; the app log masks the Windows username. The latest Roblox log is included only if you select its checkbox and may contain a user ID or server IP address.
-- Per-game playtime and session history are stored locally. Break reminders require notifications to be enabled and are off by default.
-- Track details and available album art from the selected music app are read from the local Windows media session and displayed locally by PieStrap.
-- The FPS/ping display is off by default. FPS is read from Windows ETW frame events through the bundled PresentMon; no screenshots are taken.
-- FastFlags are restricted to Roblox's allowlist. Since Roblox may change the list, compare `FastFlagService.AllowedFlags` with the current list periodically.
+PieStrap is not affiliated with Roblox Corporation. It does not inject code into the client or tamper with anti-cheat. Mods change local content files, and FastFlags are limited to Roblox's allowlist.
 
-## Data locations
+- At startup it asks GitHub whether a newer version exists.
+- Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it.
+- Game names and icons are requested from Roblox using the public place ID.
+- Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
+- FPS is read from Windows frame events through the bundled PresentMon.
+- Settings, history and logs stay in `%LOCALAPPDATA%\PieStrap`.
+- Diagnostic ZIPs are saved in `Documents\PieStrap Reports`. A Roblox log is included only if you select it, and may contain a user ID or server IP.
 
-App data is stored under the current Windows user's `%LOCALAPPDATA%\PieStrap` folder. Roblox versions are in `Versions`, logs in `logs`, and experience/icon cache in `cache`. Settings, per-game playtime, session history, and FastFlag profiles are stored locally as JSON. WebView2 account profiles are stored separately in `Accounts`. Existing FStrap data is moved there automatically the first time PieStrap starts.
+## Build from source
 
-## Contributing and security
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build also downloads WiX 5.0.2.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and pull request guidelines. Report security issues privately as described in [SECURITY.md](SECURITY.md); do not post vulnerability details in public issues.
-
-## Project structure
-
-```text
-src/PieStrap/        WPF desktop app and services
-installer/         WiX package and WPF setup wizard
-tests/             Automated tests
-assets/            App and installer assets
-.github/workflows/ CI build and artifact workflow
-build.ps1          Local build and packaging script
-CONTRIBUTING.md    Contribution and pull request guidelines
-SECURITY.md        Private vulnerability reporting policy
-CHANGELOG.md       User-facing release history
+```powershell
+./build.ps1                         # app and setup wizard, output in dist/
+./build.ps1 -FrameworkDependent     # smaller app, needs .NET 10 Desktop Runtime
+dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj
 ```
 
-## License and trademarks
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, and report security issues privately as described in [SECURITY.md](SECURITY.md).
 
-PieStrap is licensed under the GNU General Public License v3.0 only (GPL-3.0-only); see [`LICENSE`](LICENSE) for the full terms. The bundled PresentMon component retains its separate MIT license and Intel copyright notice in `src/PieStrap/Assets/PresentMon/LICENSE.txt`. Roblox and its logos are trademarks of their respective owners. PieStrap is an independent project.
+## License
+
+PieStrap is licensed under [GPL-3.0-only](LICENSE). The bundled PresentMon keeps its [MIT license](src/PieStrap/Assets/PresentMon/LICENSE.txt) and Intel copyright notice. Roblox and its logos belong to their owners.

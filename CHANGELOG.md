@@ -2,6 +2,18 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.5.0] - 2026-12-28
+
+### Added
+
+- Connection window: test access to Roblox, start or stop an existing GoodbyeDPI service, and optionally download, install, or remove the official GoodbyeDPI release.
+- The music overlay's play button uses the color of the selected music platform.
+
+### Changed
+
+- Much lower memory use: single-file compression and concurrent garbage collection are disabled.
+- The Roblox log is only reread when it changes.
+
 ## [0.4.1] - 2026-12-28
 
 ### Added

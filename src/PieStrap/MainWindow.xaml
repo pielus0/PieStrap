@@ -121,6 +121,7 @@
                     <Button x:Name="NavDiscord" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_053BC65874AD}" HorizontalContentAlignment="Left" Click="Discord_Click" />
                     <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_80AD54AD05FA}" HorizontalContentAlignment="Left" Click="Settings_Click" />
                     <Button x:Name="NavTroubleshoot" Style="{StaticResource NavButton}" Content="{DynamicResource UiText_F4A6EBDF98CB}" HorizontalContentAlignment="Left" Click="Troubleshoot_Click" />
+                    <Button x:Name="NavConnection" Style="{StaticResource NavButton}" Content="{DynamicResource Conn_Nav}" HorizontalContentAlignment="Left" Click="NavConnection_Click" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                     <Button x:Name="NavUninstall" Style="{StaticResource LinkButton}"
