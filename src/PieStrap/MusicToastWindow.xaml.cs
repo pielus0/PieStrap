@@ -22,7 +22,22 @@ public partial class MusicToastWindow : Window
         TitleText.Text = track.Title;
         ArtistText.Text = string.IsNullOrWhiteSpace(track.Artist) ? track.SourceApp : track.Artist;
         SetArtwork(track.Artwork);
+        StartAutoDismiss();
+    }
 
+    /// <summary>Aynı görünümde genel amaçlı bildirim.</summary>
+    public MusicToastWindow(string header, string title, string detail)
+    {
+        InitializeComponent();
+        HeaderText.Text = header;
+        TitleText.Text = title;
+        ArtistText.Text = detail;
+        ArtworkPlaceholder.Text = "⇄";
+        StartAutoDismiss();
+    }
+
+    private void StartAutoDismiss()
+    {
         _dismissTimer.Tick += (_, _) => Close();
         Loaded += (_, _) =>
         {

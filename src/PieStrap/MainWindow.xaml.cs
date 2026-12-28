@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         UiLocalization.SetLanguage(_settings.Language);
         App.ApplyAppearance(_settings.Theme, _settings.AccentColor);
         InitializeComponent();
+        StartServerTracking();
         _windowsNotifications.ConfigureTrayActions(
             () => Dispatcher.BeginInvoke(new Action(ShowFromTray)),
             () => Dispatcher.BeginInvoke(new Action(() => KillRoblox_Click(KillRobloxButton, new RoutedEventArgs()))));
@@ -122,6 +123,9 @@ public partial class MainWindow : Window
         _settings.FavoritePlaceIds ??= new();
         _settings.GameFastFlagProfiles ??= new();
         _settings.GameSessions ??= new();
+        _settings.ServerHistory ??= new();
+        // Geçmiş her açılışta yenilenir; kara listedeki sunucular korunur.
+        _settings.ServerHistory.RemoveAll(s => !s.Blocked);
         _settings.GamePlaytimeSeconds ??= new(StringComparer.Ordinal);
         _settings.BreakReminderMinutes = _settings.BreakReminderMinutes is 60 or 90 or 120 or 180
             ? _settings.BreakReminderMinutes : 120;
@@ -692,6 +696,7 @@ public partial class MainWindow : Window
     {
         if (sender is not System.Windows.Controls.ComboBox box || box.Tag is not string placeId) return;
         box.SelectionChanged -= GameProfileBox_SelectionChanged;
+        box.ItemTemplate = ProfileNameTemplate();
         box.Items.Clear();
         foreach (var name in _settings.FastFlagProfiles.Keys.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
             box.Items.Add(name);

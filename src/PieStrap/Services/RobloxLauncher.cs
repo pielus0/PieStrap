@@ -73,6 +73,21 @@ public static class RobloxLauncher
         }
     }
 
+    // Dosya kullanılır: başlatmayı izleyen ayrı bir PieStrap süreci de görebilsin.
+    private static string IntentionalExitPath => Path.Combine(AppPaths.BaseDir, "intentional-exit");
+
+    public static void MarkIntentionalExit(int processId)
+    {
+        try { File.WriteAllText(IntentionalExitPath, processId.ToString()); }
+        catch (Exception ex) { AppLog.Write("Kasıtlı kapatma işaretlenemedi.", ex); }
+    }
+
+    private static bool IsIntentionalExit(int processId)
+    {
+        try { return File.Exists(IntentionalExitPath) && File.ReadAllText(IntentionalExitPath) == processId.ToString(); }
+        catch (IOException) { return false; }
+    }
+
     /// <summary>Başlatır ve ilk 30 sn içinde hata koduyla kapanırsa yeniden dener (yalnızca kullanıcı açtıysa).</summary>
     public static async Task StartWithCrashRecoveryAsync(
         string robloxExe, string uri, Action<string>? report = null, CancellationToken cancellationToken = default)
@@ -102,7 +117,7 @@ public static class RobloxLauncher
             }
 
             await exited;
-            if (process.ExitCode == 0)
+            if (process.ExitCode == 0 || IsIntentionalExit(process.Id))
             {
                 report?.Invoke(UiLocalization.Translate("Roblox kapatıldı."));
                 return;

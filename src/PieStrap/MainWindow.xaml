@@ -320,7 +320,7 @@
                                     <Border Width="224" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushColor}"
                                             BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,10,10">
                                         <StackPanel>
-                                            <Border Height="96" CornerRadius="7" Background="{DynamicResource SubCardBrush}" ClipToBounds="True" Margin="0,0,0,9">
+                                            <Border Tag="{Binding PlaceId}" MouseLeftButtonUp="GameCard_Click" Cursor="Hand" Height="96" CornerRadius="7" Background="{DynamicResource SubCardBrush}" ClipToBounds="True" Margin="0,0,0,9">
                                                 <Grid ClipToBounds="True">
                                                     <TextBlock Text="{Binding Initial}" FontSize="38" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -352,6 +352,8 @@
                                                 <Button Grid.Column="1" Content="{DynamicResource UiText_B88019AA289E}" Tag="{Binding PlaceId}" Click="TogglePinPlace_Click"
                                                         Padding="10,8" Margin="7,0,0,0" />
                                             </Grid>
+                                            <Button Content="{DynamicResource Servers_Button}" Tag="{Binding PlaceId}" Click="ServersButton_Click"
+                                                    Padding="16,8" Margin="0,7,0,0" HorizontalAlignment="Stretch" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -408,50 +410,53 @@
                 <TabControl.Template><ControlTemplate TargetType="TabControl"><ContentPresenter ContentSource="SelectedContent" /></ControlTemplate></TabControl.Template>
                 <TabItem Header="{DynamicResource UiText_0F1322006DC9}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-                            <Button Content="{DynamicResource UiText_68808A8E1DF1}" HorizontalAlignment="Left" Margin="0,0,0,10" Style="{StaticResource SectionButton}" Click="Appearance_Click" />
-                            <Button Content="{DynamicResource UiText_0783C66129C4}" HorizontalAlignment="Left" Margin="0,0,0,16" Style="{StaticResource SectionButton}" Click="Integrations_Click" />
-                            <TextBlock Text="{DynamicResource UiText_E4837DAA1DE3}" FontWeight="SemiBold" />
-                            <TextBlock x:Name="SettingsRegStatusText" Foreground="{DynamicResource TextMuted}"
-                                       TextWrapping="Wrap" Margin="0,6,0,10" />
-                            <WrapPanel>
-                                <Button Content="{DynamicResource UiText_745BBE741C7D}" Click="Register_Click" Margin="0,0,10,8" />
-                                <Button Content="{DynamicResource UiText_966C5A04BA17}" Click="Unregister_Click" Margin="0,0,0,8" />
-                            </WrapPanel>
-
-                            <TextBlock Text="{DynamicResource UiText_A6A1927C4A90}" FontWeight="SemiBold" Margin="0,18,0,0" />
-                            <TextBlock x:Name="InstallDirText" Foreground="{DynamicResource TextMuted}"
-                                       TextWrapping="Wrap" Margin="0,6,0,10" />
-                            <Button Content="{DynamicResource UiText_0928DF97F360}" HorizontalAlignment="Left" Click="ChangeInstallDir_Click" />
-
-                            <TextBlock Text="{DynamicResource UiText_54E37B57345B}" FontWeight="SemiBold" Margin="0,22,0,0" />
-                            <TextBlock Text="{DynamicResource UiText_7C360A998138}"
-                                       Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,10" />
-                            <WrapPanel>
-                                <Button x:Name="InstallButton" Content="{DynamicResource UiText_CD8F0C36A779}"
-                                        Click="InstallNow_Click" Margin="0,0,10,8" />
-                                <Button x:Name="RepairButton" Content="{DynamicResource UiText_129771E43A1E}"
-                                        Click="Repair_Click" Margin="0,0,0,8" />
-                            </WrapPanel>
-                                                        <CheckBox x:Name="FetchGameInfoCheck"
-                                      Content="{DynamicResource UiText_6495E819253F}"
-                                      Checked="FetchGameInfoCheck_Changed" Unchecked="FetchGameInfoCheck_Changed" />
-                            <TextBlock Text="{DynamicResource UiText_D9F0A2DA3DFF}"
-                                       Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="22,0,0,4" />
-                            <CheckBox x:Name="AutoRestartCheck"
-                                      Content="{DynamicResource UiText_36B4B26201C1}"
-                                      Checked="AutoRestartCheck_Changed" Unchecked="AutoRestartCheck_Changed" />
-                            <CheckBox x:Name="MultiInstanceCheck"
-                                      Content="{DynamicResource Settings_MultiInstance}"
-                                      Checked="MultiInstanceCheck_Changed" Unchecked="MultiInstanceCheck_Changed"
-                                      Margin="0,8,0,0" />
-                            <TextBlock Text="{DynamicResource Settings_MultiInstanceDesc}"
-                                       Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="22,2,0,4" />
-                        
-                            </StackPanel>
+                        <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="24,22,24,28">
+                            <UniformGrid Columns="2" Margin="0,0,0,14">
+                                <Button Content="{DynamicResource UiText_68808A8E1DF1}" Margin="0,0,7,0" Style="{StaticResource SectionButton}" Click="Appearance_Click" />
+                                <Button Content="{DynamicResource UiText_0783C66129C4}" Margin="7,0,0,0" Style="{StaticResource SectionButton}" Click="Integrations_Click" />
+                            </UniformGrid>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource UiText_E4837DAA1DE3}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="SettingsRegStatusText" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,5,0,12" />
+                                    <WrapPanel>
+                                        <Button Content="{DynamicResource UiText_745BBE741C7D}" Click="Register_Click" Margin="0,0,8,0" />
+                                        <Button Content="{DynamicResource UiText_966C5A04BA17}" Click="Unregister_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,16" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{DynamicResource UiText_A6A1927C4A90}" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="InstallDirText" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{DynamicResource UiText_0928DF97F360}" VerticalAlignment="Center" Click="ChangeInstallDir_Click" />
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource UiText_54E37B57345B}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{DynamicResource UiText_7C360A998138}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,5,0,12" />
+                                    <WrapPanel>
+                                        <Button x:Name="InstallButton" Content="{DynamicResource UiText_CD8F0C36A779}" Click="InstallNow_Click" Margin="0,0,8,0" />
+                                        <Button x:Name="RepairButton" Content="{DynamicResource UiText_129771E43A1E}" Click="Repair_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,15" Margin="0">
+                                <StackPanel>
+                                    <CheckBox x:Name="FetchGameInfoCheck" Content="{DynamicResource UiText_6495E819253F}" Checked="FetchGameInfoCheck_Changed" Unchecked="FetchGameInfoCheck_Changed" />
+                                    <TextBlock Text="{DynamicResource UiText_D9F0A2DA3DFF}" Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="22,3,0,12" />
+                                    <CheckBox x:Name="AutoRestartCheck" Content="{DynamicResource UiText_36B4B26201C1}" Checked="AutoRestartCheck_Changed" Unchecked="AutoRestartCheck_Changed" Margin="0,0,0,10" />
+                                    <CheckBox x:Name="MultiInstanceCheck" Content="{DynamicResource Settings_MultiInstance}" Checked="MultiInstanceCheck_Changed" Unchecked="MultiInstanceCheck_Changed" />
+                                    <TextBlock Text="{DynamicResource Settings_MultiInstanceDesc}" Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="22,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </ScrollViewer>
-                </TabItem>
-                <TabItem Header="{DynamicResource UiText_AF4A1944ED59}">                            
+                </TabItem>                <TabItem Header="{DynamicResource UiText_AF4A1944ED59}">                            
                     <Grid Margin="12,12,12,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -717,11 +722,13 @@
                                                Foreground="{DynamicResource TextMuted}" FontSize="12" />
                                 </Grid>
 
-                                <DataGrid x:Name="FlagsGrid" Grid.Row="4" AutoGenerateColumns="False" CanUserAddRows="False"
+                                <Border Grid.Row="4" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushColor}"
+                                        BorderThickness="1" CornerRadius="12" Padding="8">
+                                    <DataGrid x:Name="FlagsGrid" AutoGenerateColumns="False" CanUserAddRows="False"
                                           CanUserDeleteRows="False" SelectionMode="Extended" HeadersVisibility="Column"
                                           GridLinesVisibility="None" RowHeaderWidth="0" Background="Transparent"
                                           BorderThickness="0" RowBackground="Transparent" AlternatingRowBackground="{DynamicResource RowAltBrush}"
-                                          AlternationCount="2" MinHeight="160" CanUserResizeRows="False"
+                                          AlternationCount="2" MinHeight="160" CanUserResizeRows="False" RowHeight="42"
                                           PreviewKeyDown="FlagsGrid_PreviewKeyDown"
                                           BeginningEdit="FlagsGrid_BeginningEdit"
                                           CellEditEnding="FlagsGrid_CellEditEnding">
@@ -733,7 +740,7 @@
                                                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <Border Background="{DynamicResource TagBrush}" CornerRadius="4" Padding="7,2" Margin="0,2,5,2">
+                                                                <Border Background="{DynamicResource TagBrush}" CornerRadius="9" Padding="9,2" Margin="0,2,5,2">
                                                                     <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource TextPrimary}" />
                                                                 </Border>
                                                             </DataTemplate>
@@ -742,10 +749,10 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="{DynamicResource UiText_DE9131310413}" Width="70" IsReadOnly="True">
+                                        <DataGridTemplateColumn Header="Roblox" Width="70" IsReadOnly="True">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding AllowedMark}" HorizontalAlignment="Center" FontWeight="Bold"
+                                                    <TextBlock Text="{Binding AllowedMark}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15" FontWeight="Bold"
                                                                ToolTip="{DynamicResource UiText_459E05551E83}">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
@@ -770,9 +777,13 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="{DynamicResource UiText_7F8DBC77CDA7}" Binding="{Binding Name}" Width="*" IsReadOnly="True" />
+                                        <DataGridTextColumn Header="{DynamicResource UiText_7F8DBC77CDA7}" Binding="{Binding Name}" Width="*" IsReadOnly="True">
+                                            <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontFamily" Value="Consolas"/><Setter Property="FontSize" Value="13"/></Style></DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                         <DataGridTextColumn Header="{DynamicResource UiText_4CFA2B03D54B}" Width="130"
-                                                            Binding="{Binding ValueText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                                                            Binding="{Binding ValueText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}">
+                                            <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style></DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                         <DataGridTemplateColumn Header="" Width="42" IsReadOnly="True">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
@@ -783,7 +794,8 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                     </DataGrid.Columns>
-                                </DataGrid>
+                                </DataGrid>                                </Border>
+
 
                                 <DockPanel Grid.Row="5" Margin="0,10,0,0">
                                     <Button DockPanel.Dock="Right" Content="{DynamicResource UiText_F87BC77B0D33}" Style="{StaticResource PrimaryButton}" Click="SaveAndLaunch_Click" />

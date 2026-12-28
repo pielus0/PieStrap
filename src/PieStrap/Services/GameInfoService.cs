@@ -18,7 +18,12 @@ public sealed record GameInfo(string? Name, string? IconPath);
 public sealed class GameInfoService
 {
     private const int MaxIconBytes = 2_000_000;
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromDays(7);
+    // Güncellemelerde ad ve simge sık değişir: her açılışta ve saatte bir yenilenir.
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(1);
+    private static readonly DateTimeOffset StartedAtUtc = DateTimeOffset.UtcNow;
+
+    private static bool IsFresh(DateTimeOffset cachedAt) =>
+        cachedAt >= StartedAtUtc.AddSeconds(-5) && DateTimeOffset.UtcNow - cachedAt < CacheTtl;
     private static readonly ConcurrentDictionary<string, (IPAddress[] Addresses, DateTimeOffset Expires)> DnsCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HttpClient DnsOverHttpsClient = new() { Timeout = TimeSpan.FromSeconds(8) };
     private static readonly HttpClient CdnClient = new(new SocketsHttpHandler
@@ -69,14 +74,13 @@ public sealed class GameInfoService
     public bool NeedsRefresh(string placeId)
     {
         if (!IsValidPlaceId(placeId)) return false;
-        var now = DateTimeOffset.UtcNow;
         bool nameFresh;
         lock (_namesLock)
         {
-            nameFresh = _names.TryGetValue(placeId, out var entry) && (now - entry.CachedAtUtc) < CacheTtl;
+            nameFresh = _names.TryGetValue(placeId, out var entry) && IsFresh(entry.CachedAtUtc);
         }
         var icon = IconFile(placeId);
-        var iconFresh = File.Exists(icon) && (now.UtcDateTime - File.GetLastWriteTimeUtc(icon)) < CacheTtl;
+        var iconFresh = File.Exists(icon) && IsFresh(File.GetLastWriteTimeUtc(icon));
         return !nameFresh || !iconFresh;
     }
 
@@ -95,7 +99,6 @@ public sealed class GameInfoService
         var result = new Dictionary<string, GameInfo>(StringComparer.Ordinal);
         if (ids.Count == 0) return result;
 
-        var now = DateTimeOffset.UtcNow;
         var needName = new List<string>();
         var needIcon = new List<string>();
 
@@ -104,12 +107,12 @@ public sealed class GameInfoService
             bool nameFresh;
             lock (_namesLock)
             {
-                nameFresh = _names.TryGetValue(id, out var entry) && (now - entry.CachedAtUtc) < CacheTtl;
+                nameFresh = _names.TryGetValue(id, out var entry) && IsFresh(entry.CachedAtUtc);
             }
             if (!nameFresh) needName.Add(id);
 
             var icon = IconFile(id);
-            if (!File.Exists(icon) || (now.UtcDateTime - File.GetLastWriteTimeUtc(icon)) >= CacheTtl)
+            if (!File.Exists(icon) || !IsFresh(File.GetLastWriteTimeUtc(icon)))
                 needIcon.Add(id);
         }
 

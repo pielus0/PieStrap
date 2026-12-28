@@ -39,7 +39,7 @@ public static partial class ServerRegionService
     [GeneratedRegex(@"Connecting to UDMUX server (?<ip>\d{1,3}(?:\.\d{1,3}){3}):\d+")]
     private static partial Regex ConnectingUdmux();
 
-    [GeneratedRegex(@"! Joining game '[0-9a-fA-F\-]{36}' place (?<place>\d+) at (?<ip>\d{1,3}(?:\.\d{1,3}){3})")]
+    [GeneratedRegex(@"! Joining game '(?<job>[0-9a-fA-F\-]{36})' place (?<place>\d+) at (?<ip>\d{1,3}(?:\.\d{1,3}){3})")]
     private static partial Regex JoiningGame();
 
     [GeneratedRegex(@"Connection accepted from (?<ip>\d{1,3}(?:\.\d{1,3}){3})\|\d+")]
@@ -92,6 +92,59 @@ public static partial class ServerRegionService
 
     internal static IEnumerable<string> MostRecentUniqueFirst(IEnumerable<string> placeIds) =>
         placeIds.Reverse().Distinct(StringComparer.Ordinal);
+
+    /// <summary>En son günlükteki son katılım. Genel IP henüz yazılmadıysa Ip özel adres olabilir.</summary>
+    public static (string JobId, string PlaceId, string Ip, string Key)? ReadLatestJoin(DateTime minLogLastWriteUtc)
+    {
+        var file = PlayerLogs().FirstOrDefault();
+        if (file is null || file.LastWriteTimeUtc < minLogLastWriteUtc) return null;
+        var joins = ReadJoins(file);
+        if (joins.Count == 0) return null;
+        // Key her katılımda değişir: aynı sunucuya tekrar giriş de yakalanır.
+        var last = joins[^1];
+        return (last.JobId, last.PlaceId, last.Ip, $"{file.Name}:{joins.Count}");
+    }
+
+    /// <summary>Son 30 günlükten sunucu kimliği → genel IP eşlemesi (eski kayıtları tamamlamak için).</summary>
+    public static Dictionary<string, string> ReadServerIps()
+    {
+        var result = new Dictionary<string, string>();
+        foreach (var join in PlayerLogs().Take(30).SelectMany(ReadJoins))
+            if (IsPublic(join.Ip)) result.TryAdd(join.JobId, join.Ip);
+        return result;
+    }
+
+    private static IEnumerable<FileInfo> PlayerLogs() => !Directory.Exists(AppPaths.RobloxLogsDir)
+        ? Array.Empty<FileInfo>()
+        : new DirectoryInfo(AppPaths.RobloxLogsDir).GetFiles("*_Player_*.log").OrderByDescending(f => f.LastWriteTimeUtc);
+
+    private static List<(string JobId, string PlaceId, string Ip)> ReadJoins(FileInfo file)
+    {
+        var joins = new List<(string JobId, string PlaceId, string Ip)>();
+        try
+        {
+            using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            while (reader.ReadLine() is { } line)
+            {
+                if (line.Length > 4000) continue;
+                var m = JoiningGame().Match(line);
+                if (m.Success)
+                {
+                    joins.Add((m.Groups["job"].Value, m.Groups["place"].Value, m.Groups["ip"].Value));
+                    continue;
+                }
+                // Genel sunucu adresi (UDMUX) katılım satırından sonra ayrı satırda gelir.
+                var udmux = UdmuxAddress().Match(line);
+                if (!udmux.Success) udmux = ConnectingUdmux().Match(line);
+                if (udmux.Success && joins.Count > 0 && IsPublic(udmux.Groups["ip"].Value))
+                    joins[^1] = (joins[^1].JobId, joins[^1].PlaceId, udmux.Groups["ip"].Value);
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return joins;
+    }
 
     /// <summary>En son oyuncu günlüğündeki son sunucu bilgisini döndürür; yoksa null.</summary>
     public static ServerInfo? ReadLatest() => ReadLatest(null);

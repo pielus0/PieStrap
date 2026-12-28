@@ -56,7 +56,7 @@ public partial class MainWindow
             _settings.DisabledFastFlagProfiles[key] = _settings.DisabledFastFlagProfiles.GetValueOrDefault(key, new())
                 .Where(_settings.FastFlagProfiles[key].ContainsKey).Distinct(StringComparer.Ordinal).ToList();
         }
-        if (FastFlagService.AddRecommendedGameProfiles(_settings))
+        if (FastFlagService.RemoveBuiltInGameProfiles(_settings))
             SaveSettingsNow();
 
         _flagView = CollectionViewSource.GetDefaultView(_flagRows);
@@ -367,12 +367,32 @@ public partial class MainWindow
 
     // ---------- Profiller ----------
 
+    // Profilin kayıtlı adı değişmez; yalnızca ekranda "Varsayılan" çevrilir.
+    private static System.Windows.DataTemplate ProfileNameTemplate()
+    {
+        var text = new System.Windows.FrameworkElementFactory(typeof(System.Windows.Controls.TextBlock));
+        text.SetBinding(System.Windows.Controls.TextBlock.TextProperty,
+            new System.Windows.Data.Binding { Converter = new ProfileNameConverter() });
+        return new System.Windows.DataTemplate { VisualTree = text };
+    }
+
+    private sealed class ProfileNameConverter : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>
+            value is "Varsayılan" ? UiLocalization.Translate("Varsayılan") : value;
+
+        public object ConvertBack(object value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => value;
+    }
+
     private void RefreshFlagProfileList()
     {
         var previous = _loading;
         _loading = true;
         try
         {
+            var template = ProfileNameTemplate();
+            foreach (var box in new[] { FlagProfileBox, FavoriteFlagProfileBox, CompareLeftProfileBox, CompareRightProfileBox })
+                if (box is not null) box.ItemTemplate = template;
             FlagProfileBox.Items.Clear();
             FavoriteFlagProfileBox.Items.Clear();
             foreach (var profile in _settings.FastFlagProfiles.Keys.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))

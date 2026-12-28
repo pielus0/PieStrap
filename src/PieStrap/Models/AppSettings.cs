@@ -53,6 +53,7 @@ public class AppSettings
     /// <summary>FastFlags that remain in a profile but are not written to Roblox.</summary>
     public Dictionary<string, List<string>> DisabledFastFlagProfiles { get; set; } = new();
     /// <summary>Place ID to FastFlag profile name; absent entries use the currently selected profile.</summary>
+    public List<ServerEntry> ServerHistory { get; set; } = new();
     public Dictionary<string, string> GameFastFlagProfiles { get; set; } = new();
 
     /// <summary>Ana ekranda "Oynamaya devam et" listesinin üstüne sabitlenen favori oyunların place numaraları.</summary>
@@ -92,6 +93,18 @@ public class AppSettings
     public bool EnableCustomFont { get; set; }
     public string? CustomFontPath { get; set; }
     public List<string> EnabledModPacks { get; set; } = new();
+}
+
+public sealed class ServerEntry
+{
+    public string JobId { get; set; } = "";
+    public string PlaceId { get; set; } = "";
+    public DateTime? FirstJoinedUtc { get; set; }
+    public DateTime LastJoinedUtc { get; set; }
+    public int JoinCount { get; set; } = 1;
+    public string? Country { get; set; }
+    public int? Players { get; set; }
+    public bool Blocked { get; set; }
 }
 
 public sealed class GameSessionRecord

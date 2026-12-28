@@ -49,7 +49,7 @@ public sealed class FlagRow : INotifyPropertyChanged
     /// <summary>Roblox bu bayrağı okur mu? (izin listesinde mi)</summary>
     public bool Allowed => FastFlagService.AllowedFlags.Contains(Name);
     public string AllowedMark => Allowed ? "✓" : "✕";
-    public string[] Tags => FastFlagService.TagsFor(Name);
+    public string[] Tags => FastFlagService.TagsFor(Name).Select(Services.UiLocalization.Translate).ToArray();
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

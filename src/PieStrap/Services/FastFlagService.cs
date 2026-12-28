@@ -56,32 +56,40 @@ public class FastFlagService
     public static readonly IReadOnlySet<string> AllowedFlags =
         new HashSet<string>(Defaults.Keys, StringComparer.Ordinal);
 
-    /// <summary>Adds built-in, allowlist-only graphics presets without replacing user profiles.</summary>
-    public static bool AddRecommendedGameProfiles(AppSettings settings)
+    /// <summary>Eskiden hazır eklenen oyun profillerini, kullanıcı değiştirmediyse kaldırır.</summary>
+    public static bool RemoveBuiltInGameProfiles(AppSettings settings)
     {
-        settings.FastFlagProfiles ??= new();
-        var added = false;
+        var removed = false;
+        Remove("Blue Lock Rivals · Akıcı", quality: 11, texture: 2);
+        Remove("Jujutsu Shenanigans · Akıcı", quality: 6, texture: 1);
+        return removed;
 
-        Add("Blue Lock Rivals · Akıcı", quality: 11, texture: 2);
-        Add("Jujutsu Shenanigans · Akıcı", quality: 6, texture: 1);
-        return added;
-
-        void Add(string name, long quality, long texture)
+        void Remove(string name, long quality, long texture)
         {
-            if (settings.FastFlagProfiles.Keys.Any(existing =>
-                    string.Equals(existing, name, StringComparison.OrdinalIgnoreCase)))
-                return;
-
-            settings.FastFlagProfiles[name] = new Dictionary<string, object>(StringComparer.Ordinal)
+            if (settings.FastFlagProfiles.Count <= 1 ||
+                !settings.FastFlagProfiles.TryGetValue(name, out var flags)) return;
+            var builtIn = new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                ["DFIntDebugFRMQualityLevelOverride"] = quality,
-                ["DFFlagTextureQualityOverrideEnabled"] = true,
-                ["DFIntTextureQualityOverride"] = texture,
-                ["FIntDebugForceMSAASamples"] = 0L,
-                ["FIntFRMMinGrassDistance"] = 0L,
-                ["FIntFRMMaxGrassDistance"] = 0L,
+                ["DFIntDebugFRMQualityLevelOverride"] = quality.ToString(),
+                ["DFFlagTextureQualityOverrideEnabled"] = bool.TrueString,
+                ["DFIntTextureQualityOverride"] = texture.ToString(),
+                ["FIntDebugForceMSAASamples"] = "0",
+                ["FIntFRMMinGrassDistance"] = "0",
+                ["FIntFRMMaxGrassDistance"] = "0",
             };
-            added = true;
+            if (flags.Count != builtIn.Count ||
+                !flags.All(f => builtIn.TryGetValue(f.Key, out var v) && v == f.Value?.ToString())) return;
+
+            settings.FastFlagProfiles.Remove(name);
+            settings.DisabledFastFlagProfiles?.Remove(name);
+            foreach (var game in settings.GameFastFlagProfiles.Where(g => g.Value == name).Select(g => g.Key).ToList())
+                settings.GameFastFlagProfiles.Remove(game);
+            if (settings.ActiveFastFlagProfile == name)
+            {
+                settings.ActiveFastFlagProfile = settings.FastFlagProfiles.Keys.First();
+                settings.FastFlags = new(settings.FastFlagProfiles[settings.ActiveFastFlagProfile]);
+            }
+            removed = true;
         }
     }
 
