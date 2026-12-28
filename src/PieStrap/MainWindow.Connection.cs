@@ -1,126 +1,17 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Security.Authentication;
+using System.Windows;
 using PieStrap.Services;
 using W = System.Windows.Controls;
 
 namespace PieStrap;
 
-/// <summary>Roblox erişim testi ve kullanıcının önceden kurduğu GoodbyeDPI servisini başlatma/durdurma.</summary>
+/// <summary>Roblox erişim testi ve engel aşma araçlarının kutucukları.</summary>
 public partial class MainWindow
 {
-    private enum DpiState { NotInstalled, Stopped, Running, Unknown }
-
     private static readonly string[] AccessTargets =
         { "https://www.roblox.com", "https://apis.roblox.com", "https://setup.rbxcdn.com/version" };
-
-    // Resmi ValdikSS sürümü. Hash sabittir: dosya değişirse kurulum durur.
-    private const string DpiUrl =
-        "https://github.com/ValdikSS/GoodbyeDPI/releases/download/0.2.3rc3/goodbyedpi-0.2.3rc3-2.zip";
-    private const string DpiSha256 = "37f96b32d050dadcc930a639eba68e1ccd57ed5c04a5f77dfca908f01905a4c5";
-    private const string DpiDns = "--dns-addr 77.88.8.8 --dns-port 1253 --dnsv6-addr 2a02:6b8::feed:0ff --dnsv6-port 1253";
-
-    private static string DpiInstallDir => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PieStrap-GoodbyeDPI");
-
-    /// <summary>Yalnızca PieStrap'in kurduğu servis kaldırılabilir; kullanıcının kendi kurulumuna dokunulmaz.</summary>
-    private static bool IsOurDpiService()
-    {
-        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\GoodbyeDPI");
-        return key?.GetValue("ImagePath") is string path &&
-               path.Contains(DpiInstallDir + "\\", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static async Task<bool> RunElevatedAsync(string script)
-    {
-        // Betik dosyaya yazılmaz: yönetici olarak çalışmadan önce değiştirilemesin.
-        var encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(
-            "$ErrorActionPreference='Stop'\ntry {\n" + script + "\nexit 0 } catch { exit 1 }"));
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo(
-                Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
-                "-NoProfile -EncodedCommand " + encoded)
-            {
-                UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
-            })!;
-            await process.WaitForExitAsync();
-            return process.ExitCode == 0;
-        }
-        catch (Win32Exception) { return false; } // yönetici onayı reddedildi
-    }
-
-    private static async Task<bool> InstallDpiAsync(bool turkey)
-    {
-        var temp = Path.Combine(Path.GetTempPath(), "piestrap-dpi-" + Guid.NewGuid().ToString("N") + ".zip");
-        try
-        {
-            await File.WriteAllBytesAsync(temp, await AppHttp.Shared.GetByteArrayAsync(DpiUrl));
-            var mode = turkey ? "-5 --set-ttl 5" : "-9";
-            static string Quote(string value) => "'" + value.Replace("'", "''") + "'";
-            // Önce yönetici klasörüne kopyalanır, hash oradaki kopyada doğrulanır.
-            return await RunElevatedAsync($$"""
-                if (Get-Service GoodbyeDPI -ErrorAction SilentlyContinue) { throw 'exists' }
-                $dir = {{Quote(DpiInstallDir)}}
-                New-Item -ItemType Directory -Force $dir | Out-Null
-                Copy-Item -LiteralPath {{Quote(temp)}} "$dir\dpi.zip" -Force
-                if ((Get-FileHash "$dir\dpi.zip" -Algorithm SHA256).Hash -ne '{{DpiSha256}}') { throw 'hash' }
-                Expand-Archive "$dir\dpi.zip" $dir -Force
-                $arch = if ([Environment]::Is64BitOperatingSystem) { 'x86_64' } else { 'x86' }
-                $exe = "$dir\goodbyedpi-0.2.3rc3-2\$arch\goodbyedpi.exe"
-                New-Service -Name GoodbyeDPI -BinaryPathName "`"$exe`" {{mode}} {{DpiDns}}" -StartupType Automatic | Out-Null
-                Start-Service GoodbyeDPI
-                """);
-        }
-        catch (Exception ex) { AppLog.Write("GoodbyeDPI kurulamadı.", ex); return false; }
-        finally { try { File.Delete(temp); } catch (IOException) { } }
-    }
-
-    private static Task<bool> RemoveDpiAsync() => RunElevatedAsync($$"""
-        Stop-Service GoodbyeDPI -Force -ErrorAction SilentlyContinue
-        & sc.exe delete GoodbyeDPI | Out-Null
-        & sc.exe stop WinDivert | Out-Null
-        Start-Sleep -Seconds 2
-        Remove-Item -LiteralPath '{{DpiInstallDir.Replace("'", "''")}}' -Recurse -Force
-        """);
-
-    private static string ScPath => Path.Combine(Environment.SystemDirectory, "sc.exe");
-
-    private static async Task<DpiState> QueryDpiAsync()
-    {
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo(ScPath, "query GoodbyeDPI")
-            {
-                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
-            })!;
-            var output = await process.StandardOutput.ReadToEndAsync();
-            await process.WaitForExitAsync();
-            if (process.ExitCode == 1060) return DpiState.NotInstalled; // servis yok
-            // Durum numarası Windows dilinden bağımsızdır: 1 = durdu, 4 = çalışıyor.
-            if (System.Text.RegularExpressions.Regex.IsMatch(output, @":\s*4\s+RUNNING")) return DpiState.Running;
-            if (System.Text.RegularExpressions.Regex.IsMatch(output, @":\s*1\s+STOPPED")) return DpiState.Stopped;
-        }
-        catch (Exception ex) { AppLog.Write("GoodbyeDPI durumu okunamadı.", ex); }
-        return DpiState.Unknown;
-    }
-
-    private static async Task ControlDpiAsync(string action)
-    {
-        try
-        {
-            // Yönetici onayı yalnızca bu komut için istenir; PieStrap yükseltilmez.
-            using var process = Process.Start(new ProcessStartInfo(ScPath, $"{action} GoodbyeDPI")
-            {
-                UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
-            });
-            if (process is not null) await process.WaitForExitAsync();
-            await Task.Delay(1500);
-        }
-        catch (Win32Exception) { /* kullanıcı yönetici onayını reddetti */ }
-    }
 
     private static async Task<string> TestAccessAsync(HttpClient http, string url)
     {
@@ -144,83 +35,174 @@ public partial class MainWindow
         }
     }
 
-    private void NavConnection_Click(object sender, System.Windows.RoutedEventArgs e)
+    private void NavConnection_Click(object sender, RoutedEventArgs e)
     {
-        static W.TextBlock Text(string value, double size = 13) => new()
+        var window = new Window
         {
-            Text = value, FontSize = size, TextWrapping = System.Windows.TextWrapping.Wrap,
-            Margin = new System.Windows.Thickness(0, 4, 0, 4),
+            Title = UiLocalization.TranslateKey("Conn_Nav"), Owner = this, Width = 560, Height = 760,
+            MaxHeight = SystemParameters.WorkArea.Height, Background = Background, Foreground = Foreground,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        static W.Button Button(string key) => new()
-        {
-            Content = UiLocalization.TranslateKey(key), Padding = new System.Windows.Thickness(16, 8, 16, 8),
-            Margin = new System.Windows.Thickness(0, 8, 8, 8),
-        };
+        var (content, refresh) = CreateConnectionContent(
+            (Style)FindResource("PrimaryButton"), _settings.WarpDnsOnly,
+            dnsOnly => { _settings.WarpDnsOnly = dnsOnly; SaveSettingsNow(); });
+        TitleBar.Attach(window);
+        window.Content = content;
+        window.Loaded += async (_, _) => await refresh();
+        window.ShowDialog();
+    }
 
-        var status = Text("...", 15);
-        var results = Text("");
-        var start = Button("Conn_Start");
-        var stop = Button("Conn_Stop");
-        var test = Button("Conn_Test");
-        var buttons = new W.StackPanel { Orientation = W.Orientation.Horizontal };
-        buttons.Children.Add(start);
-        buttons.Children.Add(stop);
-        var preset = new W.ComboBox { MinWidth = 220, HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
-        preset.Items.Add(UiLocalization.TranslateKey("Conn_General"));
-        preset.Items.Add(UiLocalization.TranslateKey("Conn_Turkey"));
-        preset.SelectedIndex = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName == "TR" ? 1 : 0;
-        var install = Button("Conn_Install");
-        var remove = Button("Conn_Remove");
-        var setup = new W.StackPanel { Orientation = W.Orientation.Horizontal };
-        setup.Children.Add(install);
-        setup.Children.Add(remove);
-        var panel = new W.StackPanel { Margin = new System.Windows.Thickness(20) };
-        foreach (var child in new System.Windows.UIElement[]
-                 { Text("GoodbyeDPI", 20), status, buttons, preset, setup, Text(UiLocalization.TranslateKey("Conn_Hint")), test, results })
-            panel.Children.Add(child);
-        test.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+    internal static (FrameworkElement Content, Func<Task> Refresh) CreateConnectionContent(
+        Style? primary, bool warpDnsOnly, Action<bool> saveWarpMode)
+    {
+        static string T(string key) => UiLocalization.TranslateKey(key);
+        static bool Confirm(string text, string title) => System.Windows.MessageBox.Show(
+            text, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+
+        var dpi = new ConnectionCard("GoodbyeDPI", UiLocalization.TranslateKey("Conn_DpiAbout"),
+            GoodbyeDpiService.Presets.Select(p => T(p.NameKey)), primary);
+        var warp = new ConnectionCard("Cloudflare WARP", UiLocalization.TranslateKey("Conn_WarpAbout"),
+            new[] { UiLocalization.TranslateKey("Conn_WarpFull"), UiLocalization.TranslateKey("Conn_WarpDns") }, primary);
+        var split = new ConnectionCard("SplitWire-Turkey", UiLocalization.TranslateKey("Conn_SplitAbout"),
+            Array.Empty<string>(), primary);
+        var zapret = new ConnectionCard("Zapret", UiLocalization.TranslateKey("Conn_ZapretAbout"),
+            Array.Empty<string>(), primary);
+        zapret.Remove.Visibility = Visibility.Collapsed; // kullanıcının kendi kurulumu
+        split.Stop.Visibility = split.Remove.Visibility = Visibility.Collapsed;
+        warp.Options.SelectedIndex = warpDnsOnly ? 1 : 0;
+        warp.Remove.ToolTip = UiLocalization.TranslateKey("Conn_WarpRemoveTip");
+
+        var dpiState = ToolState.Unknown;
+        var warpState = ToolState.Unknown;
+        var zapretState = ToolState.Unknown;
+        var dpiOurs = false;
+        var dpiPreset = -1;
+        var warpMode = warp.Options.SelectedIndex;
+        var busy = false;
+
+        // Çalışan araçta Başlat yalnızca farklı bir seçenek seçilince açılır ve onu uygular.
+        void UpdateButtons()
+        {
+            dpi.Options.IsEnabled = !busy && (dpiState == ToolState.NotInstalled || dpiOurs);
+            dpi.Start.IsEnabled = !busy && dpiState switch
+            {
+                ToolState.NotInstalled or ToolState.Stopped => true,
+                ToolState.Running => dpiOurs && dpi.Options.SelectedIndex != dpiPreset,
+                _ => false,
+            };
+            dpi.Remove.Visibility = dpiOurs ? Visibility.Visible : Visibility.Collapsed;
+            warp.Options.IsEnabled = !busy;
+            warp.Start.IsEnabled = !busy && (warpState != ToolState.Running || warp.Options.SelectedIndex != warpMode);
+            warp.Remove.Visibility = warpState == ToolState.NotInstalled ? Visibility.Collapsed : Visibility.Visible;
+            zapret.Start.IsEnabled = !busy && zapretState != ToolState.Running;
+            dpi.Stop.IsEnabled = zapret.Stop.IsEnabled = dpi.Remove.IsEnabled = warp.Stop.IsEnabled = warp.Remove.IsEnabled = !busy;
+        }
+
+        // İki araç aynı trafiği değiştirince bağlantı bozulabilir.
+        bool OtherIsRunning(ConnectionCard card)
+        {
+            var other = card != dpi && dpiState == ToolState.Running ? "GoodbyeDPI"
+                : card != warp && warpState == ToolState.Running ? "Cloudflare WARP"
+                : card != zapret && zapretState == ToolState.Running ? "Zapret" : null;
+            if (other is not null) card.ShowMessage(UiLocalization.FormatKey("Conn_StopOther", other));
+            return other is not null;
+        }
 
         async Task Refresh()
         {
-            var state = await QueryDpiAsync();
-            var key = state switch
+            var states = await Task.WhenAll(GoodbyeDpiService.QueryAsync(), WarpService.QueryAsync(), ZapretService.QueryAsync());
+            (dpiState, warpState, zapretState) = (states[0], states[1], states[2]);
+            dpiOurs = dpiState != ToolState.NotInstalled && GoodbyeDpiService.IsOurs;
+            dpiPreset = dpiState == ToolState.NotInstalled ? -1 : GoodbyeDpiService.InstalledPreset;
+            if (dpiPreset >= 0) dpi.Options.SelectedIndex = dpiPreset;
+            else if (dpiState != ToolState.NotInstalled) dpi.Options.SelectedIndex = -1; // tanınmayan ayar
+            else if (dpi.Options.SelectedIndex < 0)
+                dpi.Options.SelectedIndex = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName == "TR" ? 1 : 0;
+            dpi.ShowState(dpiState);
+            warp.ShowState(warpState);
+            zapret.ShowState(zapretState);
+            zapret.Start.Content = zapretState is ToolState.Running or ToolState.Stopped
+                ? UiLocalization.TranslateKey("Conn_Start") : UiLocalization.TranslateKey("Conn_DownloadPage");
+            if (dpiState != ToolState.NotInstalled && !dpiOurs) dpi.ShowMessage(UiLocalization.TranslateKey("Conn_DpiForeign"));
+            var installed = SplitWireService.IsInstalled;
+            split.ShowStatus(installed ? UiLocalization.TranslateKey("Conn_Installed") : UiLocalization.TranslateKey("Conn_NotInstalled"), false);
+            split.Start.Content = installed ? UiLocalization.TranslateKey("Conn_Start") : UiLocalization.TranslateKey("Conn_DownloadPage");
+            UpdateButtons();
+        }
+
+        async Task Run(ConnectionCard card, Func<Task<bool>> action)
+        {
+            if (busy) return;
+            busy = true;
+            UpdateButtons();
+            card.ShowMessage(UiLocalization.TranslateKey("Conn_Working"));
+            var ok = false;
+            try { ok = await action(); }
+            catch (Exception ex) { AppLog.Write("Bağlantı aracı işlemi tamamlanamadı.", ex); }
+            busy = false;
+            await Refresh();
+            card.ShowMessage(ok ? UiLocalization.TranslateKey("Conn_Done") : UiLocalization.TranslateKey("Conn_SetupFailed"));
+        }
+
+        Action<int> Progress(ConnectionCard card)
+        {
+            var progress = new Progress<int>(percent => card.ShowMessage(percent < 100
+                ? UiLocalization.FormatKey("Conn_Downloading", percent) : UiLocalization.TranslateKey("Conn_Working")));
+            return percent => ((IProgress<int>)progress).Report(percent);
+        }
+
+        dpi.Options.SelectionChanged += (_, _) => UpdateButtons();
+        warp.Options.SelectionChanged += (_, _) => UpdateButtons();
+
+        dpi.Start.Click += async (_, _) =>
+        {
+            if (OtherIsRunning(dpi)) return;
+            var preset = dpi.Options.SelectedIndex;
+            if (dpiState == ToolState.NotInstalled)
             {
-                DpiState.NotInstalled => "Conn_NotInstalled", DpiState.Running => "Conn_Running",
-                DpiState.Stopped => "Conn_Stopped", _ => "Conn_Unknown",
-            };
-            status.Text = UiLocalization.TranslateKey(key);
-            start.IsEnabled = state == DpiState.Stopped;
-            stop.IsEnabled = state == DpiState.Running;
-            install.IsEnabled = preset.IsEnabled = state == DpiState.NotInstalled;
-            remove.IsEnabled = state != DpiState.NotInstalled && IsOurDpiService();
-        }
-
-        async Task Control(string action)
-        {
-            start.IsEnabled = stop.IsEnabled = false;
-            await ControlDpiAsync(action);
-            await Refresh();
-        }
-
-        async Task Setup(Func<Task<bool>> action)
-        {
-            start.IsEnabled = stop.IsEnabled = install.IsEnabled = remove.IsEnabled = false;
-            results.Text = UiLocalization.TranslateKey("Conn_Working");
-            var ok = await action();
-            results.Text = ok ? UiLocalization.TranslateKey("Conn_Done") : UiLocalization.TranslateKey("Conn_SetupFailed");
-            await Refresh();
-        }
-
-        install.Click += async (_, _) =>
-        {
-            var answer = System.Windows.MessageBox.Show(UiLocalization.TranslateKey("Conn_Confirm"), "GoodbyeDPI",
-                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
-            if (answer == System.Windows.MessageBoxResult.Yes)
-                await Setup(() => InstallDpiAsync(preset.SelectedIndex == 1));
+                if (Confirm(UiLocalization.TranslateKey("Conn_Confirm"), "GoodbyeDPI"))
+                    await Run(dpi, () => GoodbyeDpiService.InstallAsync(preset, Progress(dpi)));
+            }
+            else await Run(dpi, () => GoodbyeDpiService.StartAsync(dpiOurs && preset >= 0 && preset != dpiPreset ? preset : null));
         };
-        remove.Click += async (_, _) => await Setup(RemoveDpiAsync);
-        start.Click += async (_, _) => await Control("start");
-        stop.Click += async (_, _) => await Control("stop");
+        dpi.Stop.Click += async (_, _) => await Run(dpi, GoodbyeDpiService.StopAsync);
+        dpi.Remove.Click += async (_, _) => await Run(dpi, GoodbyeDpiService.RemoveAsync);
+
+        warp.Start.Click += async (_, _) =>
+        {
+            if (busy || OtherIsRunning(warp)) return;
+            var dnsOnly = warp.Options.SelectedIndex == 1;
+            var accept = !await WarpService.IsRegisteredAsync();
+            if (accept && !Confirm(UiLocalization.TranslateKey("Conn_WarpConfirm"), "Cloudflare WARP")) return;
+            await Run(warp, async () =>
+            {
+                if (!WarpService.IsInstalled && !await WarpService.InstallAsync(Progress(warp))) return false;
+                if (!await WarpService.StartAsync(dnsOnly, accept)) return false;
+                warpMode = dnsOnly ? 1 : 0;
+                saveWarpMode(dnsOnly);
+                return true;
+            });
+        };
+        warp.Stop.Click += async (_, _) => await Run(warp, WarpService.StopAsync);
+        // WARP başka amaçla da kullanılıyor olabilir; kaldırma Windows'un kendi listesinden yapılır.
+        warp.Remove.Click += (_, _) => System.Diagnostics.Process.Start(
+            new System.Diagnostics.ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true });
+        zapret.Start.Click += async (_, _) =>
+        {
+            if (zapretState != ToolState.Stopped)
+            {
+                if (!BypassTools.Open(ZapretService.DownloadPage)) zapret.ShowMessage(UiLocalization.TranslateKey("Conn_SetupFailed"));
+            }
+            else if (!OtherIsRunning(zapret)) await Run(zapret, ZapretService.StartAsync);
+        };
+        zapret.Stop.Click += async (_, _) => await Run(zapret, ZapretService.StopAsync);
+        split.Start.Click += (_, _) =>
+        {
+            if (!SplitWireService.Open()) split.ShowMessage(UiLocalization.TranslateKey("Conn_SetupFailed"));
+        };
+
+        var results = ProfileFpsPanel.Text("", 13, "TextPrimary");
+        var test = new W.Button { Content = UiLocalization.TranslateKey("Conn_Test"), HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
         test.Click += async (_, _) =>
         {
             test.IsEnabled = false;
@@ -232,13 +214,16 @@ public partial class MainWindow
             test.IsEnabled = true;
         };
 
-        var window = new System.Windows.Window
-        {
-            Title = UiLocalization.TranslateKey("Conn_Nav"), Owner = this, Width = 500, Height = 580,
-            Background = Background, Foreground = Foreground, Content = new W.ScrollViewer { Content = panel },
-            WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
-        };
-        window.Loaded += async (_, _) => await Refresh();
-        window.ShowDialog();
+        var panel = new W.StackPanel { Margin = new Thickness(20) };
+        results.Margin = new Thickness(0, 8, 0, 0);
+        foreach (var child in new UIElement[]
+                 {
+                     test, results, dpi.Root, warp.Root, split.Root, zapret.Root,
+                     ProfileFpsPanel.Text(UiLocalization.TranslateKey("Conn_Hint")),
+                 })
+            panel.Children.Add(child);
+        ((FrameworkElement)panel.Children[^1]).Margin = new Thickness(0, 14, 0, 0);
+        UpdateButtons();
+        return (new W.ScrollViewer { Content = panel, VerticalScrollBarVisibility = W.ScrollBarVisibility.Auto }, Refresh);
     }
 }

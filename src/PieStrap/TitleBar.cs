@@ -1,0 +1,55 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+
+namespace PieStrap;
+
+/// <summary>Windows'un çizdiği üst çubuğu uygulamanın temasına uydurur.</summary>
+internal static class TitleBar
+{
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
+
+    private const int UseImmersiveDarkModeBefore20H1 = 19;
+    private const int UseImmersiveDarkMode = 20;
+    private const int BorderColor = 34;
+    private const int CaptionColor = 35;
+    private const int TextColor = 36;
+
+    /// <summary>Pencere ilk görünmeden önce uygulanır; böylece beyaz çubuk hiç görünmez.</summary>
+    internal static void Attach(Window window) => window.SourceInitialized += (_, _) => Apply(window);
+
+    /// <summary>Tema değişince açık olan bütün pencereleri yeniler.</summary>
+    internal static void RefreshAll()
+    {
+        foreach (Window window in Application.Current.Windows)
+            if (window.WindowStyle != WindowStyle.None) Apply(window);
+    }
+
+    private static void Apply(Window window)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        try
+        {
+            Set(hwnd, UseImmersiveDarkMode, 1);
+            Set(hwnd, UseImmersiveDarkModeBefore20H1, 1);
+            // Renkler Windows 11'de geçerlidir; Windows 10'da yalnızca koyu çubuk uygulanır.
+            SetBrush(window, hwnd, CaptionColor, "BgBrush");
+            SetBrush(window, hwnd, TextColor, "TextPrimary");
+            SetBrush(window, hwnd, BorderColor, "BorderBrushColor");
+        }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+    }
+
+    private static void SetBrush(Window window, IntPtr hwnd, int attribute, string key)
+    {
+        if (window.TryFindResource(key) is SolidColorBrush { Color: var c })
+            Set(hwnd, attribute, c.R | (c.G << 8) | (c.B << 16));
+    }
+
+    private static void Set(IntPtr hwnd, int attribute, int value) =>
+        _ = DwmSetWindowAttribute(hwnd, attribute, ref value, sizeof(int));
+}

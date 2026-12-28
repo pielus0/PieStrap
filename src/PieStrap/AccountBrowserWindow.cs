@@ -62,6 +62,7 @@ public sealed class AccountBrowserWindow : Window
         Title = "PieStrap - " + (accountName ?? UiLocalization.Translate("Hesap ekle"));
         Width = 1100;
         Height = 760;
+        TitleBar.Attach(this);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         var panel = new DockPanel();

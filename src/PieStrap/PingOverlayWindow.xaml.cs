@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -11,7 +9,7 @@ namespace PieStrap;
 
 /// <summary>
 /// Roblox penceresinin köşesinde FPS ve ping gösteren, tıklamaları geçiren şeffaf gösterge.
-/// FPS: Windows ETW kare sunum olaylarından ölçülür. Ping: Roblox sunucu adresine ICMP gidiş-dönüş süresi.
+/// FPS: Windows ETW kare sunum olaylarından ölçülür. Ping: RoutePingService.
 /// </summary>
 public partial class PingOverlayWindow : Window
 {
@@ -68,7 +66,9 @@ public partial class PingOverlayWindow : Window
 
     private int? _fps;
     private DateTime _fpsReadUtc;
-    private int? _icmpPing;
+    private readonly RoutePingService _routePing = new();
+    private readonly RoutePingService _fallbackPing = new();
+    private PingReading? _ping;
     private DateTime _icmpPingUtc;
     private string _fpsStatusSource = "FPS: …";
 
@@ -100,7 +100,7 @@ public partial class PingOverlayWindow : Window
             var now = DateTime.UtcNow;
             var parts = new List<string>(2);
             if (_fps is int fps && now - _fpsReadUtc <= StaleAfter) parts.Add($"{fps} FPS");
-            if (_icmpPing is int icmp && now - _icmpPingUtc <= StaleAfter) parts.Add($"{icmp} ms");
+            if (CurrentPingSample is { } ping) parts.Add($"{(ping.Reading.Approximate ? "~" : "")}{ping.Reading.Ms} ms");
             return parts.Count > 0 ? string.Join(" · ", parts) : null;
         }
     }
@@ -114,6 +114,9 @@ public partial class PingOverlayWindow : Window
             return (fps, _fpsReadUtc);
         }
     }
+
+    public (PingReading Reading, DateTime SampledAtUtc)? CurrentPingSample =>
+        _ping is { } ping && DateTime.UtcNow - _icmpPingUtc <= StaleAfter ? (ping, _icmpPingUtc) : null;
 
     public void SetTarget(IntPtr hwnd)
     {
@@ -154,7 +157,7 @@ public partial class PingOverlayWindow : Window
             string.Equals(_fallbackServerIp, fallbackIp, StringComparison.Ordinal)) return;
         _serverIp = ip;
         _fallbackServerIp = fallbackIp;
-        _icmpPing = null; // başka bir sunucunun süresini göstermeyelim
+        _ping = null; // başka bir sunucunun süresini göstermeyelim
         _lastIcmpAttemptUtc = DateTime.MinValue;
         RenderText();
     }
@@ -234,18 +237,17 @@ public partial class PingOverlayWindow : Window
         _pingInFlight = true;
         try
         {
-            using var ping = new Ping();
-            var measured = await TryIcmpPingAsync(ping, ip);
+            var measured = await _routePing.MeasureAsync(ip);
             if (measured is null && !string.Equals(fallbackIp, ip, StringComparison.Ordinal))
-                measured = await TryIcmpPingAsync(ping, fallbackIp);
+                measured = await _fallbackPing.MeasureAsync(fallbackIp);
 
             // Yanıt gelene kadar sunucu değiştiyse eski sunucunun süresini yazma.
             if (!string.Equals(ip, _serverIp, StringComparison.Ordinal) ||
                 !string.Equals(fallbackIp, _fallbackServerIp, StringComparison.Ordinal)) return;
 
-            if (measured is int rtt)
+            if (measured is not null)
             {
-                _icmpPing = rtt;
+                _ping = measured;
                 _icmpPingUtc = DateTime.UtcNow;
             }
         }
@@ -264,20 +266,6 @@ public partial class PingOverlayWindow : Window
         }
     }
 
-    private static async Task<int?> TryIcmpPingAsync(Ping ping, string? ip)
-    {
-        if (ip is null || !IPAddress.TryParse(ip, out var address)) return null;
-        try
-        {
-            var reply = await ping.SendPingAsync(address, 1500);
-            return reply.Status == IPStatus.Success ? (int)Math.Min(int.MaxValue, reply.RoundtripTime) : null;
-        }
-        catch (PingException)
-        {
-            return null;
-        }
-    }
-
     private void RenderText()
     {
         var now = DateTime.UtcNow;
@@ -292,10 +280,8 @@ public partial class PingOverlayWindow : Window
             : _fps!.Value >= 30 ? WarnFpsBrush
             : LowFpsBrush;
 
-        int? ping = _icmpPing is int icmp && now - _icmpPingUtc <= StaleAfter ? icmp : null;
-
-        var pingText = ping is int ms
-            ? UiLocalization.FormatKey(UiLocalization.ResourceKey("Ping: {0} ms"), ms)
+        var pingText = CurrentPingSample is { } ping
+            ? UiLocalization.FormatKey(UiLocalization.ResourceKey("Ping: {0} ms"), (ping.Reading.Approximate ? "~" : "") + ping.Reading.Ms)
             : UiLocalization.TranslateKey(UiLocalization.ResourceKey("Ping: n/a"));
 
         PingText.Text = $"{fpsText}  ·  {pingText}";

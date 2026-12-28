@@ -19,15 +19,8 @@ public partial class MainWindow
     private string? _manualJobId;
 
     private static readonly string[] Regions = { "", "europe", "asia", "america" };
-    private static readonly Dictionary<string, HashSet<string>> RegionCountries = new()
-    {
-        ["europe"] = "AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MD ME MK MT NL NO PL PT RO RS RU SE SI SK TR UA".Split(' ').ToHashSet(),
-        ["asia"] = "AE AM AZ BD BH CN GE HK ID IL IN IQ IR JO JP KG KH KR KW KZ LA LB LK MM MN MO MY NP OM PH PK QA SA SG TH TJ TM TW UZ VN".Split(' ').ToHashSet(),
-        ["america"] = "AR BO BR CA CL CO CR CU DO EC GT HN JM MX NI PA PE PR PY SV TT US UY VE".Split(' ').ToHashSet(),
-    };
-
     private bool OutOfRegion(string? country) =>
-        country is not null && RegionCountries.TryGetValue(_settings.PreferredRegion ?? "", out var set) && !set.Contains(country);
+        country is not null && ServerPingService.RegionCountries.TryGetValue(_settings.PreferredRegion ?? "", out var set) && !set.Contains(country);
 
     private async Task<bool> EnforceRegionAsync(ServerEntry entry, string placeId, string key)
     {
@@ -127,7 +120,7 @@ public partial class MainWindow
         return result;
     }
 
-    private async Task LeaveServerAsync(string placeId, string reasonKey)
+    private async Task LeaveServerAsync(string placeId, string reasonKey, string? avoidJobId = null)
     {
         var processes = Process.GetProcessesByName("RobloxPlayerBeta");
         // Sayaç süreyle sıfırlanır: art arda döngü olmaz, sonraki denemeler yine çalışır.
@@ -140,7 +133,7 @@ public partial class MainWindow
         }
         var blocked = _settings.ServerHistory.Where(s => s.Blocked || OutOfRegion(s.Country)).Select(s => s.JobId).ToHashSet();
         var options = (await GetPublicServersAsync(placeId, 1))
-            .Where(s => s.Playing < s.MaxPlayers && !blocked.Contains(s.Id)).ToList();
+            .Where(s => s.Playing < s.MaxPlayers && !blocked.Contains(s.Id) && s.Id != avoidJobId).ToList();
         if (options.Count == 0)
         {
             SetStatus(UiLocalization.TranslateKey("Servers_NoOther"));
@@ -154,6 +147,20 @@ public partial class MainWindow
         await CloseRobloxAsync(processes[0]);
         SetStatus(UiLocalization.TranslateKey(reasonKey));
         await JoinServerAsync(placeId, PickServer(options).Id);
+    }
+
+    /// <summary>Kullanıcı yüksek ping bildirimine tıklayınca başka bir sunucuya geçer.</summary>
+    private async Task LeaveHighPingServerAsync(string placeId)
+    {
+        try
+        {
+            if (System.Windows.MessageBox.Show(this, UiLocalization.TranslateKey("ServerPing_SwitchConfirm"),
+                    UiLocalization.TranslateKey("Servers_Switching"), System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
+            var current = _settings.ServerHistory.Where(s => s.PlaceId == placeId).MaxBy(s => s.LastJoinedUtc)?.JobId;
+            await LeaveServerAsync(placeId, "ServerPing_Leaving", current);
+        }
+        catch (Exception ex) { ShowError("Başlatma başarısız", "Başlatma hatası", ex); }
     }
 
     private async Task CloseRobloxAsync(Process process)
@@ -192,13 +199,14 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Önce en sık oynanan ülkede daha önce girilmiş bir sunucuyu, yoksa bildirilen ping'i en düşük
+    /// Önce pingi en düşük ölçülen (ölçüm yoksa en sık oynanan) ülkede daha önce girilmiş bir sunucuyu, yoksa bildirilen ping'i en düşük
     /// birkaç sunucudan birini seçer. Listedeki ping sunucudaki oyuncuların ortalamasıdır, kullanıcının değil.
     /// </summary>
     private PublicServer PickServer(List<PublicServer> options)
     {
         var known = _settings.ServerHistory.Where(s => !s.Blocked && s.Country is not null && !OutOfRegion(s.Country)).ToList();
-        var home = known.GroupBy(s => s.Country).OrderByDescending(g => g.Sum(s => s.JoinCount)).FirstOrDefault()?.Key;
+        var home = ServerPingService.Compare(_settings).FirstOrDefault(p => known.Any(s => s.Country == p.Country))?.Country
+            ?? known.GroupBy(s => s.Country).OrderByDescending(g => g.Sum(s => s.JoinCount)).FirstOrDefault()?.Key;
         var ids = known.Where(s => s.Country == home).Select(s => s.JobId).ToHashSet();
         var familiar = options.Where(o => ids.Contains(o.Id)).ToList();
         var pool = familiar.Count > 0 ? familiar : options.OrderBy(o => o.Ping ?? int.MaxValue).Take(5).ToList();
@@ -262,6 +270,7 @@ public partial class MainWindow
             Content = new W.ScrollViewer { Content = list, VerticalScrollBarVisibility = W.ScrollBarVisibility.Auto },
         };
 
+        TitleBar.Attach(window);
         var fpsHost = new W.ContentControl { Focusable = false };
         string? shownFps = null;
 
@@ -280,25 +289,34 @@ public partial class MainWindow
                 async () => await RejoinWithProfileAsync(placeId));
         }
 
+        var pingHost = new W.ContentControl { Focusable = false };
+        string? shownPing = null;
+
+        void FillPing()
+        {
+            var results = ServerPingService.Compare(_settings, LiveServerPing());
+            var lookup = _settings.LookupServerLocation;
+            var measuring = _settings.ShowPingOverlay && _settings.TrackGameActivity;
+            var suggested = ServerPingService.SuggestRegion(results);
+            if (suggested == _settings.PreferredRegion) suggested = null;
+            var state = $"{lookup}{measuring}{suggested}" + string.Join('|', results.Select(r =>
+                $"{r.Country};{r.Ms:F0};{r.Unstable};{r.Servers};{r.IsBest};{r.IsLive}"));
+            if (state == shownPing) return;
+            shownPing = state;
+            pingHost.Content = ServerPingPanel.Create(results, lookup, measuring, suggested,
+                async () => { LookupLocationCheck.IsChecked = true; FillPing(); await BackfillAsync(); },
+                region => { RegionBox.SelectedIndex = Array.IndexOf(Regions, region); FillPing(); });
+        }
+
         void Fill()
         {
             list.Children.Clear();
             list.Children.Add(fpsHost);
+            list.Children.Add(pingHost);
             var servers = _settings.ServerHistory.Where(s => s.PlaceId == placeId)
                 .OrderByDescending(s => s.LastJoinedUtc).ToList();
             list.Children.Add(Label(UiLocalization.TranslateKey("Servers_Title"), 20, "", true));
             list.Children.Add(Label(UiLocalization.FormatKey("Servers_Count", servers.Count), 12));
-            if (!_settings.LookupServerLocation)
-            {
-                var enable = new W.Button
-                {
-                    Content = UiLocalization.TranslateKey("Servers_ShowCountries"),
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
-                    Margin = new System.Windows.Thickness(0, 10, 0, 0),
-                };
-                enable.Click += async (_, _) => { LookupLocationCheck.IsChecked = true; Fill(); await BackfillAsync(); };
-                list.Children.Add(enable);
-            }
 
             foreach (var server in servers)
             {
@@ -328,8 +346,6 @@ public partial class MainWindow
 
                 var info = new W.StackPanel();
                 var country = ServerRegionService.GetCountryName(server.Country) ?? UiLocalization.TranslateKey("Servers_Unknown");
-                if (UiLocalization.IsEnglish && server.Country is { Length: 2 } iso)
-                    country = new System.Globalization.RegionInfo(iso).EnglishName;
                 info.Children.Add(Label(server == servers[0] ? country + "   •   " + UiLocalization.TranslateKey("Servers_Latest") : country,
                     14, server == servers[0] ? "AccentBrush" : "", true));
                 info.Children.Add(Label(UiLocalization.FormatKey("Servers_Last", $"{server.LastJoinedUtc.ToLocalTime():dd.MM.yyyy HH:mm}", Ago(server.LastJoinedUtc))));
@@ -378,9 +394,10 @@ public partial class MainWindow
         }
 
         FillFps();
+        FillPing();
         Fill();
         var fpsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-        fpsTimer.Tick += (_, _) => FillFps();
+        fpsTimer.Tick += (_, _) => { FillFps(); FillPing(); };
         fpsTimer.Start();
         window.Closed += (_, _) => fpsTimer.Stop();
         window.Loaded += async (_, _) => await BackfillAsync();

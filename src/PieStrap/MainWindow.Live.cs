@@ -38,6 +38,11 @@ public partial class MainWindow
     private int _activeFpsSampleCount;
     private string? _activeFlagSignature;
     private string? _profileWarningPlaceId;
+    private readonly List<int> _pingSamples = new();
+    private string? _pingSamplesIp;
+    private string? _pingSamplesJoinKey;
+    private DateTime _lastPingSampleUtc;
+    private bool _highPingWarned;
     private DateTime _lastRecordedFpsSampleUtc;
     private string? _lastResolvedPlaceId;
     private string? _lastResolvedGameTitle;
@@ -130,6 +135,7 @@ public partial class MainWindow
     {
         _livePollTimer.Stop();
         _spotifyPollTimer.Stop();
+        FinishServerPing();
         ClosePingOverlay();
         CloseSpotifyOverlay();
         _spotifyToast?.Close();
@@ -191,6 +197,7 @@ public partial class MainWindow
                     ClosePingOverlay();
                 }
                 AccumulateActiveGameFps();
+                AccumulateServerPing(snapshot.ServerIp);
                 CheckBreakReminder(snapshot.Elapsed);
 
                 WarnIfProfileNotApplied();
@@ -224,8 +231,57 @@ public partial class MainWindow
         }
     }
 
+    private void AccumulateServerPing(string? serverIp)
+    {
+        // Aynı şehirdeki sunucular tek adresi paylaşabilir; yeni giriş de yeni sunucu sayılır.
+        if (serverIp != _pingSamplesIp || _lastJoinKey != _pingSamplesJoinKey)
+        {
+            FinishServerPing();
+            _pingSamplesIp = serverIp;
+            _pingSamplesJoinKey = _lastJoinKey;
+        }
+        if (serverIp is null || !_settings.TrackGameActivity || !_settings.ShowPingOverlay ||
+            _pingOverlay?.CurrentPingSample is not { } sample || sample.SampledAtUtc <= _lastPingSampleUtc) return;
+
+        _lastPingSampleUtc = sample.SampledAtUtc;
+        _pingSamples.Add(sample.Reading.Ms);
+        if (_pingSamples.Count > 2000) _pingSamples.RemoveAt(0);
+        WarnIfPingIsHigh();
+    }
+
+    /// <summary>Süren sunucunun ölçümü; ülke bilinmiyorsa veya bir dakikadan az ölçüldüyse null.</summary>
+    private Models.ServerPingRecord? LiveServerPing() => ServerPingService.Summarize(_pingSamples,
+        _pingSamplesIp is null ? null
+        : _pingSamplesIp == _lastGeoIp && ServerRegionService.GetCountryCode(_lastGeoRegion) is { } country ? country
+        : _countryByIp.GetValueOrDefault(_pingSamplesIp), DateTime.UtcNow);
+
+    private void FinishServerPing()
+    {
+        var record = LiveServerPing();
+        _pingSamples.Clear();
+        _pingSamplesIp = null;
+        _highPingWarned = false;
+        if (record is null) return;
+        ServerPingService.Add(_settings, record);
+        SaveSettingsNow();
+    }
+
+    /// <summary>Ping alışılmışın çok üstündeyse sunucu başına bir kez haber verir; kendiliğinden sunucu değiştirmez.</summary>
+    private void WarnIfPingIsHigh()
+    {
+        if (_highPingWarned || !_settings.EnableNotifications || _activePlaceId is not { } placeId ||
+            ServerPingService.FindUsualPingIfBad(_settings, _pingSamples) is not int usual) return;
+        _highPingWarned = true;
+        var current = _pingSamples.Order().ElementAt(_pingSamples.Count / 2);
+        new MusicToastWindow("PIESTRAP",
+            UiLocalization.FormatKey("ServerPing_HighTitle", current, usual),
+            UiLocalization.TranslateKey("ServerPing_HighDetail"),
+            async () => await LeaveHighPingServerAsync(placeId)).Show();
+    }
+
     private async Task FinishSessionAsync(DateTime nowUtc)
     {
+        FinishServerPing();
         var recorded = false;
         if (_wasRobloxRunning && _activeSessionStartUtc is DateTime startedUtc)
         {

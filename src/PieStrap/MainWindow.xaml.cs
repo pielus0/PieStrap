@@ -1,8 +1,6 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
-using System.Windows.Interop;
 using PieStrap.Models;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -15,15 +13,6 @@ namespace PieStrap;
 public partial class MainWindow : Window
 {
     private const int TabGeneral = 0, TabFlags = 1, TabTroubleshoot = 2, TabAppearance = 3, TabAbout = 4, TabIntegrations = 5, TabDiscord = 6, TabMods = 7;
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
-
-    private const int DwmwaUseImmersiveDarkModeBefore20H1 = 19;
-    private const int DwmwaUseImmersiveDarkMode = 20;
-    private const int DwmwaCaptionColor = 35;
-    private const int DwmwaTextColor = 36;
-    private const int DwmwaBorderColor = 34;
 
     private readonly SettingsService _settingsService = new();
     private readonly FastFlagService _fastFlagService = new();
@@ -63,7 +52,7 @@ public partial class MainWindow : Window
             () => Dispatcher.BeginInvoke(new Action(() => KillRoblox_Click(KillRobloxButton, new RoutedEventArgs()))));
         _windowsNotifications.UpdateTrayState(false, null, TimeSpan.Zero,
             TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds)), _settings.FastFlags?.Count ?? 0);
-        SourceInitialized += (_, _) => ApplyNativeTitleBarAppearance();
+        TitleBar.Attach(this);
         SelectNav(NavHome);
         StatusBar.Visibility = Visibility.Collapsed;
         _settingsSaveDebounce.Tick += (_, _) => SaveSettingsNow();
@@ -378,7 +367,7 @@ public partial class MainWindow : Window
         if (ThemeBox.SelectedItem is System.Windows.Controls.ComboBoxItem theme) _settings.Theme = theme.Tag?.ToString() ?? "Gece";
         if (AccentBox.SelectedItem is System.Windows.Controls.ComboBoxItem accent) _settings.AccentColor = accent.Tag?.ToString() ?? "Mor";
         App.ApplyAppearance(_settings.Theme, _settings.AccentColor);
-        ApplyNativeTitleBarAppearance();
+        TitleBar.RefreshAll();
         SaveSettingsNow();
     }
 
@@ -412,43 +401,6 @@ public partial class MainWindow : Window
             .FirstOrDefault(item => (string?)item.Tag == targetLanguage);
     }
 
-    private void ApplyNativeTitleBarAppearance()
-    {
-        var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == IntPtr.Zero) return;
-
-        try
-        {
-            SetDwmAttribute(hwnd, DwmwaUseImmersiveDarkMode, 1);
-            SetDwmAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, 1);
-
-            if (TryGetThemeColor("BgBrush", out var background))
-                SetDwmAttribute(hwnd, DwmwaCaptionColor, ToColorRef(background));
-            if (TryGetThemeColor("TextPrimary", out var foreground))
-                SetDwmAttribute(hwnd, DwmwaTextColor, ToColorRef(foreground));
-            if (TryGetThemeColor("BorderBrushColor", out var border))
-                SetDwmAttribute(hwnd, DwmwaBorderColor, ToColorRef(border));
-        }
-        catch (DllNotFoundException) { }
-        catch (EntryPointNotFoundException) { }
-    }
-
-    private static void SetDwmAttribute(IntPtr hwnd, int attribute, int value) =>
-        _ = DwmSetWindowAttribute(hwnd, attribute, ref value, sizeof(int));
-
-    private bool TryGetThemeColor(string key, out System.Windows.Media.Color color)
-    {
-        if (TryFindResource(key) is System.Windows.Media.SolidColorBrush brush)
-        {
-            color = brush.Color;
-            return true;
-        }
-        color = default;
-        return false;
-    }
-
-    private static int ToColorRef(System.Windows.Media.Color color) =>
-        color.R | (color.G << 8) | (color.B << 16);
     private void About_Click(object sender, RoutedEventArgs e) => ShowSettings(TabAbout);
 
     private static Guid? FindInstalledProductCode()
@@ -1056,7 +1008,8 @@ public partial class MainWindow : Window
             using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
             var service = new RobloxVersionService(AppHttp.Shared, InstallRoot);
             var v = service.GetInstalledVersion();
-            InstalledVersionText.Content = v is null ? UiLocalization.Translate("Roblox kurulmamış") : UiLocalization.FormatKey("Status_InstalledVersion", v);
+            InstalledVersionText.Content = v is null ? UiLocalization.Translate("Roblox kurulmamış") : UiLocalization.TranslateKey("Status_InstalledVersion");
+            InstalledVersionText.ToolTip = v; // sürüm numarası üzerine gelince görünür
             LaunchButtonText.Text = UiLocalization.Translate(v is null ? "Kur ve başlat" : "Roblox'u başlat");
             UpdateButton.Visibility = Visibility.Collapsed;
             if (v is null) return;
@@ -1065,7 +1018,8 @@ public partial class MainWindow : Window
             if (refreshId != Volatile.Read(ref _versionRefreshId)) return; // daha yeni bir yenileme başladı
 
             var newer = VersionCompare.IsNewer(latest, v);
-            InstalledVersionText.Content = UiLocalization.FormatKey(newer ? "Status_UpdateAvailable" : "Status_InstalledCurrent", v);
+            InstalledVersionText.Content = newer
+                ? UiLocalization.TranslateKey("Status_UpdateAvailable") : UiLocalization.TranslateKey("Status_InstalledCurrent");
             UpdateButton.Visibility = newer ? Visibility.Visible : Visibility.Collapsed;
             if (newer && _notifiedUpdateVersion != latest)
             {

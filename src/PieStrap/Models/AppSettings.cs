@@ -56,6 +56,8 @@ public class AppSettings
     /// <summary>"" (fark etmez), "europe", "asia" veya "america".</summary>
     public string PreferredRegion { get; set; } = "";
     public List<ServerEntry> ServerHistory { get; set; } = new();
+    /// <summary>Ülkelere göre ping özeti; IP veya sunucu kimliği içermez.</summary>
+    public List<ServerPingRecord> ServerPings { get; set; } = new();
     public Dictionary<string, string> GameFastFlagProfiles { get; set; } = new();
 
     /// <summary>Ana ekranda "Oynamaya devam et" listesinin üstüne sabitlenen favori oyunların place numaraları.</summary>
@@ -95,6 +97,9 @@ public class AppSettings
     public bool EnableCustomFont { get; set; }
     public string? CustomFontPath { get; set; }
     public List<string> EnabledModPacks { get; set; } = new();
+
+    /// <summary>Bağlantı penceresinde WARP için son kullanılan seçenek.</summary>
+    public bool WarpDnsOnly { get; set; }
 }
 
 public sealed class ServerEntry
@@ -107,6 +112,15 @@ public sealed class ServerEntry
     public string? Country { get; set; }
     public int? Players { get; set; }
     public bool Blocked { get; set; }
+}
+
+public sealed class ServerPingRecord
+{
+    public string Country { get; set; } = "";
+    public int Ms { get; set; }
+    /// <summary>Örneklerin %75'inin altında kaldığı değerin ortancadan farkı; tek tük sıçramalar sayılmaz.</summary>
+    public int SpreadMs { get; set; }
+    public DateTime MeasuredUtc { get; set; }
 }
 
 public sealed class GameSessionRecord

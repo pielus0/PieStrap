@@ -1016,6 +1016,77 @@ public sealed class CoreBehaviorTests
         Assert.True(ProfileFpsService.Compare(settings, "1818", FpsSession(smooth, 0, 0))[0].IsLive);
     }
 
+    private static PieStrap.Models.ServerPingRecord Ping(string country, int ms, int spread = 1) => new() { Country = country, Ms = ms, SpreadMs = spread };
+
+    [Fact]
+    public void ServerPing_ComparesCountriesAndSuggestsRegion()
+    {
+        var settings = new PieStrap.Models.AppSettings
+        {
+            ServerPings = new() { Ping("FR", 76), Ping("FR", 78), Ping("DE", 63, 30), Ping("US", 150) },
+        };
+
+        var results = ServerPingService.Compare(settings, Ping("FR", 77));
+        Assert.Equal(new[] { "DE", "FR", "US" }, results.Select(r => r.Country));
+        Assert.True(results[0].IsBest);
+        Assert.True(results[0].Unstable);
+        Assert.Equal((77d, 3, true, false), (results[1].Ms, results[1].Servers, results[1].IsLive, results[1].Unstable));
+        Assert.Equal(4, settings.ServerPings.Count);
+        Assert.Equal("europe", ServerPingService.SuggestRegion(results));
+        Assert.Null(ServerPingService.SuggestRegion(results.Take(2).ToList())); // tek bölge ölçülmüş
+
+        settings.ServerPings = new() { Ping("DE", 63), Ping("GB", 66) };
+        Assert.DoesNotContain(ServerPingService.Compare(settings), r => r.IsBest); // fark ölçüm payı içinde
+    }
+
+    [Fact]
+    public void ServerPing_SummarizesOnlyEnoughSamplesFromKnownCountry()
+    {
+        var samples = Enumerable.Repeat(60, 8).Concat(Enumerable.Repeat(90, 4)).ToList();
+        var record = ServerPingService.Summarize(samples, "DE", DateTime.UtcNow)!;
+        Assert.Equal((60, 30), (record.Ms, record.SpreadMs));
+        var spikes = Enumerable.Repeat(63, 13).Concat(new[] { 71, 84, 85 }).ToList(); // yönlendiricinin tek tük geç cevabı
+        Assert.Equal(0, ServerPingService.Summarize(spikes, "DE", DateTime.UtcNow)!.SpreadMs);
+        Assert.Null(ServerPingService.Summarize(samples.Take(11).ToList(), "DE", DateTime.UtcNow));
+        Assert.Null(ServerPingService.Summarize(samples, null, DateTime.UtcNow));
+
+        var settings = new PieStrap.Models.AppSettings();
+        for (var i = 0; i < 205; i++) ServerPingService.Add(settings, Ping("DE", i));
+        Assert.Equal((200, 5), (settings.ServerPings.Count, settings.ServerPings[0].Ms));
+        SessionTrackerService.ResetHistory(settings);
+        Assert.Empty(settings.ServerPings);
+    }
+
+    [Theory]
+    [InlineData(150, 12, 70)]
+    [InlineData(150, 11, null)] // bir dakikadan az
+    [InlineData(105, 12, null)] // 40 ms'den az fark
+    public void ServerPing_WarnsOnlyFarAboveUsual(int current, int samples, int? usual)
+    {
+        var settings = new PieStrap.Models.AppSettings { ServerPings = new() { Ping("DE", 65), Ping("FR", 70), Ping("GB", 75) } };
+        Assert.Equal(usual, ServerPingService.FindUsualPingIfBad(settings, Enumerable.Repeat(current, samples).ToList()));
+        settings.ServerPings.RemoveAt(0);
+        Assert.Null(ServerPingService.FindUsualPingIfBad(settings, Enumerable.Repeat(500, 20).ToList()));
+    }
+
+    [Theory]
+    [InlineData("Frankfurt am Main, Hesse, DE", "Almanya")]
+    [InlineData("FR", "Fransa")]
+    [InlineData("Paris", null)]
+    public void CountryName_IsLocalized(string location, string? expected) =>
+        Assert.Equal(expected, ServerRegionService.GetCountryName(location));
+
+    [Fact]
+    public void RoutePing_TriesFarthestPublicHopsFirstAndSkipsDistantOnes()
+    {
+        Assert.Equal(new[] { 13, 12 }, RoutePingService.PickHops(new[]
+        {
+            (2, "10.0.0.1"), (9, "62.115.38.34"), (12, "62.115.140.105"), (12, "62.115.140.105"),
+            (13, "62.115.140.101"), (15, "192.168.1.1"),
+        }));
+        Assert.Empty(RoutePingService.PickHops(new[] { (1, "192.168.1.1") }));
+    }
+
     [Fact]
     public void ProfileFps_FindsGameProfileThatWasNotApplied()
     {
@@ -1052,5 +1123,43 @@ public sealed class CoreBehaviorTests
             Assert.Null(ProfileFpsService.ReadAppliedSignature(null));
         }
         finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Fact]
+    public void Connection_ReadsToolStates()
+    {
+        Assert.Equal(ToolState.NotInstalled, GoodbyeDpiService.ParseQuery(1060, ""));
+        Assert.Equal(ToolState.Running, GoodbyeDpiService.ParseQuery(0, "        DURUM              : 4  RUNNING"));
+        Assert.Equal(ToolState.Stopped, GoodbyeDpiService.ParseQuery(0, "        STATE              : 1  STOPPED"));
+        Assert.Equal(ToolState.Unknown, GoodbyeDpiService.ParseQuery(-1, ""));
+
+        Assert.Equal(ToolState.Running, WarpService.ParseStatus(0, "Status update: Connected\nNetwork: healthy"));
+        Assert.Equal(ToolState.Stopped, WarpService.ParseStatus(0, "Status update: Disconnected"));
+        Assert.Equal(ToolState.Stopped, WarpService.ParseStatus(0, "Status update: Connecting"));
+        Assert.Equal(ToolState.Unknown, WarpService.ParseStatus(1, "Unable to connect to the CloudflareWARP daemon"));
+        Assert.Equal(ToolState.Unknown, WarpService.ParseStatus(0, ""));
+
+        Assert.Equal(ToolState.NotInstalled, ZapretService.Combine(new[] { ToolState.NotInstalled, ToolState.NotInstalled }));
+        Assert.Equal(ToolState.Stopped, ZapretService.Combine(new[] { ToolState.NotInstalled, ToolState.Stopped }));
+        Assert.Equal(ToolState.Running, ZapretService.Combine(new[] { ToolState.Stopped, ToolState.Running }));
+    }
+
+    [Fact]
+    public void Connection_RecognizesOnlyItsOwnGoodbyeDpi()
+    {
+        var ours = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PieStrap-GoodbyeDPI");
+        const string dns = " --dns-addr 77.88.8.8 --dns-port 1253 --dnsv6-addr 2a02:6b8::feed:0ff --dnsv6-port 1253";
+        // 0.5.x sürümlerinin kurduğu servisler de tanınmalı.
+        Assert.Equal(0, GoodbyeDpiService.FindPreset($"\"{ours}\\goodbyedpi-0.2.3rc3-2\\x86_64\\goodbyedpi.exe\" -9{dns}"));
+        Assert.Equal(1, GoodbyeDpiService.FindPreset($"\"{ours}\\goodbyedpi-0.2.3rc3-2\\x86_64\\goodbyedpi.exe\" -5 --set-ttl 5{dns}"));
+        Assert.Equal(-1, GoodbyeDpiService.FindPreset("\"C:\\x\\goodbyedpi.exe\" -1"));
+        Assert.Equal(-1, GoodbyeDpiService.FindPreset(null));
+
+        Assert.True(GoodbyeDpiService.IsOurPath($"\"{ours}\\a\\goodbyedpi.exe\" -9"));
+        Assert.False(GoodbyeDpiService.IsOurPath("\"C:\\Users\\me\\goodbyedpi.exe\" -9"));
+        Assert.False(GoodbyeDpiService.IsOurPath($"\"{ours}-other\\goodbyedpi.exe\" -9"));
+        Assert.False(GoodbyeDpiService.IsOurPath(null));
+        Assert.Equal("Start-Service GoodbyeDPI", GoodbyeDpiService.StartScript(null));
+        Assert.Contains("throw 'foreign'", GoodbyeDpiService.StartScript(2));
     }
 }

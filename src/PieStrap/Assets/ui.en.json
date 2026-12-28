@@ -1284,8 +1284,8 @@
     "en": "Roblox closed with error code ({0})."
   },
   "Status_InstalledVersion": {
-    "tr": "Roblox {0}",
-    "en": "Roblox {0}"
+    "tr": "Roblox kurulu",
+    "en": "Roblox installed"
   },
   "AppUpdate_Available": {
     "tr": "PieStrap'in yeni sürümü {0} hazır.",
@@ -1296,12 +1296,12 @@
     "en": "Download"
   },
   "Status_InstalledCurrent": {
-    "tr": "Roblox {0} · güncel",
-    "en": "Roblox {0} · up to date"
+    "tr": "Roblox güncel",
+    "en": "Roblox up to date"
   },
   "Status_UpdateAvailable": {
-    "tr": "Roblox {0} · güncelleme var",
-    "en": "Roblox {0} · update available"
+    "tr": "Roblox güncellemesi var",
+    "en": "Roblox update available"
   },
   "Status_DownloadPackageWithSize": {
     "tr": "İndiriliyor ({0}/{1}): {2} - {3} / {4} MB",
@@ -1413,7 +1413,7 @@
   },
   "Time_DaysAgo": {
     "tr": "{0} gün önce",
-    "en": "{0} days ago"
+    "en": "{0} d ago"
   },
   "Status_PinnedTime": {
     "tr": "Sabitlendi · {0}",
@@ -1640,8 +1640,8 @@
     "en": "Add these JSON flags to the '{0}' profile? Choose No to replace that profile's contents."
   },
   "UiText_2EE7211F9AB6": {
-    "tr": "FPS Windows ETW kare sunum olaylarından ölçülür; Roblox istatistik paneli gerekmez. Windows izin vermezse Performance Log Users grubuna üyelik veya yönetici izni gerekebilir. Ping önce Roblox'un NetworkPing değerini ekrandan okur; bulamazsa Etkinlik takibi açıkken sunucu IP'sine ICMP dener.",
-    "en": "FPS is measured from Windows ETW frame presentation events; the Roblox stats panel is not required. Windows may require Performance Log Users membership or administrator privileges. Ping first reads Roblox's NetworkPing on screen; if unavailable, it tries ICMP to the server IP when Activity tracking is enabled."
+    "tr": "FPS Windows ETW kare sunum olaylarından ölçülür; Roblox istatistik paneli gerekmez. Windows izin vermezse Performance Log Users grubuna üyelik veya yönetici izni gerekebilir. Ping, Etkinlik takibi açıkken sunucuya giden yolda ölçülür; ~ işareti yaklaşık değer demektir.",
+    "en": "FPS is measured from Windows ETW frame presentation events; the Roblox stats panel is not required. Windows may require Performance Log Users membership or administrator privileges. Ping is measured along the route to the server when Activity tracking is enabled; ~ means an approximate value."
   },
   "UiText_6A10B121444A": {
     "en": "Ping: focus Roblox",
@@ -2265,6 +2265,19 @@
   "ProfileFps_ManyClients": {"tr": "Birden fazla Roblox açık. Profili uygulamak için Roblox'u kendin kapatıp oyuna yeniden gir.", "en": "Several Roblox clients are open. Close Roblox yourself and rejoin to apply the profile."},
   "ProfileFps_InUse": {"tr": "Kullanılıyor", "en": "In use"},
   "ProfileFps_Use": {"tr": "Bu oyunda kullan", "en": "Use for this game"},
+  "ServerPing_Title": {"tr": "Hangi ülke sana daha yakın?", "en": "Which country is closest to you?"},
+  "ServerPing_Hint": {"tr": "Tüm oyunlarda girdiğin sunuculardan ölçülen yaklaşık ping. Roblox'un gösterdiğinden biraz düşük olabilir.", "en": "Approximate ping measured on servers you joined in any game. It can be a little lower than what Roblox shows."},
+  "ServerPing_Empty": {"tr": "Henüz ölçüm yok. Bir sunucuda en az 1 dakika oynayınca burada görünür.", "en": "No measurements yet. Play on a server for at least 1 minute and it will appear here."},
+  "ServerPing_NeedsMeasuring": {"tr": "Ölçüm için yukarıdaki FPS/ping göstergesi ve oyun etkinliği takibi açık olmalı.", "en": "Measuring needs the FPS/ping overlay and game activity tracking above turned on."},
+  "ServerPing_NeedsLookup": {"tr": "Ülkeleri karşılaştırmak için sunucu konumu sorgusu açık olmalı.", "en": "Comparing countries needs server location lookup turned on."},
+  "ServerPing_Result": {"tr": "~{0} ms  •  {1} sunucu", "en": "~{0} ms  •  servers: {1}"},
+  "ServerPing_Best": {"tr": "EN DÜŞÜK PİNG", "en": "LOWEST PING"},
+  "ServerPing_Unstable": {"tr": "dalgalı", "en": "unstable"},
+  "ServerPing_Prefer": {"tr": "Sana en yakın bölge: {0}. Tercih et", "en": "Closest region to you: {0}. Prefer it"},
+  "ServerPing_HighTitle": {"tr": "Ping yüksek: ~{0} ms (genelde ~{1})", "en": "High ping: ~{0} ms (usually ~{1})"},
+  "ServerPing_HighDetail": {"tr": "Başka sunucuya geçmek için tıkla", "en": "Click to switch servers"},
+  "ServerPing_Leaving": {"tr": "Pingi yüksek sunucudan çıkılıyor...", "en": "Leaving a high-ping server..."},
+  "ServerPing_SwitchConfirm": {"tr": "Roblox kapatılacak ve bu oyunun başka bir sunucusuna girilecek. Kaydedilmemiş ilerlemen kaybolabilir. Yeni sunucunun pingi daha düşük olmayabilir.\n\nDevam edilsin mi?", "en": "Roblox will close and join another server of this game. Unsaved progress may be lost, and the new server's ping may not be lower.\n\nContinue?"},
   "Servers_Title": {"tr": "Sunucu geçmişi", "en": "Server history"},
   "Servers_Count": {"tr": "{0} sunucu", "en": "{0} servers"},
   "Servers_ShowCountries": {"tr": "Ülkeleri göster (IP ipinfo.io'ya sorulur)", "en": "Show countries (IP is sent to ipinfo.io)"},
@@ -2281,7 +2294,7 @@
   "Servers_Now": {"tr": "az önce", "en": "just now"},
   "Servers_Minutes": {"tr": "{0} dk önce", "en": "{0} min ago"},
   "Servers_Hours": {"tr": "{0} saat önce", "en": "{0} h ago"},
-  "Servers_Days": {"tr": "{0} gün önce", "en": "{0} days ago"},
+  "Servers_Days": {"tr": "{0} gün önce", "en": "{0} d ago"},
   "Servers_NoSwitch": {"tr": "Kara listedeki bir sunucudasın; otomatik değiştirilemedi.", "en": "You're on a blocked server; it couldn't be switched automatically."},
   "Servers_NoOther": {"tr": "Kara listedeki sunucudasın, ama uygun başka sunucu bulunamadı.", "en": "You're on a blocked server, but no other server was found."},
   "Servers_Switching": {"tr": "Sunucu değiştiriliyor", "en": "Switching server"},
@@ -2323,17 +2336,31 @@
   "Conn_Stop": {"tr": "Durdur", "en": "Stop"},
   "Conn_Test": {"tr": "Roblox erişimini test et", "en": "Test Roblox access"},
   "Conn_Testing": {"tr": "Test ediliyor...", "en": "Testing..."},
-  "Conn_NotInstalled": {"tr": "GoodbyeDPI servisi kurulu değil.", "en": "The GoodbyeDPI service is not installed."},
+  "Conn_NotInstalled": {"tr": "Kurulu değil", "en": "Not installed"},
   "Conn_Running": {"tr": "Çalışıyor", "en": "Running"},
   "Conn_Stopped": {"tr": "Durduruldu", "en": "Stopped"},
   "Conn_Unknown": {"tr": "Durum okunamadı", "en": "Status unavailable"},
-  "Conn_Hint": {"tr": "Başlat ve Durdur yönetici onayı ister. Roblox açılmazsa servisi durdurup tekrar dene. PieStrap servisin ayarlarını değiştirmez.", "en": "Start and Stop ask for administrator approval. If Roblox won't open, stop the service and try again. PieStrap does not change the service settings."},
+  "Conn_Hint": {"tr": "Aynı anda yalnızca bir araç kullan. GoodbyeDPI ve Zapret'i başlatmak veya durdurmak yönetici onayı ister. Durdurduğun GoodbyeDPI, Windows yeniden açılınca tekrar çalışır.", "en": "Use only one tool at a time. Starting or stopping GoodbyeDPI and Zapret asks for administrator approval. If you stop GoodbyeDPI, it runs again after Windows restarts."},
   "Conn_General": {"tr": "Genel (Rusya ve diğer ülkeler)", "en": "General (Russia and other countries)"},
   "Conn_Turkey": {"tr": "Türkiye", "en": "Turkey"},
-  "Conn_Install": {"tr": "İndir ve kur", "en": "Download and install"},
   "Conn_Remove": {"tr": "Kaldır", "en": "Remove"},
   "Conn_Working": {"tr": "İşleniyor...", "en": "Working..."},
   "Conn_Done": {"tr": "Tamamlandı. Erişimi test et.", "en": "Done. Test access now."},
   "Conn_SetupFailed": {"tr": "İşlem tamamlanamadı.", "en": "The operation didn't finish."},
-  "Conn_Confirm": {"tr": "GoodbyeDPI (ValdikSS, 0.2.3rc3) GitHub'dan indirilip Windows servisi olarak kurulacak.\n\n• Yönetici yetkisi ve bir ağ sürücüsü (WinDivert) kullanır; antivirüs uyarabilir.\n• Windows ile birlikte çalışır ve tüm internet trafiğini etkiler.\n• DNS sorguların Yandex DNS'e (77.88.8.8) gönderilir.\n• Engelleri aşmak bulunduğun ülkede yasal risk taşıyabilir.\n\nDevam edilsin mi?", "en": "GoodbyeDPI (ValdikSS, 0.2.3rc3) will be downloaded from GitHub and installed as a Windows service.\n\n• It uses administrator rights and a network driver (WinDivert); antivirus may warn.\n• It runs with Windows and affects all internet traffic.\n• Your DNS queries are sent to Yandex DNS (77.88.8.8).\n• Bypassing blocks may carry legal risk where you live.\n\nContinue?"}
+  "Conn_Confirm": {"tr": "GoodbyeDPI (ValdikSS, 0.2.3rc3) GitHub'dan indirilip Windows servisi olarak kurulacak.\n\n• Yönetici yetkisi ve bir ağ sürücüsü (WinDivert) kullanır; antivirüs uyarabilir.\n• Windows ile birlikte çalışır ve tüm internet trafiğini etkiler.\n• DNS sorguların Yandex DNS'e (77.88.8.8) gönderilir.\n• Engelleri aşmak bulunduğun ülkede yasal risk taşıyabilir.\n\nDevam edilsin mi?", "en": "GoodbyeDPI (ValdikSS, 0.2.3rc3) will be downloaded from GitHub and installed as a Windows service.\n\n• It uses administrator rights and a network driver (WinDivert); antivirus may warn.\n• It runs with Windows and affects all internet traffic.\n• Your DNS queries are sent to Yandex DNS (77.88.8.8).\n• Bypassing blocks may carry legal risk where you live.\n\nContinue?"},
+  "Conn_Installed": {"tr": "Kurulu", "en": "Installed"},
+  "Conn_TurkeyAlt1": {"tr": "Türkiye, alternatif 1 (Superonline)", "en": "Turkey, alternative 1 (Superonline)"},
+  "Conn_TurkeyAlt2": {"tr": "Türkiye, alternatif 2 (bazı siteler açılmıyorsa)", "en": "Turkey, alternative 2 (if some sites won't open)"},
+  "Conn_DownloadPage": {"tr": "İndirme sayfasını aç", "en": "Open download page"},
+  "Conn_Downloading": {"tr": "İndiriliyor... %{0}", "en": "Downloading... {0}%"},
+  "Conn_StopOther": {"tr": "Önce {0} aracını durdur. İkisi birlikte çalışınca bağlantı bozulabilir.", "en": "Stop {0} first. Running both can break your connection."},
+  "Conn_DpiAbout": {"tr": "Engelleme sistemini şaşırtır, trafiğini başka bir sunucudan geçirmez. Ping'i artırması beklenmez.", "en": "Confuses the blocking system without sending your traffic through another server. It shouldn't raise your ping."},
+  "Conn_DpiForeign": {"tr": "Bu GoodbyeDPI'ı sen kurmuşsun. PieStrap onu başlatıp durdurabilir ama ayarlarını değiştirmez ve kaldırmaz.", "en": "You installed this GoodbyeDPI yourself. PieStrap can start and stop it, but won't change its settings or remove it."},
+  "Conn_WarpAbout": {"tr": "Trafiğini Cloudflare üzerinden şifreli geçirir. GoodbyeDPI işe yaramazsa dene; ping'in değişebilir.", "en": "Sends your traffic encrypted through Cloudflare. Try it if GoodbyeDPI doesn't help; your ping may change."},
+  "Conn_WarpFull": {"tr": "Tam bağlantı (tüm trafik)", "en": "Full connection (all traffic)"},
+  "Conn_WarpDns": {"tr": "Yalnızca DNS (hafif engeller için)", "en": "DNS only (for simple blocks)"},
+  "Conn_WarpRemoveTip": {"tr": "Windows'un yüklü uygulamalar listesini açar.", "en": "Opens the Windows list of installed apps."},
+  "Conn_WarpConfirm": {"tr": "Cloudflare WARP kurulu değilse resmî paketi Cloudflare'den indirilip kurulacak (yaklaşık 65 MB) ve bu bilgisayar Cloudflare'e kaydedilecek.\n\n• Kurulum yönetici onayı ister. WARP, Windows ile birlikte açılır.\n• Tam bağlantıda tüm internet trafiğin, yalnızca DNS seçeneğinde DNS sorguların Cloudflare'den geçer.\n• Engelleri aşmak bulunduğun ülkede yasal risk taşıyabilir.\n\nEvet dersen Cloudflare'in koşullarını ve gizlilik politikasını kabul etmiş olursun:\nhttps://www.cloudflare.com/terms/\nhttps://www.cloudflare.com/privacypolicy/\n\nDevam edilsin mi?", "en": "If Cloudflare WARP isn't installed, the official package will be downloaded from Cloudflare and installed (about 65 MB), and this computer will be registered with Cloudflare.\n\n• Installing asks for administrator approval. WARP starts with Windows.\n• With the full connection all your internet traffic goes through Cloudflare; with DNS only, just your DNS queries do.\n• Bypassing blocks may carry legal risk where you live.\n\nBy choosing Yes you accept Cloudflare's terms and privacy policy:\nhttps://www.cloudflare.com/terms/\nhttps://www.cloudflare.com/privacypolicy/\n\nContinue?"},
+  "Conn_ZapretAbout": {"tr": "İleri düzey kullanıcılar için: hazır ayarı yok, kurulumunu ve ayarını kendin yaparsın. Servisi kuruluysa buradan başlatıp durdurabilirsin. (Windows Defender veya başka bir antivirüs dosyalarını engelleyebilir. Kullanıp kullanmamak sana kalmış.)", "en": "For advanced users: it has no ready-made settings, so you install and configure it yourself. If its service is installed, you can start and stop it here. (Windows Defender or another antivirus may block its files. Whether to use it is up to you.)"},
+  "Conn_SplitAbout": {"tr": "Türkiye için hazırlanmış ayrı bir uygulama. Discord ve Roblox için çalışan ayarı kendisi bulur. İçinde GoodbyeDPI ve Zapret gibi araçlar var; antivirüs uyarabilir.", "en": "A separate app made for Turkey. It finds a setting that works for Discord and Roblox by itself. It includes tools such as GoodbyeDPI and Zapret, so antivirus may warn."}
 }

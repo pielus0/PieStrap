@@ -11,14 +11,20 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/demo.gif" alt="PieStrap comparing FPS per profile and ping per country, then blocking a server" width="72%">
+</p>
+<p align="center"><sub>Compare profiles, find your closest region, block a server. Shown with sample data.</sub></p>
+
 ## Screenshots
 
 <p align="center">
   <img src="assets/screenshots/home.png" alt="PieStrap home page" width="49%">
-  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlag editor" width="49%">
+  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlag settings" width="49%">
 </p>
 <p align="center">
-  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="88%">
+  <img src="assets/screenshots/connection.png" alt="PieStrap Connection window with GoodbyeDPI, Cloudflare WARP and SplitWire-Turkey" width="38%">
+  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="60%">
 </p>
 
 ## Why PieStrap
@@ -27,12 +33,13 @@
 
 - See the servers you joined, with country flag, join times and player count, and rejoin them.
 - Block a server. If you land on it again, PieStrap closes Roblox and moves you to another one.
+- See which countries give you the lowest ping, measured while you play, and get told when a server is much slower than usual.
 - Pick Europe, Asia or the Americas, and PieStrap switches away from a first server outside that region.
 
 ### Get connected
 
 - Test whether Roblox is reachable from your network and see what kind of error you get.
-- Optionally install and control [GoodbyeDPI](#goodbyedpi-optional) from the same window.
+- Optionally start [GoodbyeDPI, Cloudflare WARP, SplitWire-Turkey or Zapret](#connection-tools-optional) from the same window.
 
 ### Know how your games run
 
@@ -64,16 +71,24 @@
 
 **Server features** need PieStrap running with activity tracking on. Roblox can still place you on a blocked server; PieStrap switches after you connect, at most 3 times in 2 minutes. It does not switch with several clients open, and Roblox may ignore the requested server. Region filtering also needs server location lookup. History resets when PieStrap starts, but blocked servers are kept.
 
-### GoodbyeDPI (optional)
+### Connection tools (optional)
 
-PieStrap does not bundle it. If you choose to install it, the official [ValdikSS/GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI) 0.2.3rc3 release is downloaded, checked against a fixed SHA-256 and installed as a Windows service.
+PieStrap does not bundle any of these. Use one at a time. Bypassing blocks may carry legal risk where you live, so check your local law.
+
+**GoodbyeDPI.** If you choose to install it, the official [ValdikSS/GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI) 0.2.3rc3 release is downloaded, checked against a fixed SHA-256 and installed as a Windows service.
 
 - It needs administrator approval, loads the WinDivert network driver and may trigger antivirus warnings.
 - It starts with Windows and affects all internet traffic.
 - The presets send your DNS queries to Yandex DNS (77.88.8.8).
-- Bypassing blocks may carry legal risk where you live. Check your local law.
+- The Turkey presets come from [GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey).
 - The General preset is experimental, and no preset gets around every block.
 - **Uninstalling PieStrap does not remove the service.** Press **Remove** in the Connection window first.
+
+**Cloudflare WARP.** The official package is downloaded from Cloudflare, checked against a fixed SHA-256 and installed after you accept Cloudflare's terms. Your traffic, or only your DNS queries if you pick that option, then goes through Cloudflare. Remove it from the Windows list of installed apps.
+
+**[SplitWire-Turkey](https://github.com/cagritaskn/SplitWire-Turkey).** A separate app with its own window. PieStrap opens its download page, or the app itself once it is installed. It includes tools that antivirus programs may flag.
+
+**[Zapret](https://github.com/bol-van/zapret-win-bundle).** For advanced users. PieStrap doesn't download or configure it; it opens the official page and can start or stop a Zapret service you installed. Windows Defender or another antivirus may block its files, so using it is your choice.
 
 ## Privacy and security
 
@@ -83,6 +98,7 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 - Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it.
 - Game names and icons are requested from Roblox using the public place ID.
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
+- Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.
 - FPS is read from Windows frame events through the bundled PresentMon.
 - Settings, history and logs stay in `%LOCALAPPDATA%\PieStrap`.
 - Diagnostic ZIPs are saved in `Documents\PieStrap Reports`. A Roblox log is included only if you select it, and may contain a user ID or server IP.
@@ -102,3 +118,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, and report security issues
 ## License
 
 PieStrap is licensed under [GPL-3.0-only](LICENSE). The bundled PresentMon keeps its [MIT license](src/PieStrap/Assets/PresentMon/LICENSE.txt) and Intel copyright notice. Roblox and its logos belong to their owners.
+
+Built with help from Claude.

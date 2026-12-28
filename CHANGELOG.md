@@ -2,6 +2,25 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.6.0] - 2026-12-29
+
+### Added
+
+- Ping comparison: see which countries give you the lowest ping, measured on the servers you join, and prefer the closest region with one click.
+- A notification when a server's ping is far above your usual. Click it to switch servers; PieStrap never switches for this on its own.
+- Connection window: each tool now has its own box with its options and a Start button. Cloudflare WARP, SplitWire-Turkey and Zapret (for advanced users) join GoodbyeDPI, which gets two more presets for Turkey.
+
+### Changed
+
+- When switching servers, familiar servers in your lowest-ping country are tried first.
+- The status at the top now just says whether Roblox is up to date. Hover over it to see the version.
+
+### Fixed
+
+- The overlay showed no ping on most Roblox servers because they don't answer ping requests. It now measures along the route and marks approximate values with ~.
+- Country names appeared in their own language ("Deutschland") when PieStrap was set to Turkish.
+- The game, Connection and account windows had a white title bar. They now follow your theme.
+
 ## [0.5.1] - 2026-12-28
 
 ### Added

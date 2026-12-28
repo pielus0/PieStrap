@@ -157,7 +157,7 @@ public sealed class RobloxVersionService
             if (File.Exists(skippedFile))
                 Warnings.AddRange((await File.ReadAllLinesAsync(skippedFile, ct)).Where(l => l.Length > 0));
             await EnsureWebView2RuntimeAsync(dir, progress, ct);
-            progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_InstalledCurrent", info.Version), 100));
+            progress?.Report(new InstallProgress(UiLocalization.TranslateKey("Status_InstalledCurrent"), 100));
             CleanupOldVersions(guid);
             return exe;
         }

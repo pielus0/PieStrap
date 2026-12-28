@@ -138,6 +138,7 @@ public static class SessionTrackerService
         settings.LastSessionPlaceId = null;
         settings.LastSessionEndedUtc = null;
         settings.GameSessions = new();
+        settings.ServerPings = new();
         settings.GamePlaytimeSeconds = new(StringComparer.Ordinal);
     }
 

@@ -282,13 +282,29 @@ public static partial class ServerRegionService
         return text.Length == 0 ? null : text;
     }
 
-    /// <summary>Konum metninin sonundaki ISO ülke kodunu sistem dilinde ülke adına çevirir.</summary>
+    /// <summary>Konum metninin sonundaki ISO ülke kodunu arayüz dilinde ülke adına çevirir.</summary>
     public static string? GetCountryName(string? location)
     {
         var code = GetCountryCode(location);
         if (code is null) return null;
-        try { return new RegionInfo(code).DisplayName; }
+        try { return UiLocalization.IsEnglish ? new RegionInfo(code).EnglishName : TurkishCountryName(code); }
         catch (ArgumentException) { return null; }
+    }
+
+    // RegionInfo.DisplayName Windows'ta ülkenin kendi dilindeki adını verir ("Deutschland").
+    // Kültür adı ise yerelleşir: "Türkçe (Almanya)"; ülke parantezin içinden alınır.
+    private static string TurkishCountryName(string code)
+    {
+        var region = new RegionInfo(code); // geçersiz kodda ArgumentException
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
+            var name = new CultureInfo("tr-" + code).DisplayName;
+            var open = name.IndexOf('(');
+            return open >= 0 && name.EndsWith(')') ? name[(open + 1)..^1] : region.EnglishName;
+        }
+        finally { CultureInfo.CurrentUICulture = previous; }
     }
 
     public static string? GetCountryCode(string? location)

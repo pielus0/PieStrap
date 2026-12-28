@@ -73,19 +73,24 @@ public static class ProfileFpsPanel
             W.Grid.SetColumn(action, 1);
             grid.Children.Add(action);
 
-            var card = new W.Border
-            {
-                Child = grid, Padding = new Thickness(16, 12, 12, 12), Margin = new Thickness(0, 10, 0, 0),
-                CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1),
-            };
-            card.SetResourceReference(W.Border.BackgroundProperty, "CardBrush");
-            card.SetResourceReference(W.Border.BorderBrushProperty, result.IsBest ? "AccentBrush" : "BorderBrushColor");
-            panel.Children.Add(card);
+            panel.Children.Add(Card(grid, result.IsBest));
         }
         return panel;
     }
 
-    private static W.TextBlock Text(string text, double size = 12, string? brush = "TextMuted", bool bold = false)
+    internal static W.Border Card(UIElement child, bool highlighted)
+    {
+        var card = new W.Border
+        {
+            Child = child, Padding = new Thickness(16, 12, 12, 12), Margin = new Thickness(0, 10, 0, 0),
+            CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1),
+        };
+        card.SetResourceReference(W.Border.BackgroundProperty, "CardBrush");
+        card.SetResourceReference(W.Border.BorderBrushProperty, highlighted ? "AccentBrush" : "BorderBrushColor");
+        return card;
+    }
+
+    internal static W.TextBlock Text(string text, double size = 12, string? brush = "TextMuted", bool bold = false)
     {
         var block = new W.TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) };
         if (bold) block.FontWeight = FontWeights.SemiBold;
