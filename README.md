@@ -18,6 +18,12 @@
   <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="88%">
 </p>
 
+## New in 0.4.1
+
+- **Preferred server region:** choose Europe, Asia, or Americas. If the first server after Roblox starts is outside that region, PieStrap closes Roblox and tries another one, up to 3 times in 2 minutes. This needs server location lookup and activity tracking.
+- When switching servers, PieStrap prefers ones you have joined before, then ones with a lower reported ping. The ping is an average for players in that server, not yours.
+- Redesigned About page.
+
 ## New in 0.4.0
 
 - **Server history:** open **Servers** on a favorite game to see the servers you joined, with country flag, first and last join time, join count, and player count, and rejoin one.

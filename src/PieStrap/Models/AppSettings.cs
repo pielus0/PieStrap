@@ -53,6 +53,8 @@ public class AppSettings
     /// <summary>FastFlags that remain in a profile but are not written to Roblox.</summary>
     public Dictionary<string, List<string>> DisabledFastFlagProfiles { get; set; } = new();
     /// <summary>Place ID to FastFlag profile name; absent entries use the currently selected profile.</summary>
+    /// <summary>"" (fark etmez), "europe", "asia" veya "america".</summary>
+    public string PreferredRegion { get; set; } = "";
     public List<ServerEntry> ServerHistory { get; set; } = new();
     public Dictionary<string, string> GameFastFlagProfiles { get; set; } = new();
 

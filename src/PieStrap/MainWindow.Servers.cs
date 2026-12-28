@@ -16,13 +16,43 @@ public partial class MainWindow
     private DateTime _lastRedirectUtc;
     private bool _serverBusy;
     private int _redirects;
+    private string? _manualJobId;
 
-    private sealed record PublicServer(string Id, int Playing, int MaxPlayers);
+    private static readonly string[] Regions = { "", "europe", "asia", "america" };
+    private static readonly Dictionary<string, HashSet<string>> RegionCountries = new()
+    {
+        ["europe"] = "AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MD ME MK MT NL NO PL PT RO RS RU SE SI SK TR UA".Split(' ').ToHashSet(),
+        ["asia"] = "AE AM AZ BD BH CN GE HK ID IL IN IQ IR JO JP KG KH KR KW KZ LA LB LK MM MN MO MY NP OM PH PK QA SA SG TH TJ TM TW UZ VN".Split(' ').ToHashSet(),
+        ["america"] = "AR BO BR CA CL CO CR CU DO EC GT HN JM MX NI PA PE PR PY SV TT US UY VE".Split(' ').ToHashSet(),
+    };
+
+    private bool OutOfRegion(string? country) =>
+        country is not null && RegionCountries.TryGetValue(_settings.PreferredRegion ?? "", out var set) && !set.Contains(country);
+
+    private async Task<bool> EnforceRegionAsync(ServerEntry entry, string placeId, string key)
+    {
+        // Yalnızca Roblox açıldıktan sonraki ilk katılım: oyun içi ışınlanmalar bozulmasın.
+        if (!key.EndsWith(":1", StringComparison.Ordinal) || entry.JobId == _manualJobId || !OutOfRegion(entry.Country))
+            return false;
+        await LeaveServerAsync(placeId, "Servers_WrongRegion");
+        return true;
+    }
+
+    private void RegionBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_loading || RegionBox.SelectedIndex < 0) return;
+        _settings.PreferredRegion = Regions[RegionBox.SelectedIndex];
+        // Ülkeyi bilmeden filtre çalışamaz.
+        if (RegionBox.SelectedIndex > 0) LookupLocationCheck.IsChecked = true;
+        SaveSettingsNow();
+    }
+
+    private sealed record PublicServer(string Id, int Playing, int MaxPlayers, int? Ping);
     private sealed record PublicServerPage(List<PublicServer>? Data, string? NextPageCursor);
 
     private void StartServerTracking()
     {
-        _serverTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _serverTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _serverTimer.Tick += async (_, _) => await TrackServerAsync();
         _serverTimer.Start();
     }
@@ -41,14 +71,18 @@ public partial class MainWindow
             {
                 // Genel IP günlüğe sonradan yazılabilir; ülke boşsa tekrar dene.
                 var current = _settings.ServerHistory.Find(s => s.JobId == join.Value.JobId);
-                if (current is not null) await FillCountryAsync(current, join.Value.Ip);
+                if (current is not null)
+                {
+                    await FillCountryAsync(current, join.Value.Ip);
+                    await EnforceRegionAsync(current, join.Value.PlaceId, join.Value.Key);
+                }
                 return;
             }
             var (jobId, placeId, ip, key) = join.Value;
             _lastJoinKey = key;
 
             var entry = _settings.ServerHistory.Find(s => s.JobId == jobId);
-            if (entry?.Blocked == true) { await LeaveBlockedServerAsync(placeId); return; }
+            if (entry?.Blocked == true) { await LeaveServerAsync(placeId, "Servers_Leaving"); return; }
 
             if (entry is null) entry = new ServerEntry { JobId = jobId, PlaceId = placeId };
             else
@@ -65,6 +99,7 @@ public partial class MainWindow
             SaveSettingsNow();
 
             await FillCountryAsync(entry, ip);
+            if (await EnforceRegionAsync(entry, placeId, key)) return;
             var server = (await GetPublicServersAsync(placeId, 3, jobId)).Find(s => s.Id == jobId);
             entry.Players = server?.Playing;
             SaveSettingsNow();
@@ -92,7 +127,7 @@ public partial class MainWindow
         return result;
     }
 
-    private async Task LeaveBlockedServerAsync(string placeId)
+    private async Task LeaveServerAsync(string placeId, string reasonKey)
     {
         var processes = Process.GetProcessesByName("RobloxPlayerBeta");
         // Sayaç süreyle sıfırlanır: art arda döngü olmaz, sonraki denemeler yine çalışır.
@@ -103,7 +138,7 @@ public partial class MainWindow
             SetStatus(UiLocalization.TranslateKey("Servers_NoSwitch"));
             return;
         }
-        var blocked = _settings.ServerHistory.Where(s => s.Blocked).Select(s => s.JobId).ToHashSet();
+        var blocked = _settings.ServerHistory.Where(s => s.Blocked || OutOfRegion(s.Country)).Select(s => s.JobId).ToHashSet();
         var options = (await GetPublicServersAsync(placeId, 1))
             .Where(s => s.Playing < s.MaxPlayers && !blocked.Contains(s.Id)).ToList();
         if (options.Count == 0)
@@ -118,25 +153,41 @@ public partial class MainWindow
         // Kapatmadan önce işaretle: çökme bildirimi ve yeniden başlatma tetiklenmesin.
         _intentionalRobloxShutdowns.TryAdd(processes[0].Id, 0);
         RobloxLauncher.MarkIntentionalExit(processes[0].Id);
-        new MusicToastWindow("PIESTRAP", UiLocalization.TranslateKey("Servers_Switching"), UiLocalization.TranslateKey("Servers_Leaving")).Show();
+        new MusicToastWindow("PIESTRAP", UiLocalization.TranslateKey("Servers_Switching"), UiLocalization.TranslateKey(reasonKey)).Show();
         processes[0].Kill();
         await processes[0].WaitForExitAsync();
-        SetStatus(UiLocalization.TranslateKey("Servers_StatusSwitch"));
-        await JoinServerAsync(placeId, options[Random.Shared.Next(options.Count)].Id);
+        SetStatus(UiLocalization.TranslateKey(reasonKey));
+        await JoinServerAsync(placeId, PickServer(options).Id);
+    }
+
+    /// <summary>
+    /// Önce en sık oynanan ülkede daha önce girilmiş bir sunucuyu, yoksa bildirilen ping'i en düşük
+    /// birkaç sunucudan birini seçer. Listedeki ping sunucudaki oyuncuların ortalamasıdır, kullanıcının değil.
+    /// </summary>
+    private PublicServer PickServer(List<PublicServer> options)
+    {
+        var known = _settings.ServerHistory.Where(s => !s.Blocked && s.Country is not null && !OutOfRegion(s.Country)).ToList();
+        var home = known.GroupBy(s => s.Country).OrderByDescending(g => g.Sum(s => s.JoinCount)).FirstOrDefault()?.Key;
+        var ids = known.Where(s => s.Country == home).Select(s => s.JobId).ToHashSet();
+        var familiar = options.Where(o => ids.Contains(o.Id)).ToList();
+        var pool = familiar.Count > 0 ? familiar : options.OrderBy(o => o.Ping ?? int.MaxValue).Take(5).ToList();
+        return pool[Random.Shared.Next(pool.Count)];
     }
 
     private Task JoinServerAsync(string placeId, string jobId) =>
         LaunchAsync($"roblox://experiences/start?placeId={placeId}&gameInstanceId={jobId}", placeId);
 
-    private readonly HashSet<string> _triedIps = new();
+    // IP → ülke. Aynı IP'de birden çok sunucu olabilir; boş sonuç da saklanır ki tekrar tekrar sorulmasın.
+    private readonly Dictionary<string, string?> _countryByIp = new();
 
     private async Task FillCountryAsync(ServerEntry entry, string ip)
     {
-        if (!_settings.LookupServerLocation || entry.Country is not null ||
-            !ServerRegionService.IsPublic(ip) || !_triedIps.Add(ip)) return;
+        if (!_settings.LookupServerLocation || entry.Country is not null || !ServerRegionService.IsPublic(ip)) return;
         try
         {
-            entry.Country = ServerRegionService.GetCountryCode(await ServerRegionService.LookupAsync(ip, AppHttp.Shared));
+            if (!_countryByIp.TryGetValue(ip, out var country))
+                _countryByIp[ip] = country = ServerRegionService.GetCountryCode(await ServerRegionService.LookupAsync(ip, AppHttp.Shared));
+            entry.Country = country;
             SaveSettingsNow();
         }
         catch (Exception ex) { AppLog.Write("Sunucu konumu alınamadı.", ex); }
@@ -239,7 +290,7 @@ public partial class MainWindow
 
                 var buttons = new W.StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
                 var join = new W.Button { Content = UiLocalization.TranslateKey("Servers_Join"), IsEnabled = !server.Blocked };
-                join.Click += async (_, _) => { window.Close(); await JoinServerAsync(placeId, server.JobId); };
+                join.Click += async (_, _) => { window.Close(); _manualJobId = server.JobId; await JoinServerAsync(placeId, server.JobId); };
                 var block = new W.Button { Content = server.Blocked ? UiLocalization.TranslateKey("Servers_Unblock") : UiLocalization.TranslateKey("Servers_Block"), Margin = new System.Windows.Thickness(0, 6, 0, 0) };
                 block.Click += (_, _) => { server.Blocked = !server.Blocked; SaveSettingsNow(); Fill(); };
                 buttons.Children.Add(join);
@@ -271,8 +322,6 @@ public partial class MainWindow
             foreach (var server in missing)
             {
                 if (!ips.TryGetValue(server.JobId, out var ip)) continue;
-                // Aynı IP daha önce sorulduysa sonucu yeniden kullan.
-                _triedIps.Remove(ip);
                 await FillCountryAsync(server, ip);
                 Fill();
             }

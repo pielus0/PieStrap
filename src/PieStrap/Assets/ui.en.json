@@ -2280,5 +2280,20 @@
   "Tag_7": {"tr": "Performans", "en": "Performance"},
   "Tag_8": {"tr": "Çim", "en": "Grass"},
   "Tag_9": {"tr": "Arayüz", "en": "Interface"},
-  "Tag_10": {"tr": "Bilinmiyor", "en": "Unknown"}
+  "Tag_10": {"tr": "Bilinmiyor", "en": "Unknown"},
+  "Servers_Region": {"tr": "Tercih edilen sunucu bölgesi", "en": "Preferred server region"},
+  "Servers_RegionAny": {"tr": "Fark etmez", "en": "Any"},
+  "Servers_RegionEurope": {"tr": "Avrupa", "en": "Europe"},
+  "Servers_RegionAsia": {"tr": "Asya", "en": "Asia"},
+  "Servers_RegionAmerica": {"tr": "Amerika", "en": "Americas"},
+  "Servers_WrongRegion": {"tr": "Sunucu seçtiğin bölgenin dışında, değiştiriliyor...", "en": "Server is outside your region, switching..."},
+  "About_Tagline": {"tr": "Roblox için bağımsız bir Windows başlatıcısı", "en": "An independent Windows launcher for Roblox"},
+  "About_GitHub": {"tr": "GitHub", "en": "GitHub"},
+  "About_Releases": {"tr": "Sürüm notları", "en": "Releases"},
+  "About_Issue": {"tr": "Sorun bildir", "en": "Report an issue"},
+  "About_License": {"tr": "Lisans", "en": "License"},
+  "About_Safety": {"tr": "Güvenlik", "en": "Safety"},
+  "About_Credits": {"tr": "Katkılar ve lisans", "en": "Credits"},
+  "About_Legal": {"tr": "Yasal bilgi", "en": "Legal"},
+  "About_CreditsText": {"tr": "PieStrap GPL-3.0 ile lisanslanmıştır. FPS ölçümü için Intel PresentMon (MIT) kullanılır.", "en": "PieStrap is licensed under GPL-3.0. FPS measurement uses Intel PresentMon (MIT)."}
 }

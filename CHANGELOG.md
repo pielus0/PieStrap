@@ -2,6 +2,22 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.4.1] - 2026-12-28
+
+### Added
+
+- Preferred server region (Europe, Asia, or Americas) next to the launch profile on the home page.
+
+### Changed
+
+- When leaving a blocked server, familiar or lower-ping servers are preferred over random ones.
+- Faster server detection and switching.
+- Redesigned About page with version and project links.
+
+### Fixed
+
+- The country of a second server sharing the same IP address was never looked up.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added

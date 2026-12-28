@@ -124,6 +124,7 @@ public partial class MainWindow : Window
         _settings.GameFastFlagProfiles ??= new();
         _settings.GameSessions ??= new();
         _settings.ServerHistory ??= new();
+        RegionBox.SelectedIndex = Math.Max(0, Array.IndexOf(Regions, _settings.PreferredRegion ?? ""));
         // Geçmiş her açılışta yenilenir; kara listedeki sunucular korunur.
         _settings.ServerHistory.RemoveAll(s => !s.Blocked);
         _settings.GamePlaytimeSeconds ??= new(StringComparer.Ordinal);

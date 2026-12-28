@@ -298,6 +298,8 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <TextBlock Text="{DynamicResource UiText_13E9F8C058C9}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Servers_Region}" Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox x:Name="RegionBox" SelectionChanged="RegionBox_SelectionChanged" MinWidth="130" Margin="0,0,18,0" VerticalContentAlignment="Center"><ComboBoxItem Content="{DynamicResource Servers_RegionAny}"/><ComboBoxItem Content="{DynamicResource Servers_RegionEurope}"/><ComboBoxItem Content="{DynamicResource Servers_RegionAsia}"/><ComboBoxItem Content="{DynamicResource Servers_RegionAmerica}"/></ComboBox>
                                 <TextBlock Text="{DynamicResource UiText_D4EB0C708A98}" Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <ComboBox x:Name="FavoriteFlagProfileBox" MinWidth="210" MaxWidth="260" VerticalContentAlignment="Center"
                                           SelectionChanged="FavoriteFlagProfile_SelectionChanged" ToolTip="{DynamicResource UiText_7F9B6DD172DA}" />
@@ -931,12 +933,39 @@
                     </StackPanel>
                 </TabItem>                <TabItem Header="{DynamicResource UiText_21E8A8B67488}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}">
-                                <Run Text="{DynamicResource UiText_2C8D0B298162}" />
-                                <LineBreak /><LineBreak />
-                                <Run Text="{DynamicResource UiText_ADAFD1CE2252}" />
-                            </TextBlock>
+                        <StackPanel Margin="24" MaxWidth="760" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                                <Image Source="/PieStrap;component/Assets/PieStrap-Logo.png" Width="72" Height="72" Margin="0,0,16,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="PieStrap" FontSize="28" FontWeight="SemiBold"/>
+                                    <TextBlock Loaded="AboutVersion_Loaded" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{DynamicResource About_Tagline}" Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <WrapPanel Margin="0,0,0,8">
+                                <Button Content="{DynamicResource About_GitHub}" Tag="https://github.com/pielus0/PieStrap" Click="AboutLink_Click" Padding="16,8" Margin="0,0,10,10" Style="{StaticResource PrimaryButton}"/>
+                                <Button Content="{DynamicResource About_Releases}" Tag="https://github.com/pielus0/PieStrap/releases" Click="AboutLink_Click" Padding="16,8" Margin="0,0,10,10"/>
+                                <Button Content="{DynamicResource About_Issue}" Tag="https://github.com/pielus0/PieStrap/issues/new" Click="AboutLink_Click" Padding="16,8" Margin="0,0,10,10"/>
+                                <Button Content="{DynamicResource About_License}" Tag="https://github.com/pielus0/PieStrap/blob/main/LICENSE" Click="AboutLink_Click" Padding="16,8" Margin="0,0,10,10"/>
+                            </WrapPanel>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource About_Safety}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{DynamicResource UiText_ADAFD1CE2252}" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource About_Credits}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{DynamicResource About_CreditsText}" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource FlagCard}" Padding="18,16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource About_Legal}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{DynamicResource UiText_2C8D0B298162}" TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
