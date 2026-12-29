@@ -14,6 +14,15 @@ public static class RobloxLauncher
     /// </summary>
     public const string DesktopAppUri = "roblox-player:1+launchmode:app";
 
+    /// <summary>
+    /// Uygulamanın ana ekranını belli bir hesapla açan bağlantı. Bilet tek kullanımlıktır ve kısa sürede geçersiz olur;
+    /// günlüğe veya diske yazılmamalıdır. Beklenmeyen karakter içeren bilet reddedilir.
+    /// </summary>
+    public static string? AppUriForTicket(string? ticket, DateTimeOffset now) =>
+        ticket is { Length: > 0 and <= 6000 } && ticket.All(c => char.IsAsciiLetterOrDigit(c) || "-_.+/=~:".Contains(c))
+            ? $"{DesktopAppUri}+gameinfo:{Uri.EscapeDataString(ticket)}+launchtime:{now.ToUnixTimeMilliseconds()}"
+            : null;
+
     public static bool IsRobloxUri(string value) =>
         value.Length is > 0 and <= 8192 &&
         (value.StartsWith("roblox-player:", StringComparison.OrdinalIgnoreCase) ||

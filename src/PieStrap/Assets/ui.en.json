@@ -473,9 +473,9 @@
     "tr": "Oyun adını Discord'da göster (kapalıysa yalnızca 'Roblox' görünür)",
     "en": "Show the game name on Discord (otherwise only 'Roblox' is shown)"
   },
-  "UiText_6495E819253F": {
-    "tr": "Oyun adını ve simgesini göster (Roblox'un herkese açık API'lerine istek gönderir)",
-    "en": "Show game names and icons (sends requests to Roblox's public APIs)"
+  "FetchInfo_Check": {
+    "tr": "Oyun adlarını, simgelerini ve hesap avatarlarını göster (Roblox'un herkese açık API'lerine istek gönderir)",
+    "en": "Show game names, icons and account avatars (sends requests to Roblox's public APIs)"
   },
   "UiText_3B17C556BDA1": {
     "tr": "Oyun sayfası bağlantısı veya Place ID. Oyun Roblox tarafından katılırken yüklenir.",
@@ -573,10 +573,6 @@
     "tr": "Roblox varsayılanı açıktır. Kapatırsan Alt+Enter ile tam ekrana geçilmez.",
     "en": "Enabled by default in Roblox. When disabled, Alt+Enter won't switch to fullscreen."
   },
-  "UiText_D9F0A2DA3DFF": {
-    "tr": "Roblox'a yalnızca place numarası gönderilir; CDN alan adı Google veya Cloudflare DNS-over-HTTPS ile çözülür. Hesap bilgisi gönderilmez; sonuçlar bu bilgisayarda önbelleğe alınır.",
-    "en": "Only the place ID is sent to Roblox. The CDN hostname is resolved through Google or Cloudflare DNS-over-HTTPS. No account data is sent; results are cached on this device."
-  },
   "UiText_A1C2A81CEFF5": {
     "tr": "Roblox'u başlat",
     "en": "Launch Roblox"
@@ -612,10 +608,6 @@
   "UiText_51E6B45CACC0": {
     "tr": "Seçili adı sil",
     "en": "Remove selected name"
-  },
-  "UiText_35981808E52E": {
-    "tr": "Silmek için kayıtlı kullanıcı adını seç",
-    "en": "Select a saved username to remove it"
   },
   "UiText_A7CBA4E7C8BF": {
     "tr": "Son sunucuyu göster",
@@ -1315,20 +1307,20 @@
     "en": "Roblox update available"
   },
   "Status_DownloadPackageWithSize": {
-    "tr": "İndiriliyor ({0}/{1}): {2} - {3} / {4} MB",
-    "en": "Downloading ({0}/{1}): {2} - {3} / {4} MB"
+    "tr": "Roblox indiriliyor: {0} / {1} MB",
+    "en": "Downloading Roblox: {0} / {1} MB"
   },
   "Status_DownloadPackage": {
-    "tr": "İndiriliyor ({0}/{1}): {2}",
-    "en": "Downloading ({0}/{1}): {2}"
+    "tr": "Roblox indiriliyor ({0}/{1})",
+    "en": "Downloading Roblox ({0}/{1})"
   },
   "Status_RetryingPackage": {
-    "tr": "Bağlantı kesildi; yeniden deneniyor ({0}/{1}): {2}",
-    "en": "Connection interrupted; retrying ({0}/{1}): {2}"
+    "tr": "Bağlantı kesildi, yeniden deneniyor ({0}/{1})",
+    "en": "Connection interrupted, retrying ({0}/{1})"
   },
   "Status_ExtractPackage": {
-    "tr": "Açılıyor: {0}",
-    "en": "Extracting: {0}"
+    "tr": "Dosyalar yerleştiriliyor",
+    "en": "Putting files in place"
   },
   "Status_InstallComplete": {
     "tr": "Kurulum tamamlandı ({0})",
@@ -1794,10 +1786,6 @@
     "tr": "Oyna",
     "en": "Play"
   },
-  "Acc_Pick": {
-    "tr": "Önce bir kullanıcı adı ekleyip seç.",
-    "en": "Add and select a username first."
-  },
   "Acc_Busy": {
     "tr": "Başka bir işlem sürüyor; bitince tekrar Oyna'ya bas.",
     "en": "Another operation is running; press Play again when it finishes."
@@ -1906,21 +1894,19 @@
     "tr": "Roblox Studio",
     "en": "Roblox Studio"
   },
-  "LaunchMenu_Title": {
-    "tr": "BAŞLATMA SEÇENEKLERİ",
-    "en": "LAUNCH OPTIONS"
-  },
-  "LaunchMenu_Roblox": {
-    "tr": "Roblox'u başlat",
-    "en": "Launch Roblox"
-  },
+  "LaunchMenu_Hint": {"tr": "Son oyunlar ve Roblox Studio", "en": "Recent games and Roblox Studio"},
+  "LaunchMenu_Recent": {"tr": "Oynamaya devam et", "en": "Continue playing"},
+  "LaunchMenu_Create": {"tr": "Oyun yap", "en": "Create"},
+  "LaunchMenu_StudioHint": {"tr": "Kendi oyununu tasarla", "en": "Build your own game"},
+  "LaunchMenu_StudioGet": {"tr": "Roblox Studio'yu indir", "en": "Get Roblox Studio"},
+  "LaunchMenu_StudioGetHint": {"tr": "Roblox'un indirme sayfasını açar", "en": "Opens Roblox's download page"},
   "LaunchMenu_Studio": {
     "tr": "Roblox Studio'yu aç",
     "en": "Open Roblox Studio"
   },
-  "LaunchMenu_StudioDownload": {
-    "tr": "Roblox Studio'yu indir / güncelle",
-    "en": "Download / update Roblox Studio"
+  "LaunchMenu_StudioUpdate": {
+    "tr": "Roblox Studio'yu güncelle",
+    "en": "Update Roblox Studio"
   },
   "Favorite_AverageFps": {
     "tr": "Ortalama {0} FPS",
@@ -2118,10 +2104,6 @@
     "tr": "Hesap oturumu kaydedilemedi. PieStrap'i kapatıp tekrar dene.",
     "en": "Could not save the account session. Close PieStrap and try again."
   },
-  "Status_SelectAccountFirst": {
-    "tr": "Önce bir hesap ekleyip seç.",
-    "en": "Add and select an account first."
-  },
   "Prompt_RepairRoblox": {
     "tr": "Kurulu Roblox istemcisi silinip resmi sunuculardan baştan indirilecek. Ayarların ve FastFlag'lerin korunur.\n\nDevam edilsin mi?",
     "en": "The installed Roblox client will be deleted and re-downloaded from official servers. Your settings and FastFlags will be preserved.\n\nDo you want to continue?"
@@ -2146,6 +2128,16 @@
     "tr": "Sürüm Notları",
     "en": "Release Notes"
   },
+  "RobloxProgress_Checking": {"tr": "Roblox hazırlanıyor", "en": "Getting Roblox ready"},
+  "RobloxProgress_Downloading": {"tr": "Roblox indiriliyor", "en": "Downloading Roblox"},
+  "RobloxProgress_Installing": {"tr": "Roblox kuruluyor", "en": "Installing Roblox"},
+  "RobloxProgress_Opening": {"tr": "Roblox açılıyor", "en": "Opening Roblox"},
+  "RobloxProgress_OpeningHint": {"tr": "Oyun penceresi bekleniyor", "en": "Waiting for the game window"},
+  "RobloxProgress_Percent": {"tr": "%{0}", "en": "{0}%"},
+  "RobloxProgress_Size": {"tr": "{0} / {1} MB", "en": "{0} of {1} MB"},
+  "RobloxProgress_MinutesLeft": {"tr": "yaklaşık {0} dk kaldı", "en": "about {0} min left"},
+  "RobloxProgress_SecondsLeft": {"tr": "yaklaşık {0} sn kaldı", "en": "about {0} sec left"},
+  "RobloxProgress_AlmostDone": {"tr": "bitmek üzere", "en": "almost done"},
   "AppUpdate_Preparing": {"tr": "Güncelleme alınıyor", "en": "Getting the update"},
   "AppUpdate_Opening": {"tr": "Kurulum açılıyor", "en": "Opening setup"},
   "AppUpdate_Cancel": {"tr": "Vazgeç", "en": "Cancel"},
@@ -2417,5 +2409,12 @@
   "Wallpaper_Hint": {"tr": "Kendi resmini, GIF'ini veya videonu koy. Videolar sessiz oynar.", "en": "Use your own picture, GIF or video. Videos play without sound."},
   "Wallpaper_Choose": {"tr": "Resim, GIF veya video seç", "en": "Choose a picture, GIF or video"},
   "Wallpaper_Remove": {"tr": "Arka planı kaldır", "en": "Remove background"},
-  "Wallpaper_Files": {"tr": "Resim, GIF ve videolar", "en": "Pictures, GIFs and videos"}
+  "Wallpaper_Files": {"tr": "Resim, GIF ve videolar", "en": "Pictures, GIFs and videos"},
+  "Acc_Select": {"tr": "Seç", "en": "Select"},
+  "Acc_Opening": {"tr": "Roblox {0} hesabıyla açılıyor...", "en": "Opening Roblox as {0}..."},
+  "Acc_SignedOut": {"tr": "{0} oturumu kapanmış. Açılan pencerede giriş yap; Roblox kendiliğinden açılır.", "en": "{0} is signed out. Sign in in the window that opened and Roblox will start by itself."},
+  "Acc_UseSite": {"tr": "Roblox doğrudan {0} hesabıyla açılamadı. Açılan pencerede bir oyunun sayfasından Oyna'ya bas.", "en": "Roblox could not be opened directly as {0}. In the window that opened, press Play on a game's page."},
+  "Acc_Selected": {"tr": "Seçili hesap", "en": "Selected account"},
+  "Acc_RemoveAsk": {"tr": "{0} kaldırılsın mı? Bu bilgisayardaki oturumu da silinir.", "en": "Remove {0}? Its session on this computer will be deleted too."},
+  "FetchInfo_Hint": {"tr": "Roblox'a yalnızca oyunun place numarası ve avatar resimleri için kaydettiğin kullanıcı adları gönderilir; şifre veya çerez gönderilmez. Resim sunucusunun adresi Google veya Cloudflare DNS-over-HTTPS ile bulunur, sonuçlar bu bilgisayarda saklanır.", "en": "Only the game's place ID and, for avatar pictures, the usernames you saved are sent to Roblox. No password or cookie is sent. The image server's address is resolved through Google or Cloudflare DNS-over-HTTPS, and results are stored on this device."}
 }

@@ -238,60 +238,32 @@
                 </Button>
                 <Button x:Name="LaunchOptionsButton" Grid.Row="0" Grid.Column="1" Width="46" Height="84" Margin="0,0,10,0"
                         Padding="0" FontSize="20" Style="{StaticResource PrimaryButton}" Click="LaunchOptions_Click"
-                        ToolTip="{DynamicResource RobloxStudio_Open}"><TextBlock Text="▾" HorizontalAlignment="Center" /></Button>
+                        ToolTip="{DynamicResource LaunchMenu_Hint}" AutomationProperties.Name="{DynamicResource LaunchMenu_Hint}">
+                    <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" FontWeight="Normal" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform><RotateTransform x:Name="LaunchArrowTurn" /></TextBlock.RenderTransform>
+                    </TextBlock>
+                </Button>
                 <Popup x:Name="LaunchOptionsPopup" Grid.Row="0" Grid.Column="1"
                        PlacementTarget="{Binding ElementName=LaunchOptionsButton}" Placement="Bottom"
-                       HorizontalOffset="-234" VerticalOffset="8" StaysOpen="False"
-                       AllowsTransparency="True" PopupAnimation="Fade">
-                    <Border Width="278" Background="{DynamicResource SubCardBrush}"
-                            BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1"
-                            CornerRadius="{DynamicResource CardRadius}" Padding="9">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="5" Opacity="0.35" />
-                        </Border.Effect>
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource LaunchMenu_Title}" FontSize="10" FontWeight="Bold"
-                                       Foreground="{DynamicResource TextMuted}" Margin="7,3,7,8" />
-                            <Button Style="{StaticResource SectionButton}" Padding="12,9" Margin="0,0,0,5"
-                                    Click="Launch_Click">
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="▶" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{DynamicResource LaunchMenu_Roblox}" VerticalAlignment="Center" />
-                                </Grid>
-                            </Button>
-                            <Button Style="{StaticResource SectionButton}" Padding="12,9" Margin="0,0,0,5"
-                                    Click="LaunchStudio_Click">
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="▣" FontSize="15" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{DynamicResource LaunchMenu_Studio}" VerticalAlignment="Center" />
-                                </Grid>
-                            </Button>
-                            <Button Style="{StaticResource LinkButton}" HorizontalContentAlignment="Left"
-                                    Padding="12,8" Margin="0,2,0,0" Click="DownloadStudio_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="↓" FontSize="15" Foreground="{DynamicResource TextMuted}" Margin="0,0,12,0" />
-                                    <TextBlock Text="{DynamicResource LaunchMenu_StudioDownload}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Border>
+                       HorizontalOffset="-292" VerticalOffset="-2" StaysOpen="False" AllowsTransparency="True">
+                    <!-- Kenar boşluğu gölge içindir. -->
+                    <Grid x:Name="LaunchMenuCard" Width="320" Margin="18,10,18,28" RenderTransformOrigin="0.93,0"
+                          KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle">
+                        <Grid.RenderTransform><ScaleTransform x:Name="LaunchMenuScale" /></Grid.RenderTransform>
+                        <!-- Gölge ayrı katmanda: yazıları bulanıklaştırmaz. -->
+                        <Border Background="{DynamicResource CardSolidBrush}" CornerRadius="{DynamicResource CardRadius}">
+                            <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.45" /></Border.Effect>
+                        </Border>
+                        <Border Background="{DynamicResource CardSolidBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1"
+                                CornerRadius="{DynamicResource CardRadius}" Padding="10">
+                            <StackPanel x:Name="LaunchMenuItems" />
+                        </Border>
+                    </Grid>
                 </Popup>
                 <Button x:Name="KillRobloxButton" Grid.Row="0" Grid.Column="2" Content="{DynamicResource UiText_5C9E5759AB15}"
                         ToolTip="{DynamicResource UiText_F6F4ED753CFF}" IsEnabled="False"
                         VerticalAlignment="Center" Click="KillRoblox_Click" />
-                <StackPanel x:Name="OperationPanel" Grid.Row="0" Grid.ColumnSpan="2" Visibility="Collapsed">
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock x:Name="ProgressStatusText" Text="{DynamicResource UiText_074E464DC790}" FontWeight="SemiBold" />
-                            <TextBlock x:Name="ProgressPercentText" Text="0%" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,8" />
-                        </StackPanel>
-                        <Button x:Name="CancelOperationButton" Grid.Column="1" Content="{DynamicResource UiText_72278748133A}" Click="CancelOperation_Click" VerticalAlignment="Center" />
-                    </Grid>
-                    <ProgressBar x:Name="HomeProgressBar" Height="8" Minimum="0" Maximum="100" />
-                </StackPanel>
+                <local:RobloxProgressView x:Name="OperationPanel" Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,10,0" Visibility="Collapsed" />
                 <TextBlock x:Name="HomeStatusText" Grid.Row="1" Visibility="Collapsed" TextWrapping="Wrap"
                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,10,110,0" FontSize="12"
                            Foreground="{DynamicResource TextMuted}" />
@@ -476,14 +448,7 @@
                                     <TextBlock Text="{DynamicResource UiText_B59E5AEE95C9}" Style="{StaticResource CardHint}" />
                                     <CheckBox x:Name="SaveAccountNamesCheck" Content="{DynamicResource UiText_A50FFD433308}" Checked="SaveAccountNames_Changed" Unchecked="SaveAccountNames_Changed" />
                                     <StackPanel x:Name="AccountProfilesPanel" Visibility="Collapsed">
-                                        <Button Content="{DynamicResource Acc_Add}" HorizontalAlignment="Left" Margin="0,4,0,10" Click="AddAccount_Click" />
-                                        <TextBlock Text="{DynamicResource UiText_35981808E52E}" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <ComboBox x:Name="AccountNamesBox" VerticalContentAlignment="Center" />
-                                            <Button Grid.Column="1" Content="{DynamicResource Acc_Open}" Click="OpenWithAccount_Click" Margin="8,0,0,0" />
-                                            <Button Grid.Column="2" Content="{DynamicResource UiText_51E6B45CACC0}" Click="RemoveAccountName_Click" Margin="8,0,0,0" />
-                                        </Grid>
+                                        <WrapPanel x:Name="AccountCards" Margin="0,10,-12,0" />
                                         <TextBlock Text="{DynamicResource UiText_4C1ECB3825F9}" Foreground="{DynamicResource TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
                                     </StackPanel>
                                 </StackPanel>
@@ -1029,52 +994,27 @@
                                     <ComboBox x:Name="MusicSourceBox" SelectedValuePath="Tag"
                                               SelectionChanged="MusicSourceBox_SelectionChanged"
                                               Width="220" HorizontalAlignment="Left" Margin="0,7,0,5">
-                                        <ComboBoxItem Tag="Spotify">
+                                        <ComboBoxItem Tag="Spotify" AutomationProperties.Name="Spotify">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="#1DB954" Margin="0,0,8,0">
-                                                    <Canvas Width="18" Height="18">
-                                                        <Path Data="M2,5.5 C5.5,4 12.5,4.5 16,6.5" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" />
-                                                        <Path Data="M3,9 C6.5,7.7 11.5,8.2 15,9.8" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round" />
-                                                        <Path Data="M4,12.3 C7,11.4 10.7,11.8 13.5,13" Stroke="White" StrokeThickness="1.5" StrokeStartLineCap="Round" />
-                                                    </Canvas>
-                                                </Border>
+                                                <local:MusicAppIcon App="Spotify" Width="24" Height="24" Margin="0,0,10,0" />
                                                 <TextBlock Text="Spotify" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </ComboBoxItem>
-                                        <ComboBoxItem Tag="AppleMusic">
+                                        <ComboBoxItem Tag="AppleMusic" AutomationProperties.Name="Apple Music">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="#D94B9B" Margin="0,0,8,0">
-                                                    <Canvas Width="18" Height="18">
-                                                        <Path Data="M7,4 L16,2 L16,12 M7,4 L7,14 M7,4 L16,2" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                        <Path Data="M7,4 L16,2 L16,7 L7,9 Z" Fill="White" />
-                                                        <Ellipse Canvas.Left="3" Canvas.Top="12" Width="5" Height="4" Fill="White" />
-                                                        <Ellipse Canvas.Left="12" Canvas.Top="10" Width="5" Height="4" Fill="White" />
-                                                    </Canvas>
-                                                </Border>
+                                                <local:MusicAppIcon App="AppleMusic" Width="24" Height="24" Margin="0,0,10,0" />
                                                 <TextBlock Text="Apple Music" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </ComboBoxItem>
-                                        <ComboBoxItem Tag="SoundCloud">
+                                        <ComboBoxItem Tag="SoundCloud" AutomationProperties.Name="SoundCloud">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="#FF6A00" Margin="0,0,8,0">
-                                                    <Canvas Width="18" Height="18">
-                                                        <Path Data="M3,13 C1.5,13 1.5,10.5 3.2,10 C3.5,7.2 7.3,6.1 9,8.4 C11,6.7 15,7.3 15,10 C17.5,10 17.5,13 15.5,13 Z" Fill="White" />
-                                                        <Rectangle Canvas.Left="2" Canvas.Top="9" Width="1.2" Height="5" Fill="#FF6A00" />
-                                                        <Rectangle Canvas.Left="4" Canvas.Top="8" Width="1.2" Height="6" Fill="#FF6A00" />
-                                                        <Rectangle Canvas.Left="6" Canvas.Top="9" Width="1.2" Height="5" Fill="#FF6A00" />
-                                                    </Canvas>
-                                                </Border>
+                                                <local:MusicAppIcon App="SoundCloud" Width="24" Height="24" Margin="0,0,10,0" />
                                                 <TextBlock Text="SoundCloud" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </ComboBoxItem>
-                                        <ComboBoxItem Tag="YouTubeMusic">
+                                        <ComboBoxItem Tag="YouTubeMusic" AutomationProperties.Name="YouTube Music">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="24" Height="24" CornerRadius="6" Background="#282828" Margin="0,0,8,0">
-                                                    <Canvas Width="18" Height="18">
-                                                        <Ellipse Canvas.Left="2" Canvas.Top="2" Width="14" Height="14" Stroke="#FF3D3D" StrokeThickness="1.7" />
-                                                        <Path Data="M7,5.5 L13,9 L7,12.5 Z" Fill="#FF3D3D" />
-                                                    </Canvas>
-                                                </Border>
+                                                <local:MusicAppIcon App="YouTubeMusic" Width="24" Height="24" Margin="0,0,10,0" />
                                                 <TextBlock Text="YouTube Music" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </ComboBoxItem>
@@ -1363,8 +1303,8 @@
                             </Border>
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
-                                    <CheckBox x:Name="FetchGameInfoCheck" Content="{DynamicResource UiText_6495E819253F}" Checked="FetchGameInfoCheck_Changed" Unchecked="FetchGameInfoCheck_Changed" />
-                                    <TextBlock Text="{DynamicResource UiText_D9F0A2DA3DFF}" Style="{StaticResource CheckHint}" />
+                                    <CheckBox x:Name="FetchGameInfoCheck" Content="{DynamicResource FetchInfo_Check}" Checked="FetchGameInfoCheck_Changed" Unchecked="FetchGameInfoCheck_Changed" />
+                                    <TextBlock Text="{DynamicResource FetchInfo_Hint}" Style="{StaticResource CheckHint}" />
                                     <CheckBox x:Name="AutoRestartCheck" Content="{DynamicResource UiText_36B4B26201C1}" Checked="AutoRestartCheck_Changed" Unchecked="AutoRestartCheck_Changed" Margin="0,0,0,10" />
                                     <CheckBox x:Name="EnableNotificationsCheck" Content="{DynamicResource UiText_AE2E54533A3B}"
                                     Checked="EnableNotificationsCheck_Changed" Unchecked="EnableNotificationsCheck_Changed" />

@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using PieStrap.Models;
 using PieStrap.Services;
@@ -298,6 +297,9 @@ public partial class MainWindow
             unblock.Click += (_, _) => { server.Blocked = false; SaveSettingsNow(); RefreshServersPage(); };
             W.DockPanel.SetDock(unblock, W.Dock.Right);
             row.Children.Add(unblock);
+            var flag = CountryFlag.Create(server.Country);
+            W.DockPanel.SetDock(flag, W.Dock.Left);
+            row.Children.Add(flag);
             var info = new W.StackPanel();
             info.Children.Add(ProfileFpsPanel.Text(new GameInfoService(AppHttp.Shared).GetCached(server.PlaceId)?.Name ?? server.PlaceId, 14, null, true));
             info.Children.Add(ProfileFpsPanel.Text((ServerRegionService.GetCountryName(server.Country) ?? UiLocalization.TranslateKey("Servers_Unknown")) +
@@ -361,20 +363,7 @@ public partial class MainWindow
                             : System.Windows.GridLength.Auto,
                     });
 
-                if (server.Country is { Length: 2 } code)
-                    grid.Children.Add(new W.Image
-                    {
-                        // Windows bayrak emojisi göstermediği için resim kullanılır.
-                        Source = new BitmapImage(new Uri($"https://flagcdn.com/w80/{code.ToLowerInvariant()}.png")),
-                        Width = 40, VerticalAlignment = System.Windows.VerticalAlignment.Center,
-                        HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
-                    });
-                else
-                {
-                    var unknown = Label("🌐", 24);
-                    unknown.VerticalAlignment = System.Windows.VerticalAlignment.Center;
-                    grid.Children.Add(unknown);
-                }
+                grid.Children.Add(CountryFlag.Create(server.Country));
 
                 var info = new W.StackPanel();
                 var country = ServerRegionService.GetCountryName(server.Country) ?? UiLocalization.TranslateKey("Servers_Unknown");

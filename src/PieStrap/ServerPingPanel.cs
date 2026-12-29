@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Media.Imaging;
 using PieStrap.Services;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using W = System.Windows.Controls;
@@ -32,11 +31,7 @@ public static class ServerPingPanel
         foreach (var result in results)
         {
             var row = new W.DockPanel();
-            var flag = new W.Image
-            {
-                Source = new BitmapImage(new Uri($"https://flagcdn.com/w80/{result.Country.ToLowerInvariant()}.png")),
-                Width = 40, Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center,
-            };
+            var flag = CountryFlag.Create(result.Country);
             W.DockPanel.SetDock(flag, W.Dock.Left);
             row.Children.Add(flag);
 

@@ -9,7 +9,9 @@ using PieStrap.Services;
 
 namespace PieStrap.Services;
 
-public sealed record InstallProgress(string Status, double Percent);
+public enum InstallPhase { Checking, Downloading, Installing }
+
+public sealed record InstallProgress(string Status, double Percent, InstallPhase Phase = InstallPhase.Checking, long DoneBytes = 0, long TotalBytes = 0);
 
 /// <summary>
 /// Resmi Roblox istemcisini yalnızca Roblox'un kendi sunucularından indirir ve doğrular.
@@ -71,6 +73,9 @@ public sealed class RobloxVersionService
         : name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? PackageKind.UnknownArchive
         : PackageKind.NonArchive;
 
+    /// <summary>İlerlemenin indirmeye ayrılan payı; kalanı paketlerin açılmasıdır.</summary>
+    private const double DownloadShare = 90;
+
     private const string SkippedFileName = ".skipped-packages";
     private readonly string _installLockPath;
 
@@ -91,7 +96,8 @@ public sealed class RobloxVersionService
         IProgress<InstallProgress>? progress = null, CancellationToken ct = default)
     {
         await using var installLock = await AcquireInstallLockAsync(ct);
-        return await EnsureLatestInstalledCoreAsync(progress, ct);
+        // Paketleri açmak ve doğrulamak arayüzü dondurmasın.
+        return await Task.Run(() => EnsureLatestInstalledCoreAsync(progress, ct), ct);
     }
 
     private async Task<FileStream> AcquireInstallLockAsync(CancellationToken ct)
@@ -225,16 +231,16 @@ public sealed class RobloxVersionService
                                 clock.Restart();
                                 var doneCount = Volatile.Read(ref completed);
                                 var pct = totalBytes > 0
-                                    ? Math.Min(80, currentBytes * 80.0 / totalBytes)
-                                    : doneCount * 80.0 / Math.Max(1, knownPackages.Count);
+                                    ? Math.Min(DownloadShare, currentBytes * DownloadShare / totalBytes)
+                                    : doneCount * DownloadShare / Math.Max(1, knownPackages.Count);
                                 var text = totalBytes > 0
-                                    ? UiLocalization.FormatKey("Status_DownloadPackageWithSize", doneCount, knownPackages.Count, pkg.Name, currentBytes / 1048576, totalBytes / 1048576)
-                                    : UiLocalization.FormatKey("Status_DownloadPackage", doneCount, knownPackages.Count, pkg.Name);
-                                progress?.Report(new InstallProgress(text, pct));
+                                    ? UiLocalization.FormatKey("Status_DownloadPackageWithSize", currentBytes / 1048576, totalBytes / 1048576)
+                                    : UiLocalization.FormatKey("Status_DownloadPackage", doneCount, knownPackages.Count);
+                                progress?.Report(new InstallProgress(text, pct, InstallPhase.Downloading, currentBytes, totalBytes));
                             }
                         }, progress, () => totalBytes > 0
-                            ? Math.Min(80, Interlocked.Read(ref downloaded) * 80.0 / totalBytes)
-                            : Volatile.Read(ref completed) * 80.0 / Math.Max(1, knownPackages.Count));
+                            ? Math.Min(DownloadShare, Interlocked.Read(ref downloaded) * DownloadShare / totalBytes)
+                            : Volatile.Read(ref completed) * DownloadShare / Math.Max(1, knownPackages.Count));
                     }
                     else
                     {
@@ -250,8 +256,8 @@ public sealed class RobloxVersionService
             {
                 ct.ThrowIfCancellationRequested();
                 var zipPath = Path.Combine(tmp, pkg.Name);
-                var pct = 80 + 19.0 * completed / Math.Max(1, knownPackages.Count);
-                progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_ExtractPackage", pkg.Name), pct));
+                var pct = DownloadShare + (99 - DownloadShare) * completed / Math.Max(1, knownPackages.Count);
+                progress?.Report(new InstallProgress(UiLocalization.TranslateKey("Status_ExtractPackage"), pct, InstallPhase.Installing));
                 ExtractZip(zipPath, Path.Combine(dir, pkg.SubDir.Replace('\\', Path.DirectorySeparatorChar)));
                 Interlocked.Increment(ref completed);
             }
@@ -274,7 +280,7 @@ public sealed class RobloxVersionService
         // WebView2 kurulumu başarısız olursa indirilen istemci silinmez; bir sonraki başlatmada yalnızca bu adım yeniden denenir.
         await EnsureWebView2RuntimeAsync(dir, progress, ct);
 
-        progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_InstallComplete", info.Version), 100));
+        progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_InstallComplete", info.Version), 100, InstallPhase.Installing));
         try { Directory.Delete(tmp, recursive: true); } catch { /* cache cleanup is best-effort */ }
         CleanupOldVersions(guid);
         return exe;
@@ -292,7 +298,7 @@ public sealed class RobloxVersionService
         // MD5 yalnızca indirmenin bozulmadığını gösterir; çalıştırmadan önce Microsoft imzası da doğrulanır.
         AuthenticodeVerifier.EnsureMicrosoftSigned(installer);
 
-        progress?.Report(new InstallProgress("WebView2 Runtime kuruluyor…", 99));
+        progress?.Report(new InstallProgress("WebView2 Runtime kuruluyor…", 99, InstallPhase.Installing));
         var startInfo = new ProcessStartInfo(installer)
         {
             UseShellExecute = false,
@@ -431,8 +437,8 @@ public sealed class RobloxVersionService
                 if (File.Exists(partialPath)) File.Delete(partialPath);
                 AppLog.Write($"Paket indirme denemesi {attempt}/{maxAttempts} başarısız: {packageName}", ex);
                 progress?.Report(new InstallProgress(
-                    UiLocalization.FormatKey("Status_RetryingPackage", attempt + 1, maxAttempts, packageName),
-                    currentPercent?.Invoke() ?? 0));
+                    UiLocalization.FormatKey("Status_RetryingPackage", attempt + 1, maxAttempts),
+                    currentPercent?.Invoke() ?? 0, InstallPhase.Downloading));
                 await Task.Delay(TimeSpan.FromMilliseconds(500 * Math.Pow(2, attempt - 1)), ct);
             }
             catch

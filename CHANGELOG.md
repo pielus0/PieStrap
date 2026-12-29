@@ -2,6 +2,22 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.7.1] - 2026-12-29
+
+### Changed
+
+- Downloading, installing and opening Roblox has a new progress card in your design's colors. It shows a smooth bar, how much is downloaded and about how long is left, instead of file names.
+- The menu next to the launch button has a new look and lists the last three games you played, so you can jump back in. It shows Roblox Studio options based on whether Studio is installed.
+- Saved accounts are cards with the avatar, the name and a Select button, instead of a drop-down list. Play opens the Roblox app signed in to that account instead of the website. Removing an account asks first.
+- After you play with a saved account, the launch button on Home opens that account too.
+- Spotify, Apple Music, SoundCloud and YouTube Music show their real logos. The logo also appears on the music overlay and the song notification.
+- The small window that opens when you press Play on the Roblox website uses the same card and your design's background.
+
+### Fixed
+
+- Blocked servers on the Servers page had no country flags.
+- PieStrap could freeze for a moment while Roblox files were being unpacked.
+
 ## [0.7.0] - 2026-12-29
 
 ### Added

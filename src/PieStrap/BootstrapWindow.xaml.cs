@@ -32,6 +32,15 @@ public partial class BootstrapWindow : Window
                 : UiLocalization.FormatKey("Status_SettingsBackupCreated", settingsService.LoadWarningBackupPath ?? string.Empty);
         App.ApplyAppearance(_settings);
         InitializeComponent();
+        TitleBar.AttachBorderless(this);
+        Progress.CancelRequested += Cancel;
+        // Yalnızca çizilen sahneler: büyük bir video oyunun açılışını yavaşlatmasın.
+        if (App.Design is { Scene.Length: > 0, Image.Length: 0 })
+        {
+            Wallpaper.Show(App.Design, null);
+            Wallpaper.Playing = SystemParameters.ClientAreaAnimation && System.Windows.Media.RenderCapability.Tier >> 16 > 0;
+            Closed += (_, _) => Wallpaper.Clear();
+        }
         _uri = uri;
         if (_settingsWarning is not null) { ErrorText.Text = _settingsWarning; ErrorText.Visibility = Visibility.Visible; }
     }
@@ -41,16 +50,17 @@ public partial class BootstrapWindow : Window
         if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e)
+    private void Cancel()
     {
         if (_failed) { Close(); return; }
-        StatusText.Text = UiLocalization.Translate("Durduruluyor…");
-        CancelButton.IsEnabled = false;
+        Progress.Stopping();
         _cts.Cancel();
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        Progress.Start();
+        var finished = false;
         try
         {
             var settings = _settings;
@@ -58,11 +68,11 @@ public partial class BootstrapWindow : Window
             var service = new RobloxVersionService(AppHttp.Shared, AppPaths.ResolveInstallRoot(settings.InstallDir));
             var progress = new Progress<InstallProgress>(p =>
             {
-                StatusText.Text = UiLocalization.Translate(p.Status);
-                Bar.Value = p.Percent;
+                if (!finished) Progress.Report(p);
             });
 
             var robloxExe = await service.EnsureLatestInstalledAsync(progress, _cts.Token);
+            finished = true;
             await using var launchLock = await RobloxLaunchLockService.AcquireAsync(_cts.Token);
 
             if (settings.ApplyFastFlagsOnLaunch)
@@ -84,12 +94,12 @@ public partial class BootstrapWindow : Window
 
             if (settings.AutoRestartOnCrash)
             {
-                StatusText.Text = UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılacak...");
-                await RobloxLauncher.StartWithCrashRecoveryAsync(robloxExe, _uri, status => StatusText.Text = UiLocalization.Translate(status), _cts.Token);
+                Progress.Opening(UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılacak..."));
+                await RobloxLauncher.StartWithCrashRecoveryAsync(robloxExe, _uri, status => Progress.SetDetail(UiLocalization.Translate(status)), _cts.Token);
             }
             else
             {
-                StatusText.Text = UiLocalization.Translate("Roblox açılıyor...");
+                Progress.Opening();
                 await RobloxLauncher.StartAndWaitForMainWindowAsync(robloxExe, _uri, _cts.Token);
             }
             ReturnToLauncher();
@@ -102,11 +112,8 @@ public partial class BootstrapWindow : Window
         {
             AppLog.Write("Bootstrap launch failed", ex);
             _failed = true;
-            StatusText.Text = UiLocalization.Translate("Roblox başlatılamadı.");
-            ErrorText.Text = UiLocalization.Translate(ex.Message);
-            ErrorText.Visibility = Visibility.Visible;
-            CancelButton.Content = UiLocalization.Translate("Kapat");
-            CancelButton.IsEnabled = true;
+            finished = true;
+            Progress.Fail(UiLocalization.Translate("Roblox başlatılamadı."), UiLocalization.Translate(ex.Message));
         }
     }
 

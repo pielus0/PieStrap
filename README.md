@@ -108,8 +108,8 @@ PieStrap does not bundle any of these. Use one at a time. Bypassing blocks may c
 PieStrap is not affiliated with Roblox Corporation. It does not inject code into the client or tamper with anti-cheat. Mods change local content files, and FastFlags are limited to Roblox's allowlist.
 
 - At startup it asks GitHub whether a newer version exists.
-- Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it.
-- Game names and icons are requested from Roblox using the public place ID.
+- Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. To open the app with that account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to Roblox. The ticket is not saved.
+- Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings.
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
 - Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.
 - FPS is read from Windows frame events through the bundled PresentMon.

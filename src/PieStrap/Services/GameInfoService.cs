@@ -237,12 +237,12 @@ public sealed class GameInfoService
         id.Length is > 0 and <= 20 && id.All(char.IsAsciiDigit);
 
     // Simge adresi yalnızca Roblox'un CDN alan adlarından kabul edilir.
-    private static bool IsTrustedImageUrl(string url) =>
+    internal static bool IsTrustedImageUrl(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) &&
         u.Scheme == Uri.UriSchemeHttps &&
         u.Host.EndsWith(".rbxcdn.com", StringComparison.OrdinalIgnoreCase);
 
-    private static async Task<byte[]> DownloadIconAsync(Uri uri, CancellationToken ct)
+    internal static async Task<byte[]> DownloadIconAsync(Uri uri, CancellationToken ct)
     {
         using var response = await CdnClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
         response.EnsureSuccessStatusCode();
@@ -338,7 +338,7 @@ public sealed class GameInfoService
         throw new HttpRequestException("CDN adresi Google/Cloudflare DNS-over-HTTPS ile çözümlenemedi.", lastError);
     }
 
-    private static async Task WriteBytesAtomicallyAsync(string path, byte[] bytes, CancellationToken ct)
+    internal static async Task WriteBytesAtomicallyAsync(string path, byte[] bytes, CancellationToken ct)
     {
         var tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try

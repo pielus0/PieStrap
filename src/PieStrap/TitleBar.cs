@@ -24,6 +24,15 @@ internal static class TitleBar
         window.SourceInitialized += (_, _) => Apply(window);
     }
 
+    /// <summary>Kendi çubuğu olmayan pencerenin köşelerini Windows 11'de yuvarlatır.</summary>
+    internal static void AttachBorderless(Window window) => window.SourceInitialized += (_, _) =>
+    {
+        const int cornerPreference = 33, round = 2;
+        try { Set(new WindowInteropHelper(window).Handle, cornerPreference, round); }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+    };
+
     /// <summary>Tema değişince açık olan bütün pencereleri yeniler.</summary>
     internal static void RefreshAll()
     {

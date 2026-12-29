@@ -1056,7 +1056,7 @@ public partial class MainWindow
             progress.Percent <= 0 || progress.Percent >= 100)
             return;
 
-        var phase = progress.Percent < 80 ? "download" : "install";
+        var phase = progress.Phase == InstallPhase.Downloading ? "download" : "install";
         var percentBucket = Math.Clamp((int)progress.Percent / 10, 0, 9);
         var now = DateTime.UtcNow;
         var phaseChanged = !string.Equals(_lastDiscordInstallPhase, phase, StringComparison.Ordinal);

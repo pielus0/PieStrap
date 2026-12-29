@@ -22,6 +22,10 @@ public partial class MusicToastWindow : Window
         HeaderText.Text = $"{track.SourceApp.ToUpperInvariant()} · {UiLocalization.Translate("ŞİMDİ ÇALIYOR")}";
         TitleText.Text = track.Title;
         ArtistText.Text = string.IsNullOrWhiteSpace(track.Artist) ? track.SourceApp : track.Artist;
+        // Kapak resmi yoksa yerinde uygulamanın logosu durur; varsa logo başlığın yanına geçer.
+        AppIcon.App = HeaderIcon.App = track.SourceApp;
+        AppIcon.Visibility = Visibility.Visible;
+        ArtworkPlaceholder.Visibility = Visibility.Collapsed;
         SetArtwork(track.Artwork);
         StartAutoDismiss();
     }
@@ -74,11 +78,12 @@ public partial class MusicToastWindow : Window
             bitmap.Freeze();
             ArtworkImage.Source = bitmap;
             ArtworkImage.Visibility = Visibility.Visible;
-            ArtworkPlaceholder.Visibility = Visibility.Collapsed;
+            AppIcon.Visibility = Visibility.Collapsed;
+            HeaderIcon.Visibility = Visibility.Visible;
         }
         catch
         {
-            // Keep the music-note placeholder when artwork is not a supported image.
+            // Keep the app logo when artwork is not a supported image.
         }
     }
 }

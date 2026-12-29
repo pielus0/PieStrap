@@ -40,6 +40,8 @@ public partial class MainWindow : Window
         UiLocalization.SetLanguage(_settings.Language);
         App.ApplyAppearance(_settings);
         InitializeComponent();
+        OperationPanel.CancelRequested += CancelOperation;
+        InitLaunchMenu();
         StartServerTracking();
         _windowsNotifications.ConfigureTrayActions(
             () => Dispatcher.BeginInvoke(new Action(ShowFromTray)),
@@ -207,19 +209,9 @@ public partial class MainWindow : Window
         catch (Exception ex) { ShowError("Ayarlar kaydedilemedi", "Ayar kaydı", ex); }
     }
 
-    private void ShowProgress(double percent)
-    {
-        OperationPanel.Visibility = Visibility.Visible;
-        LaunchButton.Visibility = Visibility.Collapsed;
-        LaunchOptionsButton.Visibility = Visibility.Collapsed;
-        RefreshHomeStatus();
-        ProgressPercentText.Text = $"{Math.Clamp((int)percent, 0, 100)}%";
-        HomeProgressBar.Value = Math.Clamp(percent, 0, 100);
-    }
-
     private void HideProgress()
     {
-        OperationPanel.Visibility = Visibility.Collapsed;
+        OperationPanel.Hide();
         LaunchButton.Visibility = Visibility.Visible;
         LaunchOptionsButton.Visibility = Visibility.Visible;
         RefreshHomeStatus();
@@ -237,13 +229,12 @@ public partial class MainWindow : Window
     {
         LaunchButton.IsEnabled = !busy;
         LaunchOptionsButton.IsEnabled = !busy;
-        UpdateButton.IsEnabled = !busy;
+        if (busy) UpdateButton.Visibility = Visibility.Collapsed; // bitince RefreshInstalledVersion gerekirse geri getirir
         InstallButton.IsEnabled = !busy;
         RepairButton.IsEnabled = !busy;
-        CancelOperationButton.IsEnabled = busy;
         if (busy)
         {
-            OperationPanel.Visibility = Visibility.Visible;
+            OperationPanel.Start();
             LaunchButton.Visibility = Visibility.Collapsed;
             LaunchOptionsButton.Visibility = Visibility.Collapsed;
             RefreshHomeStatus();
@@ -279,7 +270,11 @@ public partial class MainWindow : Window
 
         _settings.SaveAccountNames = enableSaving;
         if (!_settings.SaveAccountNames)
+        {
             _settings.SavedAccountNames.Clear();
+            _settings.SelectedAccountName = null;
+            _avatarTried.Clear();
+        }
         RefreshAccountProfilesUi();
         SaveSettingsNow();
         if (!enableSaving) await DeleteAccountSessionAsync(AccountSessions.Root);
@@ -288,17 +283,18 @@ public partial class MainWindow : Window
     private void RefreshAccountProfilesUi()
     {
         AccountProfilesPanel.Visibility = _settings.SaveAccountNames ? Visibility.Visible : Visibility.Collapsed;
-        AccountNamesBox.Items.Clear();
-        foreach (var name in _settings.SavedAccountNames)
-            AccountNamesBox.Items.Add(name);
-        if (AccountNamesBox.Items.Count > 0 && AccountNamesBox.SelectedIndex < 0)
-            AccountNamesBox.SelectedIndex = 0;
+        BuildAccountCards();
+        if (PageAccounts.IsSelected) _ = RefreshAvatarsAsync();
     }
 
-    private async void RemoveAccountName_Click(object sender, RoutedEventArgs e)
+    private async Task RemoveAccountAsync(string name)
     {
-        if (AccountNamesBox.SelectedItem is not string name) return;
+        if (MessageBox.Show(this, UiLocalization.FormatKey("Acc_RemoveAsk", name), UiLocalization.TranslateKey("Nav_Accounts"),
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _settings.SavedAccountNames.RemoveAll(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase));
+        if (string.Equals(_settings.SelectedAccountName, name, StringComparison.OrdinalIgnoreCase)) _settings.SelectedAccountName = null;
+        _avatarTried.Remove(name);
+        AvatarService.Delete(name);
         RefreshAccountProfilesUi();
         SaveSettingsNow();
         SetStatusKey("Status_AccountNameRemoved", name);
@@ -335,6 +331,7 @@ public partial class MainWindow : Window
         _settings.Language = (LanguageBox.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag?.ToString() == "en" ? "en" : "tr";
         UiLocalization.SetLanguage(_settings.Language);
         RefreshLanguageQuickButton();
+        BuildAccountCards();
         BuildConnectionPage();
         RefreshServersPage();
         RefreshNewYear();
@@ -542,11 +539,6 @@ public partial class MainWindow : Window
         await LaunchAsync(RobloxLauncher.DesktopAppUri);
     }
 
-    private void LaunchOptions_Click(object sender, RoutedEventArgs e)
-    {
-        LaunchOptionsPopup.IsOpen = true;
-    }
-
     private void DownloadStudio_Click(object sender, RoutedEventArgs e) => OpenRobloxStudioDownloadPage();
 
     private void LaunchStudio_Click(object sender, RoutedEventArgs e)
@@ -716,15 +708,13 @@ public partial class MainWindow : Window
 
             if (_settings.AutoRestartOnCrash)
             {
-                ProgressStatusText.Text = UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılıyor...");
-                ProgressPercentText.Text = UiLocalization.Translate("İzleniyor");
-                HomeProgressBar.Value = 100;
+                OperationPanel.Opening(UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılıyor..."));
                 await RobloxLauncher.StartWithCrashRecoveryAsync(
                     robloxExe,
                     uri,
                     status =>
                     {
-                        ProgressStatusText.Text = UiLocalization.Translate(status);
+                        OperationPanel.SetDetail(UiLocalization.Translate(status));
                         SetStatus(status);
                     },
                     _operationCts.Token);
@@ -732,6 +722,7 @@ public partial class MainWindow : Window
             }
             else
             {
+                OperationPanel.Opening();
                 await RobloxLauncher.StartAndWaitForMainWindowAsync(robloxExe, uri, _operationCts.Token);
                 SetInstallResult("Status_RobloxLaunched");
             }
@@ -958,6 +949,7 @@ public partial class MainWindow : Window
             }
             AppLog.Write("Kullanıcı isteğiyle istemci silindi (Onar).");
             await EnsureLatestRobloxAsync(_operationCts.Token);
+            await OperationPanel.CompleteAsync();
             SetStatus("Roblox yeniden kuruldu.");
             NotifyRobloxInstalled();
         }
@@ -992,9 +984,9 @@ public partial class MainWindow : Window
         try
         {
             await EnsureLatestRobloxAsync(_operationCts.Token);
+            await OperationPanel.CompleteAsync();
             SetInstallResult("Status_RobloxReady");
             NotifyRobloxInstalled();
-            RefreshInstalledVersion();
         }
         catch (OperationCanceledException)
         {
@@ -1011,17 +1003,19 @@ public partial class MainWindow : Window
             _operationCts?.Dispose();
             _operationCts = null;
             _operationGate.Release();
+            RefreshInstalledVersion();
         }
     }
 
     private async Task<string> EnsureLatestRobloxAsync(CancellationToken cancellationToken = default)
     {
         var service = new RobloxVersionService(AppHttp.Shared, InstallRoot);
+        var finished = false;
         var progress = new Progress<InstallProgress>(p =>
         {
-            ProgressStatusText.Text = UiLocalization.Translate(p.Status);
+            if (finished) return; // sırada kalan bildirim, bitmiş işlemi yeniden göstermesin
             SetStatus(p.Status);
-            ShowProgress(p.Percent);
+            OperationPanel.Report(p);
             _ = UpdateDiscordInstallPresenceAsync(p);
         });
         _discordProgressTrackingAllowed = true;
@@ -1033,16 +1027,16 @@ public partial class MainWindow : Window
         }
         finally
         {
+            finished = true;
             _discordProgressTrackingAllowed = false;
             await FinishDiscordInstallPresenceAsync();
         }
     }
 
-    private void CancelOperation_Click(object sender, RoutedEventArgs e)
+    private void CancelOperation()
     {
         if (_operationCts is null) return;
-        ProgressStatusText.Text = UiLocalization.Translate("Durduruluyor…");
-        CancelOperationButton.IsEnabled = false;
+        OperationPanel.Stopping();
         _operationCts.Cancel();
     }
 

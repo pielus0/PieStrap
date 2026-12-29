@@ -222,6 +222,7 @@ public partial class MainWindow
 
         _pageTimer!.IsEnabled = page.Tab == PageServers;
         if (page.Tab == PageServers) RefreshServersPage();
+        else if (page.Tab == PageAccounts) _ = RefreshAvatarsAsync();
         else if (page.Tab == PageAppearance) RefreshDesigns();
         else if (page.Tab == PageConnection) _ = _refreshConnection?.Invoke();
     }

@@ -31,6 +31,8 @@ public class AppSettings
     /// <summary>Only save Roblox usernames locally when the user opts in. Never stores passwords or session cookies.</summary>
     public bool SaveAccountNames { get; set; }
     public List<string> SavedAccountNames { get; set; } = new();
+    /// <summary>Hesaplar sayfasında en son seçilen hesap.</summary>
+    public string? SelectedAccountName { get; set; }
 
     /// <summary>Roblox istemcisinin kurulacağı kök klasör. Boşsa uygulama veri klasörü kullanılır.</summary>
     public string? InstallDir { get; set; }

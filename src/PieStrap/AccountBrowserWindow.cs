@@ -11,7 +11,8 @@ namespace PieStrap;
 
 /// <summary>
 /// Bir hesabın kendi WebView2 profiliyle Roblox'u açar.
-/// "Hesap aç" modunda (ForAccount) roblox.com'daki Oyna bağlantısını PieStrap'e verir.
+/// "Hesap aç" modunda (ForAccount) pencere görünmeden Roblox'tan tek kullanımlık giriş bileti ister ve uygulamayı
+/// o hesapla açar. Olmazsa pencere görünür; roblox.com'daki Oyna bağlantısı da PieStrap'e verilir.
 /// "Hesap ekle" modunda (ForNewAccount) kullanıcı giriş yapınca Roblox'un herkese açık
 /// "giriş yapan kullanıcı kim" uç noktasından yalnızca kullanıcı adını okur.
 /// PieStrap şifreyi ya da çerezi hiçbir zaman kendisi okumaz.
@@ -33,6 +34,44 @@ public sealed class AccountBrowserWindow : Window
         "}catch(e){return {name:null,diagnostic:'script error: '+String(e)}}" +
         "})()";
 
+    private const string SignedInScript =
+        "(()=>{try{" +
+        "const c=window.Roblox&&window.Roblox.CurrentUser;" +
+        "const m=document.querySelector('meta[name=\"user-data\"]');" +
+        "if((c&&c.isAuthenticated===true)||(m&&m.dataset.name))return window.CoreUtilities||document.readyState==='complete'?'in':'wait';" +
+        "return document.readyState==='complete'?'out':'wait';" +
+        "}catch(e){return 'wait'}})()";
+
+    // Roblox'un sitesi de oyun başlatırken bileti böyle alır. Önce sitenin kendi istek kodu kullanılır.
+    private const string TicketScript = """
+        (async () => {
+          const base = 'https://auth.roblox.com/v1/';
+          const http = window.CoreUtilities && window.CoreUtilities.httpService;
+          if (http) {
+            try {
+              let body = {};
+              try { body = (await http.get({ url: base + 'client-assertion/', withCredentials: true })).data || {}; } catch (e) { }
+              const reply = await http.post({ url: base + 'authentication-ticket/', withCredentials: true }, body);
+              const ticket = reply && reply.headers && reply.headers['rbx-authentication-ticket'];
+              if (ticket) return ticket;
+            } catch (e) { }
+          }
+          let body = {};
+          try { const r = await fetch(base + 'client-assertion/', { credentials: 'include' }); if (r.ok) body = await r.json(); } catch (e) { }
+          const send = token => fetch(base + 'authentication-ticket/', {
+            method: 'POST', credentials: 'include', body: JSON.stringify(body),
+            headers: token ? { 'content-type': 'application/json', 'x-csrf-token': token } : { 'content-type': 'application/json' },
+          });
+          let reply = await send();
+          const token = reply.status === 403 && reply.headers.get('x-csrf-token');
+          if (token) reply = await send(token);
+          return reply.headers.get('rbx-authentication-ticket') || '';
+        })()
+        """;
+
+    /// <summary>Hesap penceresinin neden göründüğü.</summary>
+    public enum FallbackReason { SignedOut, NoTicket }
+
     private readonly WebView2 _view = new();
     private readonly TextBox _address = new() { IsReadOnly = true, Margin = new Thickness(6) };
     private readonly System.Windows.Controls.Button? _saveButton;
@@ -40,6 +79,7 @@ public sealed class AccountBrowserWindow : Window
     private readonly string _profileDir;
     private readonly string? _accountName;
     private readonly Action<string>? _launch;
+    private readonly Action<FallbackReason>? _onFallback;
     private readonly Func<string, Task>? _onDetectedName;
     private readonly DispatcherTimer? _pollTimer;
     private bool _handled;
@@ -47,23 +87,32 @@ public sealed class AccountBrowserWindow : Window
     private bool _detecting;
     private bool _forceRequested;
 
-    public static AccountBrowserWindow ForAccount(string accountName, Action<string> launch) =>
-        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null);
+    public static AccountBrowserWindow ForAccount(string accountName, Action<string> launch, Action<FallbackReason> onFallback) =>
+        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null, onFallback);
 
     public static AccountBrowserWindow ForNewAccount(string pendingDir, Func<string, Task> onDetectedName) =>
         new(pendingDir, null, null, onDetectedName);
 
-    private AccountBrowserWindow(string profileDir, string? accountName, Action<string>? launch, Func<string, Task>? onDetectedName)
+    private AccountBrowserWindow(string profileDir, string? accountName, Action<string>? launch, Func<string, Task>? onDetectedName, Action<FallbackReason>? onFallback = null)
     {
         _profileDir = profileDir;
         _accountName = accountName;
         _launch = launch;
+        _onFallback = onFallback;
         _onDetectedName = onDetectedName;
         Title = "PieStrap - " + (accountName ?? UiLocalization.Translate("Hesap ekle"));
         Width = 1100;
         Height = 760;
         TitleBar.Attach(this);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        if (onFallback is not null)
+        {
+            // WebView2 çalışmak için açık bir pencere ister; gerekene kadar ekranın dışında durur.
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = Top = -32000;
+            ShowActivated = false;
+            ShowInTaskbar = false;
+        }
 
         var panel = new DockPanel();
         if (onDetectedName is not null)
@@ -133,8 +182,76 @@ public sealed class AccountBrowserWindow : Window
             }
 
             core.Navigate(_accountName is not null ? "https://www.roblox.com/home" : "https://www.roblox.com/login");
+            if (_onFallback is not null) await OpenAppAsync();
         }
         catch (Exception) when (_closed) { }
+    }
+
+    private async Task OpenAppAsync()
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(45);
+        var signedOut = 0;
+        while (!_closed)
+        {
+            await Task.Delay(300);
+            if (_closed) return;
+            var state = "wait";
+            if (IsRobloxPage())
+            {
+                try { state = JsonSerializer.Deserialize<string>(await _view.CoreWebView2.ExecuteScriptAsync(SignedInScript)) ?? "wait"; }
+                catch (Exception ex) when (!_closed && ex is JsonException or InvalidOperationException or System.Runtime.InteropServices.COMException) { }
+            }
+            if (_closed) return;
+
+            if (state == "in")
+            {
+                var uri = RobloxLauncher.AppUriForTicket(await RequestTicketAsync(), DateTimeOffset.UtcNow);
+                if (_closed) return;
+                if (uri is null) { Reveal(FallbackReason.NoTicket); return; }
+                var launch = _launch!;
+                Close();
+                launch(uri);
+                return;
+            }
+
+            // Sayfa bir an girişsiz görünebilir; üst üste birkaç kez öyleyse oturum gerçekten kapalıdır.
+            signedOut = state == "out" ? signedOut + 1 : 0;
+            if (ShowInTaskbar) continue; // pencere açık: kullanıcı giriş yapınca devam edilir
+            if (signedOut >= 6) Reveal(FallbackReason.SignedOut);
+            else if (DateTime.UtcNow > deadline) { Reveal(FallbackReason.NoTicket); return; }
+        }
+    }
+
+    private bool IsRobloxPage() =>
+        _view.CoreWebView2?.Source is { } source && source.StartsWith("https://www.roblox.com/", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<string?> RequestTicketAsync()
+    {
+        try
+        {
+            // ExecuteScriptAsync sözün (Promise) sonucunu beklemez; bu çağrı bekler.
+            var request = _view.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
+                JsonSerializer.Serialize(new { expression = TicketScript, awaitPromise = true, returnByValue = true }));
+            if (await Task.WhenAny(request, Task.Delay(TimeSpan.FromSeconds(15))) != request) return null;
+            using var json = JsonDocument.Parse(await request);
+            return json.RootElement.TryGetProperty("result", out var result) && result.TryGetProperty("value", out var value) &&
+                   value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        }
+        catch (Exception ex) when (!_closed)
+        {
+            AppLog.Write("Roblox giriş bileti alınamadı: " + ex.GetType().Name);
+            return null;
+        }
+    }
+
+    private void Reveal(FallbackReason reason)
+    {
+        var area = SystemParameters.WorkArea;
+        Left = area.Left + Math.Max(0, (area.Width - ActualWidth) / 2);
+        Top = area.Top + Math.Max(0, (area.Height - ActualHeight) / 2);
+        ShowInTaskbar = true;
+        Activate();
+        _onFallback!(reason);
     }
 
     private void OnExternalUri(object? sender, CoreWebView2LaunchingExternalUriSchemeEventArgs e)

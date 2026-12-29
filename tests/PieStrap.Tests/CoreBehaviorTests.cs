@@ -377,6 +377,36 @@ public sealed class CoreBehaviorTests
     }
 
     [Fact]
+    public void AppUriForTicket_EscapesTicketAndRejectsInjectedArguments()
+    {
+        var now = DateTimeOffset.FromUnixTimeMilliseconds(1234);
+        var uri = RobloxLauncher.AppUriForTicket("ab+c/=", now);
+        Assert.Equal("roblox-player:1+launchmode:app+gameinfo:ab%2Bc%2F%3D+launchtime:1234", uri);
+        Assert.True(RobloxLauncher.IsRobloxUri(uri!));
+        Assert.Null(RobloxLauncher.AppUriForTicket("a b", now));
+        Assert.Null(RobloxLauncher.AppUriForTicket("a\"--x", now));
+        Assert.Null(RobloxLauncher.AppUriForTicket("", now));
+        Assert.Null(RobloxLauncher.AppUriForTicket(null, now));
+    }
+
+    [Fact]
+    public void AvatarService_MatchesNamesAndAcceptsOnlyFinishedRobloxImages()
+    {
+        var ids = AvatarService.ReadUserIds(System.Text.Json.Nodes.JsonNode.Parse(
+            """{"data":[{"requestedUsername":"Alpha","id":7,"name":"Alpha"},{"id":8,"name":"NoRequest"}]}"""));
+        Assert.Equal("Alpha", Assert.Single(ids).Value);
+
+        var urls = AvatarService.ReadImageUrls(System.Text.Json.Nodes.JsonNode.Parse("""
+            {"data":[{"targetId":7,"state":"Completed","imageUrl":"https://tr.rbxcdn.com/a.png"},
+                     {"targetId":8,"state":"Pending","imageUrl":"https://tr.rbxcdn.com/b.png"},
+                     {"targetId":9,"state":"Completed","imageUrl":"https://example.com/c.png"},
+                     {"targetId":10,"state":"Completed","imageUrl":null}]}
+            """));
+        Assert.Equal(7, Assert.Single(urls).Key);
+        Assert.Empty(AvatarService.ReadImageUrls(null));
+    }
+
+    [Fact]
     public void GameInfoService_ReadsLegacyNameCacheAndFlagsStaleRefresh()
     {
         var cacheDir = Path.Combine(Path.GetTempPath(), "PieStrap.Tests", Guid.NewGuid().ToString("N"));
@@ -1418,6 +1448,22 @@ public sealed class CoreBehaviorTests
         thread.Start();
         thread.Join();
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    [Fact]
+    public void DownloadSpeed_EstimatesFromRecentSamplesAndIgnoresRestartedPackages()
+    {
+        var speed = new DownloadSpeed();
+        speed.Add(0, 50_000_000); // önceden indirilmiş kısım hıza sayılmaz
+        Assert.Null(speed.SecondsLeft(100_000_000));
+        speed.Add(1, 51_000_000);
+        Assert.Null(speed.SecondsLeft(100_000_000));
+        speed.Add(4, 60_000_000);
+        Assert.Equal(16, speed.SecondsLeft(100_000_000)!.Value, 3);
+        speed.Add(5, 55_000_000);
+        Assert.Null(speed.SecondsLeft(100_000_000));
+        speed.Add(8, 55_000_000);
+        Assert.Null(speed.SecondsLeft(100_000_000)); // durmuş indirme için süre uydurulmaz
     }
 
     [Fact]

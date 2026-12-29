@@ -57,23 +57,31 @@ public partial class MainWindow
         }
 
         RefreshAccountProfilesUi();
-        AccountNamesBox.SelectedItem = name;
         SaveSettingsNow();
         SetStatusKey("Status_AccountNameSaved", name);
     }
 
-    private async void OpenWithAccount_Click(object sender, RoutedEventArgs e)
+    private void SelectAccount(string name)
     {
-        if (!_settings.SaveAccountNames || AccountNamesBox.SelectedItem is not string name)
+        _settings.SelectedAccountName = name;
+        BuildAccountCards();
+        SaveSettingsNow();
+    }
+
+    /// <summary>Roblox uygulamasını bu hesapla açar.</summary>
+    private async Task OpenAccountAsync(string name)
+    {
+        if (_operationCts is not null)
         {
-            SetStatus("Önce bir hesap ekleyip seç.");
+            SetStatus("Başka bir işlem sürüyor; bitince tekrar Oyna'ya bas.");
             return;
         }
-
+        SetStatusKey("Acc_Opening", name);
         try
         {
             _accountWindow?.Close();
-            _accountWindow = AccountBrowserWindow.ForAccount(name, LaunchFromAccount);
+            _accountWindow = AccountBrowserWindow.ForAccount(name, LaunchFromAccount, reason =>
+                SetStatusKey(reason == AccountBrowserWindow.FallbackReason.SignedOut ? "Acc_SignedOut" : "Acc_UseSite", name));
             await _accountWindow.OpenAsync();
         }
         catch (Exception ex)

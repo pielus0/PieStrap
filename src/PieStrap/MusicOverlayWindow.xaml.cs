@@ -20,16 +20,6 @@ public partial class MusicOverlayWindow : Window
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
 
-    private static readonly Brush PlayingBrush = CreateFrozenBrush(0x92, 0x75, 0xFF);
-    private static readonly Brush PausedBrush = CreateFrozenBrush(0x9C, 0xA3, 0xAF);
-
-    private static Brush CreateFrozenBrush(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
-    }
-
     private string _position = "TopLeft";
     private bool _controlsEnabled = true;
     private bool _playbackActionInProgress;
@@ -74,7 +64,8 @@ public partial class MusicOverlayWindow : Window
     public void UpdateTrack(NowPlayingTrackInfo track)
     {
         TrackText.Text = track.DisplayText;
-        MusicDot.Fill = track.IsPlaying ? PlayingBrush : PausedBrush;
+        AppIcon.App = track.SourceApp;
+        AppIcon.Opacity = track.IsPlaying ? 1 : 0.45; // duraklatılınca soluk
         var platform = PlatformBrush(track.SourceApp);
         PlayPauseButton.Background = platform;
         PlayPauseButton.BorderBrush = platform;
