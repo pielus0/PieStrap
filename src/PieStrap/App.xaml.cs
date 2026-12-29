@@ -23,15 +23,22 @@ public partial class App : Application
     {
         BaseColors = new ResourceDictionary();
         ApplyColors(settings.Theme, settings.AccentColor);
-        foreach (var key in BaseColors.Keys) Current.Resources[key] = BaseColors[key];
+        var next = new ResourceDictionary();
+        foreach (var key in BaseColors.Keys) next[key] = BaseColors[key];
         var id = settings.Design ?? ThemeService.DefaultId;
         var (design, problems) = ThemeService.Load(id);
         if (design is not null) _lastDesign = (id, design);
         design ??= _lastDesign is { } last && last.Id == id ? last.Design : new ThemeDesign();
-        ThemeService.Apply(Current.Resources, design);
+        ThemeService.Apply(next, design);
+        // Değişen her kaynak bütün pencereleri yeniden çizdirir; düzenleyicide sürüklerken yalnızca değişenler yazılır.
+        foreach (var key in next.Keys)
+            if (!SameResource(Current.Resources[key], next[key])) Current.Resources[key] = next[key];
         ThemeProblems = problems;
         Design = design;
     }
+
+    private static bool SameResource(object? a, object? b) =>
+        a is SolidColorBrush x && b is SolidColorBrush y ? x.Color == y.Color && x.Opacity.Equals(y.Opacity) : Equals(a, b);
 
     private static void ApplyColors(string theme, string accent)
     {

@@ -175,11 +175,15 @@ public static class ThemeService
     }
 
     /// <summary>Tek bir metin değerini yerinde değiştirir; ayar veya bölüm yoksa ekler.</summary>
-    internal static byte[] WithText(byte[] json, string section, string name, string value)
+    internal static byte[] WithText(byte[] json, string section, string name, string value) =>
+        WithValue(json, section, name, JsonSerializer.Serialize(value));
+
+    /// <summary>Tek bir değeri yerinde değiştirir; ayar veya bölüm yoksa ekler. Açıklamalar ve diğer ayarlar olduğu gibi kalır.</summary>
+    /// <param name="section">Ayar bir bölümün içinde değilse null.</param>
+    internal static byte[] WithValue(byte[] json, string? section, string name, string text)
     {
         var skip = json.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
         var reader = new Utf8JsonReader(json.AsSpan(skip), new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-        var text = JsonSerializer.Serialize(value);
         int root = -1, inside = -1, start = -1, end = -1;
         string? property = null;
         while (reader.Read())
@@ -187,6 +191,14 @@ public static class ThemeService
             if (reader.TokenType == JsonTokenType.PropertyName) { property = reader.GetString(); continue; }
             var at = skip + (int)reader.TokenStartIndex;
             if (reader.TokenType == JsonTokenType.StartObject && reader.CurrentDepth == 0) root = at + 1;
+            else if (section is null)
+            {
+                if (reader.CurrentDepth != 1 || property != name || reader.TokenType is JsonTokenType.EndObject or JsonTokenType.EndArray) continue;
+                start = at;
+                reader.Skip();
+                end = skip + (int)reader.BytesConsumed;
+                property = null;
+            }
             else if (reader.TokenType == JsonTokenType.StartObject && reader.CurrentDepth == 1 && property == section) inside = at + 1;
             else if (reader.TokenType == JsonTokenType.EndObject && reader.CurrentDepth == 1 && inside >= 0) break;
             else if (inside >= 0 && reader.CurrentDepth == 2 && property == name)
@@ -199,6 +211,7 @@ public static class ThemeService
         if (root < 0) throw new JsonException();
         var (from, to, insert) = start >= 0 ? (start, end, text)
             : inside >= 0 ? (inside, inside, $" \"{name}\": {text}{(IsEmptyObject(json, inside) ? "" : ",")}")
+            : section is null ? (root, root, $"\n  \"{name}\": {text}{(IsEmptyObject(json, root) ? "" : ",")}")
             : (root, root, $"\n  \"{section}\": {{ \"{name}\": {text} }}{(IsEmptyObject(json, root) ? "" : ",")}");
         return [.. json.AsSpan(0, from), .. Encoding.UTF8.GetBytes(insert), .. json.AsSpan(to)];
     }
@@ -385,6 +398,32 @@ public static class ThemeService
         resources["ButtonPadding"] = Space(18, 10);
         resources["TilePadding"] = Space(16, 12);
         resources["NavPadding"] = new Thickness(11, 5, 11, 5); // on iki sayfa en küçük pencereye de sığsın
+    }
+
+    /// <summary>Dosyadaki renk adının uygulama fırçası, ör. "card" → "CardBrush".</summary>
+    internal static string BrushFor(string color) => ColorBrushes[color];
+
+    /// <summary>Düzenleyicide tek renk seçilir; ona bağlı ara tonlar da birlikte değişir ki eski renkten iz kalmasın.</summary>
+    internal static IReadOnlyList<(string Name, Color Color)> WithRelatedColors(string name, Color color, Func<string, Color> current) => name switch
+    {
+        "accent" => [(name, color), ("accentText", Contrast(color, System.Windows.Media.Colors.White) >= 3 ? System.Windows.Media.Colors.White : Color.FromRgb(0x14, 0x15, 0x1A))],
+        "background" => [(name, color), ("input", Mix(color, System.Windows.Media.Colors.Black, 0.2))],
+        "card" => [(name, color), ("panel", Mix(color, current("text"), 0.03)), ("border", Mix(color, current("text"), 0.12))],
+        "button" => [(name, color), ("buttonHover", Mix(color, current("text"), 0.08)), ("buttonBorder", Mix(color, current("text"), 0.18))],
+        "text" => [(name, color), ("textMuted", Mix(color, current("card"), 0.35))],
+        _ => [(name, color)],
+    };
+
+    /// <summary>WCAG karşıtlık oranı (1-21); normal yazı için 4,5 ve üstü rahat okunur.</summary>
+    internal static double Contrast(Color a, Color b)
+    {
+        static double Light(Color c)
+        {
+            static double Channel(byte v) => v / 255.0 is var x && x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4);
+            return 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
+        }
+        var (x, y) = (Light(a), Light(b));
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
     }
 
     private static Color Mix(Color a, Color b, double part) => Color.FromRgb(

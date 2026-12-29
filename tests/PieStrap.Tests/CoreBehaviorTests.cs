@@ -377,16 +377,22 @@ public sealed class CoreBehaviorTests
     }
 
     [Fact]
-    public void AppUriForTicket_EscapesTicketAndRejectsInjectedArguments()
+    public void UriForTicket_EscapesTicketAndRejectsInjectedArguments()
     {
         var now = DateTimeOffset.FromUnixTimeMilliseconds(1234);
-        var uri = RobloxLauncher.AppUriForTicket("ab+c/=", now);
+        var uri = RobloxLauncher.UriForTicket("ab+c/=", now);
         Assert.Equal("roblox-player:1+launchmode:app+gameinfo:ab%2Bc%2F%3D+launchtime:1234", uri);
         Assert.True(RobloxLauncher.IsRobloxUri(uri!));
-        Assert.Null(RobloxLauncher.AppUriForTicket("a b", now));
-        Assert.Null(RobloxLauncher.AppUriForTicket("a\"--x", now));
-        Assert.Null(RobloxLauncher.AppUriForTicket("", now));
-        Assert.Null(RobloxLauncher.AppUriForTicket(null, now));
+        Assert.Null(RobloxLauncher.UriForTicket("a b", now));
+        Assert.Null(RobloxLauncher.UriForTicket("a\"--x", now));
+        Assert.Null(RobloxLauncher.UriForTicket("", now));
+        Assert.Null(RobloxLauncher.UriForTicket(null, now));
+
+        var game = RobloxLauncher.UriForTicket("ab", now, "123")!;
+        Assert.StartsWith("roblox-player:1+launchmode:play+gameinfo:ab+launchtime:1234+placelauncherurl:https%3A%2F%2Fwww.roblox.com%2F", game);
+        Assert.True(RobloxLauncher.TryGetPlaceId(game, out var place));
+        Assert.Equal("123", place);
+        Assert.Null(RobloxLauncher.UriForTicket("ab", now, "1&x=2"));
     }
 
     [Fact]
@@ -1370,6 +1376,53 @@ public sealed class CoreBehaviorTests
         var result = ThemeService.WithText(Encoding.UTF8.GetBytes(json), "window", "image", "a");
         Assert.Equal(expected, Encoding.UTF8.GetString(result));
         Assert.Equal("a", ThemeService.Parse(result).Design!.Image);
+    }
+
+    [Theory]
+    [InlineData("{}", "{\n  \"spacing\": 1.2}")]
+    [InlineData("{ \"card\": { \"spacing\": 3 } }", "{\n  \"spacing\": 1.2, \"card\": { \"spacing\": 3 } }")]
+    [InlineData("{ \"card\": { \"spacing\": 3 }, // ö\n \"spacing\": 1 }", "{ \"card\": { \"spacing\": 3 }, // ö\n \"spacing\": 1.2 }")]
+    public void Theme_WithValueChangesOnlyTheTopLevelSetting(string json, string expected) =>
+        Assert.Equal(expected, Encoding.UTF8.GetString(ThemeService.WithValue(Encoding.UTF8.GetBytes(json), null, "spacing", "1.2")));
+
+    [Fact]
+    public void Theme_EditorKeepsEveryBuiltInDesignValid()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "piestrap-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (var entry in ThemeService.List(root).Where(t => t.BuiltIn).ToList())
+            {
+                var json = File.ReadAllBytes(ThemeService.UserFile(ThemeService.Copy(entry.Id, root), root)!);
+                foreach (var name in new[] { "accent", "background", "card", "button", "text" })
+                    foreach (var (color, value) in ThemeService.WithRelatedColors(name, System.Windows.Media.Colors.Teal, _ => System.Windows.Media.Colors.White))
+                        json = ThemeService.WithValue(json, "colors", color, $"\"#{value.R:X2}{value.G:X2}{value.B:X2}\"");
+                json = ThemeService.WithValue(json, "menu", "labels", "false");
+                var (design, problems) = ThemeService.Parse(json);
+                Assert.Empty(problems);
+                Assert.Equal(System.Windows.Media.Colors.Teal, design!.Colors["CardBrush"]);
+                Assert.Equal(12, design.Colors.Count);
+                Assert.False(design.MenuLabels);
+                Assert.Contains("// radius: 0 (sharp)", Encoding.UTF8.GetString(json));
+                Assert.Empty(ThemeService.Parse(ThemeService.WithValue(json, null, "colors", "{}")).Design!.Colors);
+            }
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Theory]
+    [InlineData("#7565FF")]
+    [InlineData("#000000")]
+    [InlineData("#FFFFFF")]
+    [InlineData("#13A08C")]
+    [InlineData("#F39ABF")]
+    public void ColorPicker_KeepsTheColorItWasGiven(string hex)
+    {
+        Assert.True(ColorPicker.TryParse(hex, out var color));
+        var (hue, saturation, value) = ColorPicker.ToHsv(color);
+        Assert.Equal(color, ColorPicker.FromHsv(hue, saturation, value));
+        Assert.False(ColorPicker.TryParse("#12345", out _));
+        Assert.False(ColorPicker.TryParse("+12345", out _));
     }
 
     [Theory]

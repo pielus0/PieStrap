@@ -2,6 +2,21 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.8.1] - 2026-12-29
+
+### Added
+
+- Design editor: press Customize on the Appearance page to change a design's colors, corners, borders, spacing, font, menu and background without opening its file. You see every change right away and can undo it. Built-in designs stay as they are; PieStrap makes you a copy.
+- You can delete your own designs from the Appearance page. They go to the Recycle Bin.
+
+### Changed
+
+- Sliders match your design.
+
+### Fixed
+
+- The launch button on Home could show and open a different account from the one selected on the Accounts page. Launching Roblox or a game from Home now uses the selected account. If you switch accounts inside Roblox, the selection follows.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added

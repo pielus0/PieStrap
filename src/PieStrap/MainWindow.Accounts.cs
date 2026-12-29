@@ -65,11 +65,12 @@ public partial class MainWindow
     {
         _settings.SelectedAccountName = name;
         BuildAccountCards();
+        ShowLaunchAccount();
         SaveSettingsNow();
     }
 
-    /// <summary>Roblox uygulamasını bu hesapla açar.</summary>
-    private async Task OpenAccountAsync(string name)
+    /// <summary>Roblox uygulamasını veya verilen oyunu bu hesapla açar.</summary>
+    private async Task OpenAccountAsync(string name, string? placeId = null)
     {
         if (_operationCts is not null)
         {
@@ -80,7 +81,7 @@ public partial class MainWindow
         try
         {
             _accountWindow?.Close();
-            _accountWindow = AccountBrowserWindow.ForAccount(name, LaunchFromAccount, reason =>
+            _accountWindow = AccountBrowserWindow.ForAccount(name, placeId, LaunchFromAccount, reason =>
                 SetStatusKey(reason == AccountBrowserWindow.FallbackReason.SignedOut ? "Acc_SignedOut" : "Acc_UseSite", name));
             await _accountWindow.OpenAsync();
         }

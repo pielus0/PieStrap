@@ -15,13 +15,17 @@ public static class RobloxLauncher
     public const string DesktopAppUri = "roblox-player:1+launchmode:app";
 
     /// <summary>
-    /// Uygulamanın ana ekranını belli bir hesapla açan bağlantı. Bilet tek kullanımlıktır ve kısa sürede geçersiz olur;
+    /// Uygulamanın ana ekranını veya <paramref name="placeId"/> verildiyse oyunu belli bir hesapla açan, sitedekiyle aynı biçimde bağlantı. Bilet tek kullanımlıktır ve kısa sürede geçersiz olur;
     /// günlüğe veya diske yazılmamalıdır. Beklenmeyen karakter içeren bilet reddedilir.
     /// </summary>
-    public static string? AppUriForTicket(string? ticket, DateTimeOffset now) =>
-        ticket is { Length: > 0 and <= 6000 } && ticket.All(c => char.IsAsciiLetterOrDigit(c) || "-_.+/=~:".Contains(c))
-            ? $"{DesktopAppUri}+gameinfo:{Uri.EscapeDataString(ticket)}+launchtime:{now.ToUnixTimeMilliseconds()}"
-            : null;
+    public static string? UriForTicket(string? ticket, DateTimeOffset now, string? placeId = null)
+    {
+        if (ticket is not { Length: > 0 and <= 6000 } || !ticket.All(c => char.IsAsciiLetterOrDigit(c) || "-_.+/=~:".Contains(c)) ||
+            placeId is not null && !DesktopShortcutService.IsValidPlaceId(placeId)) return null;
+        var sign = $"+gameinfo:{Uri.EscapeDataString(ticket)}+launchtime:{now.ToUnixTimeMilliseconds()}";
+        return placeId is null ? DesktopAppUri + sign : "roblox-player:1+launchmode:play" + sign + "+placelauncherurl:" +
+            Uri.EscapeDataString($"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestGame&placeId={placeId}&isPlayTogetherGame=false");
+    }
 
     public static bool IsRobloxUri(string value) =>
         value.Length is > 0 and <= 8192 &&

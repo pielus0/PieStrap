@@ -124,13 +124,16 @@ public partial class MainWindow
         return text;
     }
 
-    /// <summary>
-    /// Başlat düğmesinde Roblox'un hangi hesapla açılacağını yazar. Kartlardan seçilen hesap değil, Roblox'ta
-    /// oturumu açık olan okunur: seçip Oyna'ya basmayan veya hesabı Roblox'un içinden değiştiren de doğrusunu görür.
-    /// </summary>
+    /// <summary>Başlat düğmesinde Roblox'un hangi hesapla açılacağını yazar: seçili hesap, yoksa Roblox'ta oturumu açık olan.</summary>
     private void ShowLaunchAccount()
     {
-        var name = _settings.SaveAccountNames ? RobloxAccount.ReadName(RobloxAccount.DefaultFile) : null;
+        string? name = null;
+        if (_settings.SaveAccountNames)
+        {
+            var signedIn = RobloxAccount.ReadName(RobloxAccount.DefaultFile);
+            if (!_loading) FollowRobloxAccount(signedIn);
+            name = AccountToSwitchTo(signedIn) ?? signedIn;
+        }
         var text = name is null ? _launchMessage : _launchMessage is null ? UiLocalization.FormatKey("Home_Account", name) : $"{_launchMessage} · {name}";
         if (text is null) LaunchSubtitle.SetResourceReference(W.TextBlock.TextProperty, "UiText_6F2791E2FAFD");
         else LaunchSubtitle.Text = text;
@@ -138,6 +141,27 @@ public partial class MainWindow
         var picture = name is not null && IsSavedAccount(name) ? LoadIcon(AvatarService.FileFor(name)) : null;
         LaunchAvatar.Visibility = picture is null ? Visibility.Collapsed : Visibility.Visible;
         LaunchAvatarImage.ImageSource = picture;
+    }
+
+    private void FollowRobloxAccount(string? signedIn)
+    {
+        if (signedIn is null || signedIn == _settings.LastRobloxAccount) return;
+        _settings.SelectedAccountName = RobloxAccount.Selection(_settings.SelectedAccountName, _settings.SavedAccountNames, signedIn, _settings.LastRobloxAccount);
+        _settings.LastRobloxAccount = signedIn;
+        BuildAccountCards();
+        SaveSettingsNow();
+    }
+
+    private string? AccountToSwitchTo(string? signedIn) =>
+        _settings.SaveAccountNames ? RobloxAccount.NeedsSwitch(_settings.SelectedAccountName, _settings.SavedAccountNames ?? new(), signedIn) : null;
+
+    /// <summary>Roblox'u veya oyunu seçili hesapla açar; Roblox'ta zaten o hesap açıksa doğrudan başlatır.</summary>
+    private Task LaunchAsSelectedAsync(string? placeId = null)
+    {
+        ShowLaunchAccount(); // düğmede eski bir ad kaldıysa önce o düzelsin
+        return AccountToSwitchTo(RobloxAccount.ReadName(RobloxAccount.DefaultFile)) is { } name
+            ? OpenAccountAsync(name, placeId)
+            : LaunchAsync(placeId is null ? RobloxLauncher.DesktopAppUri : $"roblox://experiences/start?placeId={placeId}", placeId);
     }
 
     /// <summary>Sayfa açılınca eksik veya eski avatarları yeniler.</summary>

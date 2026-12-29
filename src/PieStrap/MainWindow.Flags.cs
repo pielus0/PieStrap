@@ -776,5 +776,5 @@ public partial class MainWindow
     }
 
     private async void SaveAndLaunch_Click(object sender, RoutedEventArgs e) =>
-        await LaunchAsync(RobloxLauncher.DesktopAppUri);
+        await LaunchAsSelectedAsync();
 }

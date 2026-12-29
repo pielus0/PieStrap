@@ -82,13 +82,14 @@ public sealed class AccountBrowserWindow : Window
     private readonly Action<FallbackReason>? _onFallback;
     private readonly Func<string, Task>? _onDetectedName;
     private readonly DispatcherTimer? _pollTimer;
+    private string? _placeId;
     private bool _handled;
     private bool _closed;
     private bool _detecting;
     private bool _forceRequested;
 
-    public static AccountBrowserWindow ForAccount(string accountName, Action<string> launch, Action<FallbackReason> onFallback) =>
-        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null, onFallback);
+    public static AccountBrowserWindow ForAccount(string accountName, string? placeId, Action<string> launch, Action<FallbackReason> onFallback) =>
+        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null, onFallback) { _placeId = placeId };
 
     public static AccountBrowserWindow ForNewAccount(string pendingDir, Func<string, Task> onDetectedName) =>
         new(pendingDir, null, null, onDetectedName);
@@ -205,7 +206,7 @@ public sealed class AccountBrowserWindow : Window
 
             if (state == "in")
             {
-                var uri = RobloxLauncher.AppUriForTicket(await RequestTicketAsync(), DateTimeOffset.UtcNow);
+                var uri = RobloxLauncher.UriForTicket(await RequestTicketAsync(), DateTimeOffset.UtcNow, _placeId);
                 if (_closed) return;
                 if (uri is null) { Reveal(FallbackReason.NoTicket); return; }
                 var launch = _launch!;

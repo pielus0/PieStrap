@@ -1264,9 +1264,14 @@
                             <WrapPanel x:Name="DesignTiles" Margin="0,12,-12,0" />
                             <TextBlock x:Name="ThemeProblemsText" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#F87171" Margin="0,0,0,12" />
                             <WrapPanel Margin="0,0,0,18">
-                                <Button x:Name="EditDesignButton" Margin="0,0,8,8" Click="EditDesign_Click" />
+                                <Button x:Name="CustomizeDesignButton" Margin="0,0,8,8" Click="CustomizeDesign_Click" />
+                                <Button x:Name="EditDesignButton" Content="{DynamicResource Theme_Edit}" Margin="0,0,8,8" Click="EditDesign_Click" />
+                                <Button x:Name="DeleteDesignButton" Content="{DynamicResource Theme_Delete}" Margin="0,0,8,8" Click="DeleteDesign_Click" />
                                 <Button Content="{DynamicResource Theme_OpenFolder}" Margin="0,0,8,8" Click="OpenThemesFolder_Click" />
                             </WrapPanel>
+                            <Border x:Name="DesignEditorCard" Style="{StaticResource SettingCard}" Visibility="Collapsed">
+                                <StackPanel x:Name="DesignEditorPanel" />
+                            </Border>
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource Wallpaper_Title}" Style="{StaticResource CardTitle}" />

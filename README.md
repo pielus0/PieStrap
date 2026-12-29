@@ -23,7 +23,7 @@
 
 - Pick one of nine designs. Five have moving backgrounds, such as crows under a red moon or a pagoda in falling blossoms.
 - Use your own picture, GIF or video as the background. It pauses while you play, so it doesn't cost you FPS.
-- Copy a design and edit its file to change colors, corners, font, spacing and where the menu sits. PieStrap updates as soon as you save.
+- Press Customize to change a design's colors, corners, font, spacing and menu, and see each change right away. You can also edit its file by hand.
 - Try the designs in the setup before you install anything.
 
 <p align="center">
@@ -56,7 +56,7 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 ### Switch accounts
 
 - Save up to five accounts and open Roblox signed in to the one you pick.
-- The launch button shows which account Roblox will open with.
+- The launch button on Home shows the selected account and opens Roblox with it.
 
 ### Know how your games run
 

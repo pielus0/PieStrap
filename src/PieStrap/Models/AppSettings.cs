@@ -33,6 +33,8 @@ public class AppSettings
     public List<string> SavedAccountNames { get; set; } = new();
     /// <summary>Hesaplar sayfasında en son seçilen hesap.</summary>
     public string? SelectedAccountName { get; set; }
+    /// <summary>Roblox'ta oturumu açık olduğu en son görülen hesap; Roblox içinden yapılan değişikliği anlamak için.</summary>
+    public string? LastRobloxAccount { get; set; }
 
     /// <summary>Roblox istemcisinin kurulacağı kök klasör. Boşsa uygulama veri klasörü kullanılır.</summary>
     public string? InstallDir { get; set; }

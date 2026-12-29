@@ -7,6 +7,21 @@ internal static class RobloxAccount
 {
     public static string DefaultFile { get; } = Path.Combine(AppPaths.LocalAppData, "Roblox", "LocalStorage", "appStorage.json");
 
+    /// <summary>
+    /// Kartlardaki seçim. Son yapılan geçerlidir: hesap Roblox'un içinden veya siteden değiştirildiyse seçim ona uyar,
+    /// değişmediyse kullanıcının karttan seçtiği kalır.
+    /// </summary>
+    /// <param name="signedIn">Roblox'ta oturumu açık olan hesap; bilinmiyorsa null.</param>
+    /// <param name="lastSeen">Bir önceki bakışta oturumu açık olan hesap.</param>
+    public static string? Selection(string? selected, IEnumerable<string> saved, string? signedIn, string? lastSeen) =>
+        signedIn is null || lastSeen is null || Same(signedIn, lastSeen) ? selected : saved.FirstOrDefault(n => Same(n, signedIn));
+
+    /// <summary>Seçili hesap Roblox'ta oturumu açık olandan farklıysa onu, geçiş gerekmiyorsa null döner.</summary>
+    public static string? NeedsSwitch(string? selected, IEnumerable<string> saved, string? signedIn) =>
+        selected is not null && !Same(selected, signedIn) ? saved.FirstOrDefault(n => Same(n, selected)) : null;
+
+    private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
     public static string? ReadName(string file)
     {
         try

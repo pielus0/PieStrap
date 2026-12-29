@@ -55,6 +55,24 @@ public class AutoMuteTests
     }
 
     [Theory]
+    // selected, signedIn, lastSeen, yeni seçim, geçilecek hesap
+    [InlineData("alt", "main", null, "alt", "alt")] // güncellemeden sonraki ilk bakış: seçim korunur
+    [InlineData("alt", "main", "main", "alt", "alt")] // karttan seçildi, henüz oynanmadı
+    [InlineData("alt", "Alt", "main", "alt", null)] // seçilen hesapla açıldı
+    [InlineData("alt", "main", "alt", "main", null)] // hesap Roblox'un içinden değiştirildi
+    [InlineData("alt", "stranger", "alt", null, null)] // kayıtlı olmayan hesaba geçildi
+    [InlineData("alt", null, "alt", "alt", "alt")] // Roblox'ta oturum yok
+    [InlineData(null, "main", "main", null, null)]
+    [InlineData("removed", "main", "main", "removed", null)]
+    public void SelectedAccountIsTheOneThatOpens(string? selected, string? signedIn, string? lastSeen, string? expected, string? switchTo)
+    {
+        string[] saved = ["main", "alt"];
+        var now = RobloxAccount.Selection(selected, saved, signedIn, lastSeen);
+        Assert.Equal(expected, now);
+        Assert.Equal(switchTo, RobloxAccount.NeedsSwitch(now, saved, signedIn));
+    }
+
+    [Theory]
     [InlineData("{\"Username\":\"Builder\",\"UserId\":\"1\"}", "Builder")]
     [InlineData("{\"Username\":\"\"}", null)]
     [InlineData("{\"Username\":5}", null)]

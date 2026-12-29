@@ -102,7 +102,8 @@ public partial class MainWindow
             DesignTiles.Children.Add(tile);
         }
         var own = ThemeService.UserFile(_settings.Design) is not null;
-        EditDesignButton.Content = own ? UiLocalization.TranslateKey("Theme_Edit") : UiLocalization.TranslateKey("Theme_CopyEdit");
+        CustomizeDesignButton.Content = UiLocalization.TranslateKey(own && _designEditorOpen ? "Theme_CustomizeClose" : "Theme_Customize");
+        EditDesignButton.Visibility = DeleteDesignButton.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
         RemoveWallpaperButton.Visibility = own && App.Design.Image.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         // Tasarımın kendi rengi varken buradaki seçim bir şey değiştirmez; boşuna denenmesin.
         ThemeBox.IsEnabled = !App.Design.Colors.ContainsKey("BgBrush");
@@ -110,13 +111,17 @@ public partial class MainWindow
         ThemeBox.Opacity = ThemeBox.IsEnabled ? 1 : 0.5;
         AccentBox.Opacity = AccentBox.IsEnabled ? 1 : 0.5;
         OwnColorsText.Visibility = ThemeBox.IsEnabled && AccentBox.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+        RefreshDesignEditor();
     }
 
     private void ApplyAppearance()
     {
+        var before = App.Design;
         App.ApplyAppearance(_settings);
         TitleBar.RefreshAll();
-        BuildMenu();
+        var now = App.Design;
+        if (_navButtons.Count == 0 || (before.MenuPosition, before.MenuLabels, before.MenuFloating) !=
+            (now.MenuPosition, now.MenuLabels, now.MenuFloating)) BuildMenu();
         ShowWallpaper();
         ShowThemeProblems();
     }
@@ -154,14 +159,9 @@ public partial class MainWindow
     {
         try
         {
-            if (ThemeService.UserFile(_settings.Design) is null)
-            {
-                var id = ThemeService.Copy(_settings.Design);
-                WatchThemes();
-                SelectDesign(id);
-            }
+            if (ThemeService.UserFile(_settings.Design) is not { } file) return;
             // .json dosyasına bağlı bir program olmayabilir; Not Defteri her Windows'ta vardır.
-            Process.Start(new ProcessStartInfo("notepad.exe", $"\"{ThemeService.UserFile(_settings.Design)}\"") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("notepad.exe", $"\"{file}\"") { UseShellExecute = true });
         }
         catch (Exception ex) { ShowError("Tema düzenlenemedi", "Tema açılamadı", ex); }
     }

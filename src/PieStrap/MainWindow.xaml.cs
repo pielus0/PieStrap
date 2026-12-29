@@ -540,7 +540,7 @@ public partial class MainWindow : Window
     private async void Launch_Click(object sender, RoutedEventArgs e)
     {
         LaunchOptionsPopup.IsOpen = false;
-        await LaunchAsync(RobloxLauncher.DesktopAppUri);
+        await LaunchAsSelectedAsync();
     }
 
     private void DownloadStudio_Click(object sender, RoutedEventArgs e) => OpenRobloxStudioDownloadPage();
@@ -599,7 +599,7 @@ public partial class MainWindow : Window
         // Yalnızca rakamlardan oluşan bir place numarası kabul edilir; bağlantı Roblox'un resmi biçimindedir.
         if (sender is not System.Windows.Controls.Button { Tag: string placeId } ||
             !DesktopShortcutService.IsValidPlaceId(placeId)) return;
-        await LaunchAsync($"roblox://experiences/start?placeId={placeId}", placeId);
+        await LaunchAsSelectedAsync(placeId);
     }
 
     private void GameProfileBox_Loaded(object sender, RoutedEventArgs e)
