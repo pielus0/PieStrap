@@ -2,6 +2,13 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.7.2] - 2026-12-29
+
+### Fixed
+
+- If you had chosen an install folder that also holds the official Roblox or another program's `Versions` folder, PieStrap could delete those files, including Roblox Studio, when it cleaned up old versions or repaired Roblox. It now removes only the versions it installed itself. The default install folder was never affected.
+- If that folder already has the same Roblox version from another program, PieStrap installs its copy next to it instead of replacing it.
+
 ## [0.7.1] - 2026-12-29
 
 ### Changed

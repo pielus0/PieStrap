@@ -77,6 +77,9 @@ public sealed class RobloxVersionService
     private const double DownloadShare = 90;
 
     private const string SkippedFileName = ".skipped-packages";
+    private const string CompleteFileName = ".complete";
+    /// <summary>Kurulum başlarken yazılır; yarıda kesilen kurulumun da PieStrap'e ait olduğunu gösterir.</summary>
+    private const string OwnerFileName = ".piestrap-install";
     private readonly string _installLockPath;
 
     public RobloxVersionService(HttpClient http, string baseDir)
@@ -153,8 +156,10 @@ public sealed class RobloxVersionService
             throw new InvalidDataException("Beklenmeyen sürüm kimliği alındı.");
 
         var dir = Path.Combine(_versionsRoot, guid);
+        // Aynı sürümü bu klasöre başka bir program (ör. resmi Roblox) kurmuşsa üzerine yazmak yerine yanına kurulur.
+        if (Directory.Exists(dir) && !IsInstalledByPieStrap(dir)) dir += "-piestrap";
         CleanupStaleDownloadCaches(guid);
-        var marker = Path.Combine(dir, ".complete");
+        var marker = Path.Combine(dir, CompleteFileName);
         var exe = Path.Combine(dir, "RobloxPlayerBeta.exe");
 
         if (File.Exists(marker) && File.Exists(exe))
@@ -164,12 +169,13 @@ public sealed class RobloxVersionService
                 Warnings.AddRange((await File.ReadAllLinesAsync(skippedFile, ct)).Where(l => l.Length > 0));
             await EnsureWebView2RuntimeAsync(dir, progress, ct);
             progress?.Report(new InstallProgress(UiLocalization.TranslateKey("Status_InstalledCurrent"), 100));
-            CleanupOldVersions(guid);
+            CleanupOldVersions(Path.GetFileName(dir));
             return exe;
         }
 
         if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         Directory.CreateDirectory(dir);
+        await File.WriteAllTextAsync(Path.Combine(dir, OwnerFileName), "", ct);
 
         var manifest = await _http.GetStringAsync($"{CdnBase}/{guid}-rbxPkgManifest.txt", ct);
         var packages = ParseManifest(manifest);
@@ -282,7 +288,7 @@ public sealed class RobloxVersionService
 
         progress?.Report(new InstallProgress(UiLocalization.FormatKey("Status_InstallComplete", info.Version), 100, InstallPhase.Installing));
         try { Directory.Delete(tmp, recursive: true); } catch { /* cache cleanup is best-effort */ }
-        CleanupOldVersions(guid);
+        CleanupOldVersions(Path.GetFileName(dir));
         return exe;
     }
 
@@ -346,17 +352,20 @@ public sealed class RobloxVersionService
     private static bool HasInstalledVersion(string? value) =>
         Version.TryParse(value, out var version) && version > new Version(0, 0, 0, 0);
 
+    // Kullanıcı kurulum klasörü olarak resmi Roblox'un klasörünü de seçebilir; oradaki istemci ve Studio silinmemeli.
+    private static bool IsInstalledByPieStrap(string versionDir) =>
+        File.Exists(Path.Combine(versionDir, CompleteFileName)) || File.Exists(Path.Combine(versionDir, OwnerFileName));
+
     // Çalışan bir Roblox istemcisi varsa hiçbir şey silinmez.
-    private void CleanupOldVersions(string keepGuid)
+    private void CleanupOldVersions(string keepFolder)
     {
         try
         {
             if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) return;
 
-            foreach (var d in Directory.GetDirectories(_versionsRoot))
+            foreach (var d in Directory.GetDirectories(_versionsRoot).Where(IsInstalledByPieStrap))
             {
-                if (Path.GetFileName(d).Equals(".downloads", StringComparison.OrdinalIgnoreCase)) continue;
-                if (Path.GetFileName(d).Equals(keepGuid, StringComparison.OrdinalIgnoreCase)) continue;
+                if (Path.GetFileName(d).Equals(keepFolder, StringComparison.OrdinalIgnoreCase)) continue;
                 try { Directory.Delete(d, recursive: true); } catch { /* yoksay */ }
             }
         }
@@ -455,11 +464,11 @@ public sealed class RobloxVersionService
         try
         {
             var dir = new DirectoryInfo(_versionsRoot).GetDirectories()
-                .Where(d => File.Exists(Path.Combine(d.FullName, ".complete")) &&
+                .Where(d => File.Exists(Path.Combine(d.FullName, CompleteFileName)) &&
                             File.Exists(Path.Combine(d.FullName, "RobloxPlayerBeta.exe")))
                 .OrderByDescending(d => d.LastWriteTimeUtc).FirstOrDefault();
             if (dir is null) return null;
-            var v = File.ReadAllText(Path.Combine(dir.FullName, ".complete")).Trim();
+            var v = File.ReadAllText(Path.Combine(dir.FullName, CompleteFileName)).Trim();
             return string.IsNullOrEmpty(v) ? dir.Name : v;
         }
         catch { return null; }
@@ -472,7 +481,7 @@ public sealed class RobloxVersionService
         try
         {
             return new DirectoryInfo(_versionsRoot).GetDirectories()
-                .Where(d => File.Exists(Path.Combine(d.FullName, ".complete")) &&
+                .Where(d => File.Exists(Path.Combine(d.FullName, CompleteFileName)) &&
                             File.Exists(Path.Combine(d.FullName, "RobloxPlayerBeta.exe")))
                 .OrderByDescending(d => d.LastWriteTimeUtc)
                 .Select(d => Path.Combine(d.FullName, "RobloxPlayerBeta.exe"))
@@ -495,8 +504,10 @@ public sealed class RobloxVersionService
         return await Task.Run(() =>
         {
             if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) return false;
-            foreach (var d in Directory.GetDirectories(_versionsRoot))
+            foreach (var d in Directory.GetDirectories(_versionsRoot).Where(IsInstalledByPieStrap))
                 Directory.Delete(d, recursive: true);
+            var downloads = Path.Combine(_versionsRoot, ".downloads");
+            if (Directory.Exists(downloads)) Directory.Delete(downloads, recursive: true);
             return true;
         }, ct);
     }
