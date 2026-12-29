@@ -16,24 +16,6 @@
 </p>
 <p align="center"><sub>Switch designs, press Ctrl+F to find a setting, see your closest region. All images show sample data.</sub></p>
 
-## Screenshots
-
-<p align="center">
-  <img src="assets/screenshots/designs.png" alt="The nine PieStrap designs: Classic, Soft, Terminal, Dock, Glass, Karasu, Torii, Sakura and New Year">
-</p>
-<p align="center">
-  <img src="assets/screenshots/home.png" alt="PieStrap home page" width="49%">
-  <img src="assets/screenshots/servers.png" alt="PieStrap Servers page comparing ping per country" width="49%">
-</p>
-<p align="center">
-  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlag settings" width="49%">
-  <img src="assets/screenshots/connection.png" alt="PieStrap Connection page with GoodbyeDPI, Cloudflare WARP and SplitWire-Turkey" width="49%">
-</p>
-<p align="center">
-  <img src="assets/screenshots/setup.png" alt="PieStrap Setup with a live preview of the Sakura design" width="49%">
-  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="49%">
-</p>
-
 ## Why PieStrap
 
 ### Make it yours
@@ -43,12 +25,20 @@
 - Copy a design and edit its file to change colors, corners, font, spacing and where the menu sits. PieStrap updates as soon as you save.
 - Try the designs in the setup before you install anything.
 
+<p align="center">
+  <img src="assets/screenshots/designs.png" alt="The Torii, Sakura and New Year designs" width="100%">
+</p>
+
 ### Control your servers
 
 - See the servers you joined, with country flag, join times and player count, and rejoin them.
 - Block a server. If you land on it again, PieStrap closes Roblox and moves you to another one.
 - See which countries give you the lowest ping, measured while you play, and get told when a server is much slower than usual.
 - Pick Europe, Asia or the Americas, and PieStrap switches away from a first server outside that region.
+
+<p align="center">
+  <img src="assets/screenshots/servers.png" alt="PieStrap Servers page comparing ping per country" width="70%">
+</p>
 
 ### Get connected
 
@@ -64,6 +54,10 @@
 ### Keep your music close
 
 - Control Spotify, Apple Music, SoundCloud or YouTube Music from an overlay that takes on the platform's color.
+
+<p align="center">
+  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="60%">
+</p>
 
 ## Also included
 
@@ -81,6 +75,10 @@
 1. Run [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe). You need Windows 10 (build 19041) or later, x64.
 2. To verify it, compare `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256` with `SHA256SUMS.txt` from the [release](https://github.com/pielus0/PieStrap/releases/latest).
 3. Press **Play**, or launch a game from the Roblox website.
+
+<p align="center">
+  <img src="assets/screenshots/setup.png" alt="PieStrap Setup with a live preview of the Sakura design" width="65%">
+</p>
 
 ## Good to know
 
