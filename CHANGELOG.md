@@ -2,6 +2,25 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.8.2] - 2026-12-30
+
+### Added
+
+- Find a server: on the Servers page, paste a game link or pick one of your games to see its open servers with their player counts, then join the one you want. Sort by most or fewest players. Servers you have already played on show the ping you had there. Lagging servers are marked and blocked ones are hidden.
+
+- See a server's country before you join. Turn on Show countries in the server finder and PieStrap looks up the servers on screen with your saved account, puts the ones close to you first and shows the ping to expect. It's off by default because it uses a request Roblox doesn't document.
+
+### Changed
+
+- The Servers page is split into three tabs: Find a server, Ping and region, and Blocked servers.
+- Joining a server from the server history uses the selected account.
+- Game links work without https:// at the start.
+
+### Fixed
+
+- Picking another account right after playing could jump back to the previous one.
+- When PieStrap moves you off a server, it no longer prefers servers by the ping Roblox lists. That number is the average of the players already there, so far-away servers could look close.
+
 ## [0.8.1] - 2026-12-29
 
 ### Added

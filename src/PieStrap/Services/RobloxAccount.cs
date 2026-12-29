@@ -13,14 +13,15 @@ internal static class RobloxAccount
     /// </summary>
     /// <param name="signedIn">Roblox'ta oturumu açık olan hesap; bilinmiyorsa null.</param>
     /// <param name="lastSeen">Bir önceki bakışta oturumu açık olan hesap.</param>
-    public static string? Selection(string? selected, IEnumerable<string> saved, string? signedIn, string? lastSeen) =>
-        signedIn is null || lastSeen is null || Same(signedIn, lastSeen) ? selected : saved.FirstOrDefault(n => Same(n, signedIn));
+    /// <param name="opened">PieStrap'in açtığı ama Roblox'un dosyaya henüz yazmadığı hesap. Dosya geç yazıldığı için bu değişiklik kullanıcının yeni seçimini ezmemelidir.</param>
+    public static string? Selection(string? selected, IEnumerable<string> saved, string? signedIn, string? lastSeen, string? opened = null) =>
+        signedIn is null || lastSeen is null || Same(signedIn, lastSeen) || Same(signedIn, opened) ? selected : saved.FirstOrDefault(n => Same(n, signedIn));
 
     /// <summary>Seçili hesap Roblox'ta oturumu açık olandan farklıysa onu, geçiş gerekmiyorsa null döner.</summary>
     public static string? NeedsSwitch(string? selected, IEnumerable<string> saved, string? signedIn) =>
         selected is not null && !Same(selected, signedIn) ? saved.FirstOrDefault(n => Same(n, selected)) : null;
 
-    private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+    public static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     public static string? ReadName(string file)
     {

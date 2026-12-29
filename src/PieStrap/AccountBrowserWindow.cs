@@ -34,7 +34,7 @@ public sealed class AccountBrowserWindow : Window
         "}catch(e){return {name:null,diagnostic:'script error: '+String(e)}}" +
         "})()";
 
-    private const string SignedInScript =
+    internal const string SignedInScript =
         "(()=>{try{" +
         "const c=window.Roblox&&window.Roblox.CurrentUser;" +
         "const m=document.querySelector('meta[name=\"user-data\"]');" +
@@ -82,14 +82,14 @@ public sealed class AccountBrowserWindow : Window
     private readonly Action<FallbackReason>? _onFallback;
     private readonly Func<string, Task>? _onDetectedName;
     private readonly DispatcherTimer? _pollTimer;
-    private string? _placeId;
+    private string? _placeId, _jobId;
     private bool _handled;
     private bool _closed;
     private bool _detecting;
     private bool _forceRequested;
 
-    public static AccountBrowserWindow ForAccount(string accountName, string? placeId, Action<string> launch, Action<FallbackReason> onFallback) =>
-        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null, onFallback) { _placeId = placeId };
+    public static AccountBrowserWindow ForAccount(string accountName, string? placeId, string? jobId, Action<string> launch, Action<FallbackReason> onFallback) =>
+        new(AccountSessions.DirectoryFor(accountName), accountName, launch, null, onFallback) { _placeId = placeId, _jobId = jobId };
 
     public static AccountBrowserWindow ForNewAccount(string pendingDir, Func<string, Task> onDetectedName) =>
         new(pendingDir, null, null, onDetectedName);
@@ -206,7 +206,7 @@ public sealed class AccountBrowserWindow : Window
 
             if (state == "in")
             {
-                var uri = RobloxLauncher.UriForTicket(await RequestTicketAsync(), DateTimeOffset.UtcNow, _placeId);
+                var uri = RobloxLauncher.UriForTicket(await RequestTicketAsync(), DateTimeOffset.UtcNow, _placeId, _jobId);
                 if (_closed) return;
                 if (uri is null) { Reveal(FallbackReason.NoTicket); return; }
                 var launch = _launch!;

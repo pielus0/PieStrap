@@ -39,7 +39,6 @@ public partial class MainWindow
         SaveSettingsNow();
     }
 
-    private sealed record PublicServer(string Id, int Playing, int MaxPlayers, int? Ping);
     private sealed record PublicServerPage(List<PublicServer>? Data, string? NextPageCursor);
 
     private void StartServerTracking()
@@ -198,8 +197,8 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Önce pingi en düşük ölçülen (ölçüm yoksa en sık oynanan) ülkede daha önce girilmiş bir sunucuyu, yoksa bildirilen ping'i en düşük
-    /// birkaç sunucudan birini seçer. Listedeki ping sunucudaki oyuncuların ortalamasıdır, kullanıcının değil.
+    /// Önce pingi en düşük ölçülen (ölçüm yoksa en sık oynanan) ülkede daha önce girilmiş bir sunucuyu, yoksa rastgele birini seçer.
+    /// Roblox'un listesindeki ping kullanılmaz: oradaki oyuncuların ortalamasıdır, uzak bir ülkede de düşük görünür.
     /// </summary>
     private PublicServer PickServer(List<PublicServer> options)
     {
@@ -208,7 +207,7 @@ public partial class MainWindow
             ?? known.GroupBy(s => s.Country).OrderByDescending(g => g.Sum(s => s.JoinCount)).FirstOrDefault()?.Key;
         var ids = known.Where(s => s.Country == home).Select(s => s.JobId).ToHashSet();
         var familiar = options.Where(o => ids.Contains(o.Id)).ToList();
-        var pool = familiar.Count > 0 ? familiar : options.OrderBy(o => o.Ping ?? int.MaxValue).Take(5).ToList();
+        var pool = familiar.Count > 0 ? familiar : options;
         return pool[Random.Shared.Next(pool.Count)];
     }
 
@@ -286,6 +285,7 @@ public partial class MainWindow
     {
         _fillServersPing ??= PingFiller(ServerPingHost, () => { });
         _fillServersPing();
+        FillServerFinder();
 
         BlockedServersPanel.Children.Clear();
         var blocked = _settings.ServerHistory.Where(s => s.Blocked).OrderByDescending(s => s.LastJoinedUtc).ToList();
@@ -377,7 +377,7 @@ public partial class MainWindow
 
                 var buttons = new W.StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
                 var join = new W.Button { Content = UiLocalization.TranslateKey("Servers_Join"), IsEnabled = !server.Blocked };
-                join.Click += async (_, _) => { window.Close(); _manualJobId = server.JobId; await JoinServerAsync(placeId, server.JobId); };
+                join.Click += async (_, _) => { window.Close(); await JoinChosenServerAsync(placeId, server.JobId); };
                 var block = new W.Button { Content = server.Blocked ? UiLocalization.TranslateKey("Servers_Unblock") : UiLocalization.TranslateKey("Servers_Block"), Margin = new System.Windows.Thickness(0, 6, 0, 0) };
                 block.Click += (_, _) => { server.Blocked = !server.Blocked; SaveSettingsNow(); Fill(); };
                 buttons.Children.Add(join);

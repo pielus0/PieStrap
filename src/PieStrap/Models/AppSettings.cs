@@ -42,6 +42,9 @@ public class AppSettings
     /// <summary>Açıkça izin verilirse sunucu IP'si ipinfo.io'ya sorulup konum gösterilir. Varsayılan: kapalı.</summary>
     public bool LookupServerLocation { get; set; }
 
+    /// <summary>Sunucu bulucu, sunucuların ülkesini kayıtlı hesabın oturumuyla Roblox'a sorar. Varsayılan: kapalı.</summary>
+    public bool ShowCountryBeforeJoin { get; set; }
+
     /// <summary>Show an FPS/ping overlay while Roblox is running. Disabled by default.</summary>
     public bool ShowPingOverlay { get; set; }
     public string PingOverlayPosition { get; set; } = "BottomLeft";
@@ -131,6 +134,8 @@ public sealed class ServerEntry
     public int JoinCount { get; set; } = 1;
     public string? Country { get; set; }
     public int? Players { get; set; }
+    /// <summary>Kullanıcının bu sunucuda ölçülen pingi (ortanca).</summary>
+    public int? PingMs { get; set; }
     public bool Blocked { get; set; }
 }
 

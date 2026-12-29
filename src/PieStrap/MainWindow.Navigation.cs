@@ -42,7 +42,7 @@ public partial class MainWindow
         _currentPage = _navGroups[0][0];
         _pageTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _pageTimer.Tick += (_, _) => _fillServersPing?.Invoke();
-        Closed += (_, _) => _pageTimer.Stop();
+        Closed += (_, _) => { _pageTimer.Stop(); StopCountryLookup(); };
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key is Key.F or Key.K && Keyboard.Modifiers == ModifierKeys.Control && NavRail.IsVisible && !AppUpdateScreen.IsVisible) { OpenSearch(); e.Handled = true; }
@@ -223,7 +223,7 @@ public partial class MainWindow
 
         _pageTimer!.IsEnabled = page.Tab == PageServers;
         if (home) ShowLaunchAccount();
-        if (page.Tab == PageServers) RefreshServersPage();
+        if (page.Tab == PageServers) { RefreshServersPage(); _ = LookUpFinderCountriesAsync(); }
         else if (page.Tab == PageAccounts) _ = RefreshAvatarsAsync();
         else if (page.Tab == PageAntiAfk) FillAntiAfkGames();
         else if (page.Tab == PageAppearance) RefreshDesigns();

@@ -143,17 +143,23 @@ public partial class MainWindow
         LaunchAvatarImage.ImageSource = picture;
     }
 
+    // PieStrap'in biletle açtığı hesap; Roblox adını dosyaya yazana kadar dosyadaki ad eskidir.
+    private string? _openedAccount;
+
     private void FollowRobloxAccount(string? signedIn)
     {
-        if (signedIn is null || signedIn == _settings.LastRobloxAccount) return;
-        _settings.SelectedAccountName = RobloxAccount.Selection(_settings.SelectedAccountName, _settings.SavedAccountNames, signedIn, _settings.LastRobloxAccount);
+        if (signedIn is null) return;
+        var opened = _openedAccount;
+        if (RobloxAccount.Same(signedIn, opened)) _openedAccount = null;
+        if (signedIn == _settings.LastRobloxAccount) return;
+        _settings.SelectedAccountName = RobloxAccount.Selection(_settings.SelectedAccountName, _settings.SavedAccountNames, signedIn, _settings.LastRobloxAccount, opened);
         _settings.LastRobloxAccount = signedIn;
         BuildAccountCards();
         SaveSettingsNow();
     }
 
     private string? AccountToSwitchTo(string? signedIn) =>
-        _settings.SaveAccountNames ? RobloxAccount.NeedsSwitch(_settings.SelectedAccountName, _settings.SavedAccountNames ?? new(), signedIn) : null;
+        _settings.SaveAccountNames ? RobloxAccount.NeedsSwitch(_settings.SelectedAccountName, _settings.SavedAccountNames ?? new(), _openedAccount is null ? signedIn : null) : null;
 
     /// <summary>Roblox'u veya oyunu seçili hesapla açar; Roblox'ta zaten o hesap açıksa doğrudan başlatır.</summary>
     private Task LaunchAsSelectedAsync(string? placeId = null)

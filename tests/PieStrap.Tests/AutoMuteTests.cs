@@ -72,6 +72,15 @@ public class AutoMuteTests
         Assert.Equal(switchTo, RobloxAccount.NeedsSwitch(now, saved, signedIn));
     }
 
+    [Fact]
+    public void LateSignInFileDoesNotUndoANewerSelection()
+    {
+        string[] saved = ["main", "alt"];
+        // "alt" PieStrap'ten açıldı, sonra "main" seçildi; Roblox "alt" adını dosyaya ancak şimdi yazdı.
+        Assert.Equal("main", RobloxAccount.Selection("main", saved, "alt", "main", "alt"));
+        Assert.Equal("alt", RobloxAccount.Selection("main", saved, "alt", "main", "main"));
+    }
+
     [Theory]
     [InlineData("{\"Username\":\"Builder\",\"UserId\":\"1\"}", "Builder")]
     [InlineData("{\"Username\":\"\"}", null)]

@@ -63,14 +63,16 @@ public partial class MainWindow
 
     private void SelectAccount(string name)
     {
+        // Roblox'taki değişiklik henüz görülmediyse önce o işlensin; sonradan bu seçimi ezmesin.
+        FollowRobloxAccount(RobloxAccount.ReadName(RobloxAccount.DefaultFile));
         _settings.SelectedAccountName = name;
         BuildAccountCards();
         ShowLaunchAccount();
         SaveSettingsNow();
     }
 
-    /// <summary>Roblox uygulamasını veya verilen oyunu bu hesapla açar.</summary>
-    private async Task OpenAccountAsync(string name, string? placeId = null)
+    /// <summary>Roblox uygulamasını, verilen oyunu veya oyunun belli bir sunucusunu bu hesapla açar.</summary>
+    private async Task OpenAccountAsync(string name, string? placeId = null, string? jobId = null)
     {
         if (_operationCts is not null)
         {
@@ -81,7 +83,7 @@ public partial class MainWindow
         try
         {
             _accountWindow?.Close();
-            _accountWindow = AccountBrowserWindow.ForAccount(name, placeId, LaunchFromAccount, reason =>
+            _accountWindow = AccountBrowserWindow.ForAccount(name, placeId, jobId, uri => LaunchFromAccount(name, uri), reason =>
                 SetStatusKey(reason == AccountBrowserWindow.FallbackReason.SignedOut ? "Acc_SignedOut" : "Acc_UseSite", name));
             await _accountWindow.OpenAsync();
         }
@@ -93,13 +95,14 @@ public partial class MainWindow
         }
     }
 
-    private async void LaunchFromAccount(string uri)
+    private async void LaunchFromAccount(string name, string uri)
     {
         if (_operationCts is not null)
         {
             SetStatus("Başka bir işlem sürüyor; bitince tekrar Oyna'ya bas.");
             return;
         }
+        _openedAccount = name;
         ShowFromTray();
         await LaunchAsync(uri, RobloxLauncher.TryGetPlaceId(uri, out var placeId) ? placeId : null);
     }
@@ -108,6 +111,7 @@ public partial class MainWindow
     {
         _accountWindow?.Close();
         _accountWindow = null;
+        StopCountryLookup(); // aynı klasörü kullanıyor olabilir
         if (!await AccountSessions.DeleteAsync(directory))
             MessageBox.Show(this,
                 UiLocalization.Translate("Oturum verisi silinemedi. PieStrap'i kapatıp bu klasörü elle sil:") + "\n" + directory);

@@ -76,6 +76,13 @@ public static class ServerPingService
         return current >= usual * 1.5 && current >= usual + 40 ? (int)Math.Round(usual) : null;
     }
 
+    /// <summary>Kullanıcının bu ülkedeki alışılmış pingi. Ölçümler birbirini tutmuyorsa (büyük ülkelerde şehirler çok uzaktır) null.</summary>
+    public static double? Typical(AppSettings settings, string country)
+    {
+        var known = (settings.ServerPings ?? new()).Where(r => r.Country == country).Select(r => r.Ms).ToList();
+        return known.Count > 0 && known.Max() - known.Min() <= 40 ? Median(known) : null;
+    }
+
     private static double Median(IEnumerable<int> values)
     {
         var sorted = values.Order().ToList();

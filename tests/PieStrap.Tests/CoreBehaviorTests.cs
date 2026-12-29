@@ -393,6 +393,11 @@ public sealed class CoreBehaviorTests
         Assert.True(RobloxLauncher.TryGetPlaceId(game, out var place));
         Assert.Equal("123", place);
         Assert.Null(RobloxLauncher.UriForTicket("ab", now, "1&x=2"));
+
+        const string job = "0f8fad5b-d9cb-469f-a165-70867728950e";
+        var server = Uri.UnescapeDataString(RobloxLauncher.UriForTicket("ab", now, "123", job)!);
+        Assert.Contains("request=RequestGameJob&placeId=123&gameId=" + job, server);
+        Assert.Null(RobloxLauncher.UriForTicket("ab", now, "123", "x&y=1"));
     }
 
     [Fact]

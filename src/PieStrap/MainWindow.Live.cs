@@ -40,7 +40,7 @@ public partial class MainWindow
     private string? _profileWarningPlaceId;
     private readonly List<int> _pingSamples = new();
     private string? _pingSamplesIp;
-    private string? _pingSamplesJoinKey;
+    private string? _pingSamplesJoinKey, _pingSamplesJobId;
     private DateTime _lastPingSampleUtc;
     private bool _highPingWarned;
     private DateTime _lastRecordedFpsSampleUtc;
@@ -241,6 +241,7 @@ public partial class MainWindow
             FinishServerPing();
             _pingSamplesIp = serverIp;
             _pingSamplesJoinKey = _lastJoinKey;
+            _pingSamplesJobId = _lastJoinKey is null ? null : _settings.ServerHistory.FirstOrDefault()?.JobId; // en son girilen en baştadır
         }
         if (serverIp is null || !_settings.TrackGameActivity || !_settings.ShowPingOverlay ||
             _pingOverlay?.CurrentPingSample is not { } sample || sample.SampledAtUtc <= _lastPingSampleUtc) return;
@@ -260,6 +261,8 @@ public partial class MainWindow
     private void FinishServerPing()
     {
         var record = LiveServerPing();
+        if (_pingSamples.Count >= ServerPingService.MinimumSamples && _settings.ServerHistory.Find(s => s.JobId == _pingSamplesJobId) is { } server)
+            server.PingMs = _pingSamples.Order().ElementAt(_pingSamples.Count / 2);
         _pingSamples.Clear();
         _pingSamplesIp = null;
         _highPingWarned = false;

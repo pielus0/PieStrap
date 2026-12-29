@@ -77,6 +77,7 @@ public partial class MainWindow : Window
         InitAppearance();
         RefreshLanguageQuickButton();
         LookupLocationCheck.IsChecked = _settings.LookupServerLocation;
+        FinderCountriesCheck.IsChecked = _settings.ShowCountryBeforeJoin;
         AutoRestartCheck.IsChecked = _settings.AutoRestartOnCrash;
         MultiInstanceCheck.IsChecked = _settings.AllowMultipleInstances;
         ApplyMultiInstanceSetting(showWarningIfBlocked: false);

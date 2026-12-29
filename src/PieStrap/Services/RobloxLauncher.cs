@@ -18,13 +18,15 @@ public static class RobloxLauncher
     /// Uygulamanın ana ekranını veya <paramref name="placeId"/> verildiyse oyunu belli bir hesapla açan, sitedekiyle aynı biçimde bağlantı. Bilet tek kullanımlıktır ve kısa sürede geçersiz olur;
     /// günlüğe veya diske yazılmamalıdır. Beklenmeyen karakter içeren bilet reddedilir.
     /// </summary>
-    public static string? UriForTicket(string? ticket, DateTimeOffset now, string? placeId = null)
+    public static string? UriForTicket(string? ticket, DateTimeOffset now, string? placeId = null, string? jobId = null)
     {
         if (ticket is not { Length: > 0 and <= 6000 } || !ticket.All(c => char.IsAsciiLetterOrDigit(c) || "-_.+/=~:".Contains(c)) ||
-            placeId is not null && !DesktopShortcutService.IsValidPlaceId(placeId)) return null;
+            placeId is not null && !DesktopShortcutService.IsValidPlaceId(placeId) ||
+            jobId is not null && !Guid.TryParseExact(jobId, "D", out _)) return null;
         var sign = $"+gameinfo:{Uri.EscapeDataString(ticket)}+launchtime:{now.ToUnixTimeMilliseconds()}";
         return placeId is null ? DesktopAppUri + sign : "roblox-player:1+launchmode:play" + sign + "+placelauncherurl:" +
-            Uri.EscapeDataString($"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestGame&placeId={placeId}&isPlayTogetherGame=false");
+            Uri.EscapeDataString($"https://www.roblox.com/Game/PlaceLauncher.ashx?request={(jobId is null ? "RequestGame" : "RequestGameJob")}&placeId={placeId}" +
+                (jobId is null ? "" : $"&gameId={jobId}") + "&isPlayTogetherGame=false");
     }
 
     public static bool IsRobloxUri(string value) =>

@@ -32,6 +32,7 @@
 
 ### Control your servers
 
+- Search a game's open servers and join the one you want. You can turn on countries to see where each server is before you join.
 - See the servers you joined, with country flag, join times and player count, and rejoin them.
 - Block a server. If you land on it again, PieStrap closes Roblox and moves you to another one.
 - See which countries give you the lowest ping, measured while you play, and get told when a server is much slower than usual.
@@ -130,6 +131,7 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 - If you save accounts, PieStrap reads the username from the Roblox app's local settings file to show which account the launch button opens. PieStrap doesn't send it anywhere for this.
 - Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings.
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
+- Showing a server's country before you join is off by default. When on, PieStrap asks Roblox for the server's address through your saved account's session, using a request Roblox doesn't document and identifying it as the Roblox app, then looks up the address on ipinfo.io. Requests are spaced out, but Roblox could still limit an account that uses it a lot.
 - Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.
 - FPS is read from Windows frame events through the bundled PresentMon.
 - Settings, history and logs stay in `%LOCALAPPDATA%\PieStrap`.

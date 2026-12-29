@@ -419,6 +419,26 @@
                         <StackPanel Style="{StaticResource Page}">
                             <TextBlock Text="{DynamicResource Nav_Servers}" Style="{StaticResource PageTitle}" />
                             <TextBlock Text="{DynamicResource Page_Servers}" Style="{StaticResource PageHint}" />
+                            <TabControl x:Name="ServerTabs" Margin="-4,14,-4,0">
+                            <TabItem Header="{DynamicResource Finder_Title}">
+                            <StackPanel Margin="0,14,0,0">
+                            <Border Style="{StaticResource SettingCard}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Finder_Hint}" Style="{StaticResource CardHint}" Margin="0" />
+                                    <Grid Margin="0,10,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="ServerFinderInput" Height="38" VerticalContentAlignment="Center" KeyDown="ServerFinderInput_KeyDown"
+                                                 ToolTip="{DynamicResource Finder_Input}" AutomationProperties.Name="{DynamicResource Finder_Input}" />
+                                        <Button Grid.Column="1" Content="{DynamicResource Finder_Search}" Margin="8,0,0,0" Click="FindServers_Click" />
+                                    </Grid>
+                                    <WrapPanel x:Name="ServerFinderGames" />
+                                    <StackPanel x:Name="ServerFinderResults" />
+                                </StackPanel>
+                            </Border>
+                            </StackPanel>
+                            </TabItem>
+                            <TabItem Header="{DynamicResource Servers_TabPing}">
+                            <StackPanel Margin="0,14,0,0">
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource Servers_Region}" Style="{StaticResource CardTitle}" />
@@ -427,11 +447,10 @@
                                     <CheckBox Margin="0,16,0,0" x:Name="LookupLocationCheck" Foreground="{DynamicResource TextPrimary}"
                                     Content="{DynamicResource UiText_FCD294735FBD}"
                                     Checked="LookupLocationCheck_Changed" Unchecked="LookupLocationCheck_Changed" />
+                                    <CheckBox x:Name="FinderCountriesCheck" Content="{DynamicResource Finder_CountriesCheck}" Checked="FinderCountriesCheck_Changed" Unchecked="FinderCountriesCheck_Changed" />
                                 </StackPanel>
                             </Border>
                             <ContentControl x:Name="ServerPingHost" Focusable="False" Margin="0,8,0,0" />
-                            <TextBlock Text="{DynamicResource Servers_Blocked}" Style="{StaticResource SectionHeading}" Margin="0,0,0,2" />
-                            <StackPanel x:Name="BlockedServersPanel" Margin="0,2,0,22" />
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource UiText_3D209B0E9095}" Style="{StaticResource CardTitle}" />
@@ -440,6 +459,14 @@
                                     <TextBlock x:Name="ServerInfoText" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,10,0,0" />
                                 </StackPanel>
                             </Border>
+                            </StackPanel>
+                            </TabItem>
+                            <TabItem Header="{DynamicResource Servers_Blocked}">
+                            <StackPanel Margin="0,14,0,0">
+                                <StackPanel x:Name="BlockedServersPanel" />
+                            </StackPanel>
+                            </TabItem>
+                            </TabControl>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

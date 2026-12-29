@@ -15,6 +15,9 @@ public static class RobloxGameInput
             return true;
         }
 
+        // Adres çubuğundan kopyalanan bağlantıda https:// olmayabilir.
+        if (value.StartsWith("roblox.com/", StringComparison.OrdinalIgnoreCase) || value.StartsWith("www.roblox.com/", StringComparison.OrdinalIgnoreCase))
+            value = "https://" + value;
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
             uri.Scheme != Uri.UriSchemeHttps ||
             uri.Host is not ("roblox.com" or "www.roblox.com"))
