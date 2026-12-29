@@ -26,6 +26,8 @@ public sealed class ThemeDesign
     public double CardOpacity { get; set; } = 1;
     public double ButtonRadius { get; set; } = 7;
     public double ButtonBorder { get; set; } = 1;
+    /// <summary>Başlat düğmesinin ucu yapboz parçalarına ayrılır.</summary>
+    public bool LaunchPieces { get; set; }
     public double InputRadius { get; set; } = 6;
     public double InputBorder { get; set; } = 1;
     /// <summary>Resim, GIF veya video dosyasının adı. Doluysa sahnenin yerine geçer.</summary>
@@ -57,7 +59,7 @@ public static class ThemeService
     private const string UserPrefix = "user:";
     private const string FileName = "theme.json";
     private const int MaxFileBytes = 256 * 1024;
-    private static readonly string[] BuiltIn = { "Classic", "Soft", "Terminal", "Dock", "Glass", "Karasu", "Torii", "Sakura", "New Year" };
+    private static readonly string[] BuiltIn = { "Classic", "Soft", "Terminal", "Dock", "Glass", "Karasu", "Torii", "Sakura", "New Year", "Puzzle" };
 
     private static readonly Dictionary<string, string> ColorBrushes = new(StringComparer.Ordinal)
     {
@@ -96,6 +98,7 @@ public static class ThemeService
     private static readonly Dictionary<string, Action<ThemeDesign, bool>> Switches = new(StringComparer.Ordinal)
     {
         ["menu.labels"] = (d, v) => d.MenuLabels = v, ["menu.floating"] = (d, v) => d.MenuFloating = v,
+        ["button.pieces"] = (d, v) => d.LaunchPieces = v,
     };
 
     private static readonly string[] Sections = { "card", "button", "input", "menu", "window", "colors" };
@@ -230,7 +233,7 @@ public static class ThemeService
         return reader.ReadToEnd();
     }
 
-    private static bool IsPlainName(string name) =>
+    internal static bool IsPlainName(string name) =>
         name.Length > 0 && name is not ("." or "..") && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
 
     // ---------- Okuma ----------
@@ -377,6 +380,7 @@ public static class ThemeService
         // Kendi başına duran pencereler (bildirim, tepsi menüsü) saydam kartta okunmaz olmasın diye opak renk ayrı tutulur.
         var card = ColorOf(resources, "CardBrush");
         resources["CardSolidBrush"] = Brush(card);
+        foreach (var (key, color) in StateColors) resources[key] = Brush(Readable(color, card));
         resources["CardBrush"] = Brush(card, design.CardOpacity);
         resources["PanelBrush"] = Brush(ColorOf(resources, "SubCardBrush"), design.CardOpacity);
 
@@ -426,7 +430,22 @@ public static class ThemeService
         return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
     }
 
-    private static Color Mix(Color a, Color b, double part) => Color.FromRgb(
+    /// <summary>Durum renkleri koyu karta göre seçildi; açık renkli tasarımda okunana kadar koyulaşır.</summary>
+    private static readonly (string Key, Color Color)[] StateColors =
+    [
+        ("GoodBrush", Color.FromRgb(0x4A, 0xDE, 0x80)), ("WarnBrush", Color.FromRgb(0xFB, 0xBF, 0x24)), ("BadBrush", Color.FromRgb(0xF8, 0x71, 0x71)),
+    ];
+
+    internal static Color Readable(Color color, Color back)
+    {
+        var target = Contrast(back, System.Windows.Media.Colors.White) > Contrast(back, System.Windows.Media.Colors.Black)
+            ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black;
+        for (var part = 0.0; part < 1; part += 0.05)
+            if (Mix(color, target, part) is var mixed && Contrast(mixed, back) >= 4.5) return mixed;
+        return target;
+    }
+
+    internal static Color Mix(Color a, Color b, double part) => Color.FromRgb(
         (byte)(a.R + (b.R - a.R) * part), (byte)(a.G + (b.G - a.G) * part), (byte)(a.B + (b.B - a.B) * part));
 
     private static Color ColorOf(ResourceDictionary resources, string key) => ((SolidColorBrush)resources[key]).Color;

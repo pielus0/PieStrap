@@ -13,7 +13,7 @@ internal abstract class Scene
 {
     public const double Width = 1600, Height = 1000;
 
-    public static readonly string[] Names = { "karasu", "torii", "sakura", "rain", "newyear" };
+    public static readonly string[] Names = { "karasu", "torii", "sakura", "rain", "newyear", "puzzle" };
 
     public ContainerVisual Root { get; } = new();
     protected Random Rng { get; } = new(7); // aynı sahne her açılışta aynı görünür
@@ -26,6 +26,7 @@ internal abstract class Scene
         "sakura" => new SakuraScene(),
         "rain" => new RainScene(),
         "newyear" => new NewYearScene(),
+        "puzzle" => new PuzzleScene(),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 

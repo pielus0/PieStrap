@@ -96,8 +96,11 @@ internal static class AuthenticodeVerifier
 
     public static string? SignerSubject(string path)
     {
-        try { return X509CertificateLoader.LoadCertificateFromFile(path).Subject; }
+        // X509CertificateLoader yalnızca sertifika dosyası okur; imzalı bir EXE'nin imzalayanını bu eski çağrı verir.
+#pragma warning disable SYSLIB0057
+        try { using var signer = X509Certificate.CreateFromSignedFile(path); return signer.Subject; }
         catch { return null; }
+#pragma warning restore SYSLIB0057
     }
 
     // Subject içinde CN alanı tam olarak "Microsoft Corporation" olmalı ("Microsoft Corporation Fake" geçmez).
@@ -106,6 +109,18 @@ internal static class AuthenticodeVerifier
 
     public static bool IsMicrosoftSubject(string? subject) =>
         !string.IsNullOrWhiteSpace(subject) && MicrosoftCn.IsMatch(subject);
+
+    private static readonly Regex RobloxCn =
+        new(@"(^|,\s*)CN=""?Roblox Corporation""?(,|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    public static bool IsRobloxSubject(string? subject) =>
+        !string.IsNullOrWhiteSpace(subject) && RobloxCn.IsMatch(subject);
+
+    public static void EnsureRobloxSigned(string path)
+    {
+        if (!IsTrusted(path) || !IsRobloxSubject(SignerSubject(path)))
+            throw new InvalidDataException(UiLocalization.TranslateKey("Error_StudioSigner"));
+    }
 
     /// <summary>İmza geçersizse veya yayıncı Microsoft değilse dosya çalıştırılmadan hata fırlatır.</summary>
     public static void EnsureMicrosoftSigned(string path)

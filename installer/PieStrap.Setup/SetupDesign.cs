@@ -11,7 +11,7 @@ namespace PieStrap.Setup;
 /// <summary>Uygulamanın hazır tasarımlarından biri; değerler uygulamadaki dosyadan okunur.</summary>
 internal sealed class SetupDesign
 {
-    public static readonly string[] Ids = { "Classic", "Soft", "Terminal", "Dock", "Glass", "Karasu", "Torii", "Sakura", "New Year" };
+    public static readonly string[] Ids = { "Classic", "Soft", "Terminal", "Dock", "Glass", "Karasu", "Torii", "Sakura", "New Year", "Puzzle" };
 
     // Kendi rengi olmayan tasarımlar uygulamanın varsayılan renkleriyle açılır (App.xaml).
     private static readonly Dictionary<string, string> BaseColors = new()
@@ -31,6 +31,7 @@ internal sealed class SetupDesign
     public double CardBorder => Number("card", "border");
     public double CardOpacity => Number("card", "opacity");
     public double ButtonRadius => Number("button", "radius");
+    public bool LaunchPieces => Section("button").TryGetValue("pieces", out var on) && (bool)on;
     public string MenuPosition => (string)Section("menu")["position"];
     public bool MenuLabels => (bool)Section("menu")["labels"];
     public bool MenuFloating => (bool)Section("menu")["floating"];

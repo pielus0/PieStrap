@@ -32,7 +32,7 @@ internal static class DesignPreview
         return new W.Grid { Width = Width, Height = Height, Children = { text } };
     }
 
-    private static FrameworkElement Window(ThemeDesign design, string? folder)
+    internal static FrameworkElement Window(ThemeDesign design, string? folder)
     {
         var root = new W.Grid { Width = Width, Height = Height, Clip = new RectangleGeometry(new Rect(0, 0, Width, Height), 6, 6) };
         root.Children.Add(Box(design, "BgBrush"));

@@ -68,11 +68,11 @@ public partial class MainWindow
         var installed = FindRobloxStudioExecutable() is not null;
         LaunchMenuItems.Children.Add(MenuHeading("LaunchMenu_Create"));
         var studio = MenuRow(IconTile("\uE70F"), UiLocalization.TranslateKey(installed ? "LaunchMenu_Studio" : "LaunchMenu_StudioGet"),
-            UiLocalization.TranslateKey(installed ? "LaunchMenu_StudioHint" : "LaunchMenu_StudioGetHint"), installed ? "\uE768" : "\uE8A7");
+            UiLocalization.TranslateKey(installed ? "LaunchMenu_StudioHint" : "LaunchMenu_StudioGetHint"), installed ? "\uE768" : "\uE896");
         studio.Click += installed ? LaunchStudio_Click : DownloadStudio_Click;
         LaunchMenuItems.Children.Add(studio);
         if (!installed) return;
-        var update = MenuRow(IconTile("\uE896"), UiLocalization.TranslateKey("LaunchMenu_StudioUpdate"), UiLocalization.TranslateKey("LaunchMenu_StudioGetHint"), "\uE8A7");
+        var update = MenuRow(IconTile("\uE896"), UiLocalization.TranslateKey("LaunchMenu_StudioUpdate"), UiLocalization.TranslateKey("LaunchMenu_StudioUpdateHint"), "\uE896");
         update.Click += DownloadStudio_Click;
         LaunchMenuItems.Children.Add(update);
     }

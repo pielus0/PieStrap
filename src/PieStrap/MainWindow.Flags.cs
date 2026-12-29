@@ -149,14 +149,13 @@ public partial class MainWindow
         {
             var leftStr = d.LeftValue is null ? "—" : (d.LeftEnabled ? d.LeftValue : $"{d.LeftValue} ({UiLocalization.TranslateKey("FlagCompare_Disabled")})");
             var rightStr = d.RightValue is null ? "—" : (d.RightEnabled ? d.RightValue : $"{d.RightValue} ({UiLocalization.TranslateKey("FlagCompare_Disabled")})");
-            var (kindLabel, brushHex) = d.Kind switch
+            var (kindLabel, brushKey) = d.Kind switch
             {
-                FastFlagService.FastFlagDiffKind.Added => (UiLocalization.TranslateKey("FlagCompare_Added"), "#4ADE80"),
-                FastFlagService.FastFlagDiffKind.Removed => (UiLocalization.TranslateKey("FlagCompare_Removed"), "#F87171"),
-                _ => (UiLocalization.TranslateKey("FlagCompare_Changed"), "#FBBF24"),
+                FastFlagService.FastFlagDiffKind.Added => (UiLocalization.TranslateKey("FlagCompare_Added"), "GoodBrush"),
+                FastFlagService.FastFlagDiffKind.Removed => (UiLocalization.TranslateKey("FlagCompare_Removed"), "BadBrush"),
+                _ => (UiLocalization.TranslateKey("FlagCompare_Changed"), "WarnBrush"),
             };
-            var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(brushHex));
-            return new FlagDiffRowItem(d.Key, leftStr, rightStr, kindLabel, brush);
+            return new FlagDiffRowItem(d.Key, leftStr, rightStr, kindLabel, (System.Windows.Media.SolidColorBrush)FindResource(brushKey));
         }).ToList();
     }
 

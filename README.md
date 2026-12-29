@@ -21,9 +21,10 @@
 
 ### Make it yours
 
-- Pick one of nine designs. Five have moving backgrounds, such as crows under a red moon or a pagoda in falling blossoms.
+- Pick one of ten designs. Six have moving backgrounds, such as crows under a red moon or a pagoda in falling blossoms.
 - Use your own picture, GIF or video as the background. It pauses while you play, so it doesn't cost you FPS.
 - Press Customize to change a design's colors, corners, font, spacing and menu, and see each change right away. You can also edit its file by hand.
+- Share a design as a single file, or drag one onto PieStrap to preview and add it.
 - Try the designs in the setup before you install anything.
 
 <p align="center">
@@ -39,7 +40,7 @@
 - Pick Europe, Asia or the Americas, and PieStrap switches away from a first server outside that region.
 
 <p align="center">
-  <img src="assets/screenshots/servers.png" alt="PieStrap Servers page comparing ping per country" width="70%">
+  <img src="assets/screenshots/servers.png" alt="PieStrap Servers page listing a game's servers with country, players and expected ping" width="70%">
 </p>
 
 ### Get connected
@@ -75,7 +76,8 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 
 ## Also included
 
-- Downloads and verifies the official Roblox client, with a shortcut to Roblox Studio.
+- Downloads and verifies the official Roblox client, and gets Roblox Studio without a trip to the website.
+- Back up your settings, stats and designs to one file. Accounts are left out.
 - FastFlag settings cards and an advanced editor with JSON import and export.
 - Cursor, death sound, font and content pack mods.
 - Recent games, favorites and desktop shortcuts.

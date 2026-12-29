@@ -44,13 +44,13 @@ public partial class MainWindow
 
         foreach (var id in SetupDesign.Ids)
         {
-            var picture = new Image { Width = 88, Height = 55.3 };
+            var picture = new Image { Width = 61, Height = 38.3 };
             RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
-            var name = new TextBlock { Text = id, FontSize = 11.5, Margin = new Thickness(2, 4, 0, 1), FontFamily = new FontFamily("Segoe UI") };
+            var name = new TextBlock { Text = id, FontSize = 11, Margin = new Thickness(1, 4, 0, 1), FontFamily = new FontFamily("Segoe UI") };
             var tile = new RadioButton
             {
                 Style = (Style)FindResource("DesignTile"), Tag = id, IsChecked = id == _chosen,
-                Content = new StackPanel { Children = { new Border { Child = picture, Width = 88, Height = 55.3 }, name } },
+                Content = new StackPanel { Children = { new Border { Child = picture, Width = 61, Height = 38.3 }, name } },
             };
             System.Windows.Automation.AutomationProperties.SetName(tile, id);
             tile.Checked += (_, _) => Choose(id);
@@ -146,6 +146,7 @@ public partial class MainWindow
         "Karasu" => T("The crows are already on their way.", "Kargalar çoktan yola çıktı."),
         "Torii" => T("Enjoy the sunset.", "Gün batımının tadını çıkar."),
         "Sakura" => T("The blossoms are falling for you.", "Çiçekler senin için dökülüyor."),
+        "Puzzle" => T("You just found the last piece.", "Son parçayı da buldun."),
         _ => T("Happy New Year!", "Mutlu yıllar!"),
     };
 
@@ -267,7 +268,8 @@ public partial class MainWindow
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
-        Set(20, 1); // koyu çubuk; renkler yalnızca Windows 11'de geçerli
+        var back = _design.Color("background");
+        Set(20, back.R * 0.3 + back.G * 0.59 + back.B * 0.11 < 128 ? 1 : 0); // koyu veya açık çubuk; renkler yalnızca Windows 11'de geçerli
         Set(35, Rgb("background"));
         Set(36, Rgb("text"));
         Set(34, Rgb("border"));

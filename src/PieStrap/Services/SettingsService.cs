@@ -78,8 +78,18 @@ public class SettingsService
         }
     }
 
+    private bool _closed;
+
+    /// <summary>Son kayıt: uygulama yeniden açılana kadar eski ayarlar bunun üzerine yazılamaz.</summary>
+    public void SaveLast(AppSettings settings)
+    {
+        Save(settings);
+        _closed = true;
+    }
+
     public void Save(AppSettings settings)
     {
+        if (_closed) return;
         if (_loadFailedWithoutBackup)
         {
             AppLog.Write("Ayarlar kaydı, okunamayan özgün dosyanın üzerine yazmamak için atlandı.");

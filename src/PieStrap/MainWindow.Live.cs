@@ -111,15 +111,15 @@ public partial class MainWindow
         var freeText = (availableBytes / bytesPerGigabyte).ToString("N1", numberCulture);
         var freePercentText = Math.Round(freeFraction * 100).ToString(numberCulture);
 
-        var color = availableBytes < 2UL * 1024 * 1024 * 1024 || freeFraction < 0.08
-            ? System.Windows.Media.Color.FromRgb(0xEF, 0x72, 0x78)
+        var state = availableBytes < 2UL * 1024 * 1024 * 1024 || freeFraction < 0.08
+            ? "BadBrush"
             : availableBytes < 4UL * 1024 * 1024 * 1024 || freeFraction < 0.18
-                ? System.Windows.Media.Color.FromRgb(0xF0, 0xC2, 0x5A)
-                : System.Windows.Media.Color.FromRgb(0x58, 0xD6, 0x92);
+                ? "WarnBrush"
+                : "GoodBrush";
 
-        var foreground = new SolidColorBrush(color);
-        foreground.Freeze();
-        var background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(0x20, color.R, color.G, color.B));
+        var foreground = (SolidColorBrush)FindResource(state);
+        // Arka plan resminin üstünde de okunsun diye kart rengiyle karıştırılır.
+        var background = new SolidColorBrush(ThemeService.Mix(((SolidColorBrush)FindResource("CardSolidBrush")).Color, foreground.Color, 0.12));
         background.Freeze();
 
         RamUsageText.Text = UiLocalization.FormatKey("UiText_099E67DEDC26", usedText, freeText);

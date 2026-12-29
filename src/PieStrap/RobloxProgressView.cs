@@ -19,7 +19,7 @@ internal sealed class RobloxProgressView : W.Border
     private DownloadSpeed _speed = new();
     private double _etaAt;
     private string _eta = "";
-    private bool _closing;
+    private bool _closing, _studio;
 
     public event Action? CancelRequested;
 
@@ -46,9 +46,11 @@ internal sealed class RobloxProgressView : W.Border
         Child = new W.StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { top, _bar } };
     }
 
-    public void Start()
+    /// <param name="studio">Roblox yerine Roblox Studio indiriliyor.</param>
+    public void Start(bool studio = false)
     {
         Installed = _closing = false;
+        _studio = studio;
         _speed = new DownloadSpeed();
         _etaAt = 0;
         _eta = "";
@@ -157,7 +159,7 @@ internal sealed class RobloxProgressView : W.Border
 
     private void Show(string titleKey, string detail)
     {
-        _title.Text = UiLocalization.TranslateKey(titleKey);
+        _title.Text = UiLocalization.TranslateKey(_studio ? titleKey.Replace("RobloxProgress_", "StudioProgress_") : titleKey);
         _detail.Text = detail;
     }
 

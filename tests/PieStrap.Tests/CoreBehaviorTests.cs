@@ -1251,6 +1251,7 @@ public sealed class CoreBehaviorTests
     [InlineData("Torii")]
     [InlineData("Sakura")]
     [InlineData("New Year")]
+    [InlineData("Puzzle")]
     public void Theme_BuiltInDesignsHaveNoProblems(string id)
     {
         var (design, problems) = ThemeService.Load(id);
@@ -1333,7 +1334,7 @@ public sealed class CoreBehaviorTests
             Assert.Empty(ThemeService.Load(first, root).Problems);
             var copy = ThemeService.Copy(first, root);
             Assert.True(File.Exists(Path.Combine(ThemeService.UserFolder(copy, root)!, "a.png")));
-            Assert.Equal(12, ThemeService.List(root).Count);
+            Assert.Equal(13, ThemeService.List(root).Count);
 
             Assert.Null(ThemeService.UserFolder("user:..", root));
             Assert.Null(ThemeService.UserFolder("user:a\\b", root));

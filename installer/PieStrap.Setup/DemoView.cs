@@ -25,6 +25,7 @@ internal sealed class DemoView : Grid
     private SceneView? _scene;
     private Border _content = new();
     private Border? _dim;
+    private PuzzleEdge? _pieces;
     private readonly List<(Button Button, TextBlock Icon, TextBlock Label)> _menu = new();
 
     /// <param name="still">Kutucuk resmi için: animasyonsuz.</param>
@@ -59,6 +60,7 @@ internal sealed class DemoView : Grid
     {
         SceneTime += seconds;
         _scene?.Advance(seconds);
+        if (Page == 0) _pieces?.Advance(seconds);
     }
 
     public void Show(SetupDesign design, bool english)
@@ -218,7 +220,15 @@ internal sealed class DemoView : Grid
             name.Margin = new Thickness(2, 5, 0, 0);
             games.Children.Add(new StackPanel { Margin = new Thickness(4, 0, 4, 0), Children = { art, name } });
         }
-        return new StackPanel { Children = { launch, Card(new StackPanel { Children = { Text(T("Continue playing", "Oynamaya devam et"), 12.5, bold: true), games } }) } };
+        return new StackPanel { Children = { Launch(launch), Card(new StackPanel { Children = { Text(T("Continue playing", "Oynamaya devam et"), 12.5, bold: true), games } }) } };
+    }
+
+    private FrameworkElement Launch(Border button)
+    {
+        _pieces = null;
+        if (!_design.LaunchPieces) return button;
+        _pieces = new PuzzleEdge(button) { Fill = _design.Brush("accent"), Seam = _design.Brush("accentText"), Margin = button.Margin, Shown = true };
+        return new Grid { Children = { button, _pieces } };
     }
 
     private FrameworkElement Servers()

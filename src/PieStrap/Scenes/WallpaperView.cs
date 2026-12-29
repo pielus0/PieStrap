@@ -27,11 +27,16 @@ internal sealed class WallpaperView : W.Grid
     /// <summary>Video açılamazsa çağrılır; bu, oynatma başladıktan sonra anlaşılır.</summary>
     public event Action<ThemeProblem>? VideoFailed;
 
+    /// <summary>Çizilen sahne bir kare ilerledi.</summary>
+    public event Action<double>? SceneAdvanced;
+
+    public bool HasScene => _scene is not null;
+
     public WallpaperView()
     {
         IsHitTestVisible = false;
         ClipToBounds = true;
-        _timer.Tick += (_, _) => _scene?.Advance(FrameSeconds);
+        _timer.Tick += (_, _) => { _scene?.Advance(FrameSeconds); SceneAdvanced?.Invoke(FrameSeconds); };
     }
 
     /// <summary>Kapalıyken son görüntü durur; işlemci ve ekran kartı kullanılmaz.</summary>

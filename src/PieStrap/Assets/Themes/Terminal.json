@@ -20,7 +20,7 @@
   "menu": { "position": "left", "labels": true, "floating": false },
 
   // image: a picture, GIF or video (.mp4) in the same folder as this file, for example "wallpaper.mp4".
-  // scene: a moving background drawn by PieStrap: "karasu", "torii", "sakura", "rain" or "newyear". An image replaces it.
+  // scene: a moving background drawn by PieStrap: "karasu", "torii", "sakura", "rain", "newyear" or "puzzle". An image replaces it.
   // dim: 0 (background fully visible) to 1 (hidden). blur: 0 to 60.
   "window": { "image": "", "scene": "", "dim": 0.6, "blur": 0 },
 

@@ -20,6 +20,9 @@
         <SolidColorBrush x:Key="AccentBrush" Color="#7565FF" />
         <SolidColorBrush x:Key="TextPrimary" Color="#F3F4F6" />
         <SolidColorBrush x:Key="TextMuted" Color="#9CA3AF" />
+        <SolidColorBrush x:Key="GoodBrush" Color="#4ADE80" />
+        <SolidColorBrush x:Key="WarnBrush" Color="#FBBF24" />
+        <SolidColorBrush x:Key="BadBrush" Color="#F87171" />
 
         <Style TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />

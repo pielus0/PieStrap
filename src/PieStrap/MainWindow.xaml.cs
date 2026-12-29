@@ -50,6 +50,7 @@ public partial class MainWindow : Window
             TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds)), _settings.FastFlags?.Count ?? 0);
         TitleBar.Attach(this);
         InitNavigation();
+        InitSharing();
         StatusBar.Visibility = Visibility.Collapsed;
         _settingsSaveDebounce.Tick += (_, _) => SaveSettingsNow();
         Loaded += (_, _) =>
@@ -228,7 +229,7 @@ public partial class MainWindow : Window
         MessageBox.Show(this, message, UiLocalization.Translate(title), MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
-    private void SetBusy(bool busy)
+    private void SetBusy(bool busy, bool studio = false)
     {
         LaunchButton.IsEnabled = !busy;
         LaunchOptionsButton.IsEnabled = !busy;
@@ -237,7 +238,7 @@ public partial class MainWindow : Window
         RepairButton.IsEnabled = !busy;
         if (busy)
         {
-            OperationPanel.Start();
+            OperationPanel.Start(studio);
             LaunchButton.Visibility = Visibility.Collapsed;
             LaunchOptionsButton.Visibility = Visibility.Collapsed;
             RefreshHomeStatus();
@@ -544,9 +545,61 @@ public partial class MainWindow : Window
         await LaunchAsSelectedAsync();
     }
 
-    private void DownloadStudio_Click(object sender, RoutedEventArgs e) => OpenRobloxStudioDownloadPage();
+    private async void DownloadStudio_Click(object sender, RoutedEventArgs e) => await InstallStudioAsync();
 
-    private void LaunchStudio_Click(object sender, RoutedEventArgs e)
+    /// <summary>Resmi kurucuyu indirip açar; kalanını Roblox'un kendi penceresi yapar. Olmazsa Roblox'un sayfası önerilir.</summary>
+    private async Task InstallStudioAsync()
+    {
+        LaunchOptionsPopup.IsOpen = false;
+        if (_operationCts is not null) return;
+        var failed = false;
+        await _operationGate.WaitAsync();
+        _operationCts = new CancellationTokenSource();
+        SetBusy(true, studio: true);
+        try
+        {
+            var finished = false;
+            var progress = new Progress<InstallProgress>(p => { if (!finished) OperationPanel.Report(p); });
+            var installer = await StudioInstaller.DownloadAsync(AppHttp.Shared, Path.Combine(AppPaths.BaseDir, "cache", "studio"), progress, _operationCts.Token);
+            finished = true;
+            OperationPanel.Opening(UiLocalization.TranslateKey("StudioProgress_OpeningHint"));
+            var process = Process.Start(new ProcessStartInfo(installer) { UseShellExecute = false });
+            await WaitForWindowAsync(process);
+            SetStatusKey("Studio_InstallerOpen");
+            _ = FinishStudioInstallAsync(process, installer);
+        }
+        catch (OperationCanceledException) when (_operationCts.IsCancellationRequested) { SetStatus("İşlem iptal edildi."); }
+        catch (Exception ex)
+        {
+            AppLog.Write("Roblox Studio indirilemedi.", ex);
+            failed = true;
+        }
+        finally
+        {
+            HideProgress();
+            SetBusy(false);
+            _operationCts?.Dispose();
+            _operationCts = null;
+            _operationGate.Release();
+            RefreshInstalledVersion();
+        }
+        if (failed && MessageBox.Show(this, UiLocalization.TranslateKey("Studio_Failed"), "Roblox Studio", MessageBoxButton.YesNo, MessageBoxImage.Warning, "Studio_OpenPage") == MessageBoxResult.Yes)
+            OpenRobloxStudioDownloadPage();
+    }
+
+    private async Task FinishStudioInstallAsync(Process? process, string installer)
+    {
+        using (process)
+        {
+            try { if (process is not null) await process.WaitForExitAsync(); }
+            catch (Exception ex) { AppLog.Write("Studio kurucusu izlenemedi.", ex); }
+        }
+        StudioInstaller.Delete(installer);
+        if (FindRobloxStudioExecutable() is not null) SetStatusKey("Studio_Ready");
+        RefreshRegistration(); // Roblox'un kurucusu bağlantıları kendine almış olabilir
+    }
+
+    private async void LaunchStudio_Click(object sender, RoutedEventArgs e)
     {
         LaunchOptionsPopup.IsOpen = false;
         try
@@ -554,8 +607,7 @@ public partial class MainWindow : Window
             var studioExe = FindRobloxStudioExecutable();
             if (studioExe is null)
             {
-                SetStatus(UiLocalization.Translate("Roblox Studio kurulu değil; resmi indirme sayfası açılıyor."));
-                OpenRobloxStudioDownloadPage();
+                await InstallStudioAsync();
                 return;
             }
 

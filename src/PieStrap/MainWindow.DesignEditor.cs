@@ -169,6 +169,8 @@ public partial class MainWindow
         EditorChoice("Edit_Font", Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).Select(f => (f, f)),
             d => d.Font, v => [(null, "font", JsonSerializer.Serialize(v))]);
 
+        EditorCheck("Edit_LaunchPieces", d => d.LaunchPieces, v => ("button", "pieces", v));
+
         EditorTitle("Edit_Menu");
         EditorChoice("Edit_MenuPosition", new[] { "left", "right", "top", "bottom" }.Select(p => (p, UiLocalization.TranslateKey(p switch
         {
@@ -180,7 +182,7 @@ public partial class MainWindow
         EditorTitle("Edit_SceneTitle");
         var scene = EditorChoice("Edit_Scene", Scene.Names.Prepend("").Select(s => (s, s switch
         {
-            "karasu" => "Karasu", "torii" => "Torii", "sakura" => "Sakura", "newyear" => "New Year",
+            "karasu" => "Karasu", "torii" => "Torii", "sakura" => "Sakura", "newyear" => "New Year", "puzzle" => "Puzzle",
             "rain" => UiLocalization.TranslateKey("Edit_Rain"), _ => UiLocalization.TranslateKey("Edit_NoScene"),
         })), d => d.Scene, v => [("window", "scene", $"\"{v}\"")]);
         var ownImage = EditorText(UiLocalization.TranslateKey("Edit_OwnImage"), "CardHint");

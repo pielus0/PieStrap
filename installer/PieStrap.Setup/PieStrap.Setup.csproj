@@ -20,7 +20,7 @@
     <Resource Include="..\..\src\PieStrap\Assets\PieStrap.ico" Link="Assets\PieStrap.ico" />
     <!-- Önizleme uygulamanın kendi tema dosyalarını ve sahnelerini kullanır; ayrı kopya tutulmaz. -->
     <EmbeddedResource Include="..\..\src\PieStrap\Assets\Themes\*.json" LogicalName="PieStrap.Themes.%(Filename).json" />
-    <Compile Include="..\..\src\PieStrap\Scenes\Scene.cs;..\..\src\PieStrap\Scenes\SceneView.cs;..\..\src\PieStrap\Scenes\KarasuScene.cs;..\..\src\PieStrap\Scenes\ToriiScene.cs;..\..\src\PieStrap\Scenes\SakuraScene.cs;..\..\src\PieStrap\Scenes\RainScene.cs;..\..\src\PieStrap\Scenes\NewYearScene.cs" LinkBase="Scenes" />
+    <Compile Include="..\..\src\PieStrap\Scenes\Scene.cs;..\..\src\PieStrap\Scenes\SceneView.cs;..\..\src\PieStrap\Scenes\KarasuScene.cs;..\..\src\PieStrap\Scenes\ToriiScene.cs;..\..\src\PieStrap\Scenes\SakuraScene.cs;..\..\src\PieStrap\Scenes\RainScene.cs;..\..\src\PieStrap\Scenes\NewYearScene.cs;..\..\src\PieStrap\Scenes\PuzzleScene.cs;..\..\src\PieStrap\Scenes\PuzzleEdge.cs;..\..\src\PieStrap\Scenes\Jigsaw.cs" LinkBase="Scenes" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
     <Using Remove="System.Drawing" />

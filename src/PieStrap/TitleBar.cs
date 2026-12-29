@@ -46,9 +46,11 @@ internal static class TitleBar
         if (hwnd == IntPtr.Zero) return;
         try
         {
-            Set(hwnd, UseImmersiveDarkMode, 1);
-            Set(hwnd, UseImmersiveDarkModeBefore20H1, 1);
-            // Renkler Windows 11'de geçerlidir; Windows 10'da yalnızca koyu çubuk uygulanır.
+            // Açık renkli tasarımda küçült ve kapat simgeleri de koyu olsun.
+            var dark = window.TryFindResource("BgBrush") is not SolidColorBrush back || Services.ThemeService.Contrast(back.Color, Colors.White) > Services.ThemeService.Contrast(back.Color, Colors.Black) ? 1 : 0;
+            Set(hwnd, UseImmersiveDarkMode, dark);
+            Set(hwnd, UseImmersiveDarkModeBefore20H1, dark);
+            // Renkler Windows 11'de geçerlidir; Windows 10'da yalnızca koyu veya açık çubuk uygulanır.
             SetBrush(window, hwnd, CaptionColor, "BgBrush");
             SetBrush(window, hwnd, TextColor, "TextPrimary");
             SetBrush(window, hwnd, BorderColor, "BorderBrushColor");

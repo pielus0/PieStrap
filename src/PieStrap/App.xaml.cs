@@ -158,6 +158,15 @@ public partial class App : Application
         splash.Show();
     }
 
+    /// <summary>Uygulamayı kapatıp yeniden açar; yeni süreç bunu "zaten açık" sanmasın diye önce tek pencere kilidi bırakılır.</summary>
+    internal void Restart()
+    {
+        _singleInstance?.Dispose();
+        _singleInstance = null;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false })?.Dispose();
+        Shutdown(0);
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         _singleInstance?.Dispose();

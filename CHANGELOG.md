@@ -2,6 +2,24 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.8.3] - 2026-12-30
+
+### Added
+
+- One new design: Puzzle.
+- Share your designs: Share on the Appearance page saves a design and its background as one file. To add one, press Add a design or drag the file onto PieStrap. You see a preview before it's added.
+- Back up your settings: Settings can save your FastFlag profiles, favorites, stats, blocked servers, designs and other settings to one file, and restore them later. Accounts and mod files are not included. PieStrap saves your current settings before it restores a backup.
+
+### Changed
+
+- Get Roblox Studio downloads the official installer inside PieStrap and opens it, instead of sending you to a web page. PieStrap checks that Roblox signed it.
+
+### Fixed
+
+- On PCs without WebView2, PieStrap rejected Microsoft's own WebView2 installer because it couldn't read who signed it.
+- The memory indicator and the green, yellow and red labels were hard to read in designs with light colors. The window's title bar buttons now follow the design too.
+- The text on the launch button and other main buttons could disappear when you pointed at them.
+
 ## [0.8.2] - 2026-12-30
 
 ### Added

@@ -25,9 +25,25 @@ public partial class MainWindow
         StateChanged += (_, _) => UpdateWallpaperPlayback();
         WallpaperWhilePlayingCheck.IsChecked = _settings.WallpaperWhilePlaying;
         WatchThemes();
+        // Başlat düğmesinin üstünde, onunla aynı boşlukla durur.
+        _launchPieces = new Scenes.PuzzleEdge(LaunchButton) { Margin = LaunchButton.Margin, Height = LaunchButton.Height };
+        _launchPieces.SetResourceReference(Scenes.PuzzleEdge.FillProperty, "AccentBrush");
+        _launchPieces.SetResourceReference(Scenes.PuzzleEdge.SeamProperty, "AccentTextBrush");
+        W.Panel.SetZIndex(_launchPieces, 1);
+        ((W.Grid)LaunchButton.Parent).Children.Add(_launchPieces);
+        Wallpaper.SceneAdvanced += _launchPieces.Advance;
+        LaunchButton.IsVisibleChanged += (_, _) => ShowLaunchPieces();
         ShowWallpaper();
         RefreshDesigns();
         ShowThemeProblems();
+    }
+
+    private Scenes.PuzzleEdge? _launchPieces;
+
+    private void ShowLaunchPieces()
+    {
+        // Sayfa değişince düğme de görünmez olur; o zaman yalnızca hareket durur.
+        if (_launchPieces is not null) _launchPieces.Shown = App.Design.LaunchPieces && LaunchButton.Visibility == Visibility.Visible;
     }
 
     private DispatcherTimer? _newYearTimer;
@@ -57,6 +73,7 @@ public partial class MainWindow
     {
         if (Wallpaper.Show(App.Design, ThemeService.UserFolder(_settings.Design)) is { } problem)
             App.ThemeProblems = [.. App.ThemeProblems, problem];
+        ShowLaunchPieces();
         UpdateWallpaperPlayback();
     }
 
@@ -64,8 +81,14 @@ public partial class MainWindow
     /// Görünmeyen pencerede ve, kullanıcı aksini seçmedikçe, oyun açıkken arka plan durur; oyundan FPS çalmaz. Windows'ta animasyonları kapatanlar ve
     /// ekran kartı hızlandırması olmayan bilgisayarlar sahnenin duran halini görür.
     /// </summary>
-    private void UpdateWallpaperPlayback() => Wallpaper.Playing = IsVisible && !AppUpdateScreen.IsVisible && WindowState != WindowState.Minimized && (!_robloxRunning || _settings.WallpaperWhilePlaying) &&
-        SystemParameters.ClientAreaAnimation && RenderCapability.Tier >> 16 > 0;
+    private void UpdateWallpaperPlayback()
+    {
+        Wallpaper.Playing = IsVisible && !AppUpdateScreen.IsVisible && WindowState != WindowState.Minimized && (!_robloxRunning || _settings.WallpaperWhilePlaying) &&
+            SystemParameters.ClientAreaAnimation && RenderCapability.Tier >> 16 > 0;
+        if (_launchPieces is null) return;
+        _launchPieces.FollowsScene = Wallpaper.HasScene;
+        _launchPieces.Playing = Wallpaper.Playing;
+    }
 
     /// <summary>Klasör henüz yoksa ilk tema oluşturulduğunda yeniden çağrılır.</summary>
     private void WatchThemes()
@@ -103,7 +126,7 @@ public partial class MainWindow
         }
         var own = ThemeService.UserFile(_settings.Design) is not null;
         CustomizeDesignButton.Content = UiLocalization.TranslateKey(own && _designEditorOpen ? "Theme_CustomizeClose" : "Theme_Customize");
-        EditDesignButton.Visibility = DeleteDesignButton.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
+        EditDesignButton.Visibility = ShareDesignButton.Visibility = DeleteDesignButton.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
         RemoveWallpaperButton.Visibility = own && App.Design.Image.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         // Tasarımın kendi rengi varken buradaki seçim bir şey değiştirmez; boşuna denenmesin.
         ThemeBox.IsEnabled = !App.Design.Colors.ContainsKey("BgBrush");

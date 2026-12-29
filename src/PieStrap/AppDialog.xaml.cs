@@ -23,14 +23,16 @@ public partial class AppDialog : Window
         Show(null, text, title, buttons, image, yes, no);
 
     /// <param name="yes">Onay düğmesinin metin anahtarı, ör. "Dlg_Delete". Ne olacağını söyleyen bir fiil olmalı.</param>
+    /// <param name="content">Metnin üstünde gösterilecek örnek.</param>
     /// <param name="no">İkinci düğmenin metin anahtarı; verilmezse "Vazgeç".</param>
     public static MessageBoxResult Show(Window? owner, string text, string title = "PieStrap", MessageBoxButton buttons = MessageBoxButton.OK,
-        MessageBoxImage image = MessageBoxImage.None, string? yes = null, string? no = null)
+        MessageBoxImage image = MessageBoxImage.None, string? yes = null, string? no = null, UIElement? content = null)
     {
         owner ??= Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? Application.Current?.MainWindow;
         if (owner is not { IsVisible: true } || owner.WindowState == WindowState.Minimized) owner = null;
 
         var dialog = new AppDialog(text, title, buttons, image, yes, no);
+        if (content is not null) dialog.Body.Children.Insert(1, new W.Border { Child = content, Margin = new Thickness(0, 18, 0, 0) });
         if (owner is null)
         {
             // PieStrap saatin yanındayken de pencere kaybolmasın.
