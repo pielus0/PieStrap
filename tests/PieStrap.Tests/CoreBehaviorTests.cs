@@ -783,6 +783,43 @@ public sealed class CoreBehaviorTests
         }
     }
 
+    /// <summary>Çevirisi unutulan Türkçe metin İngilizce arayüzde görünmesin.</summary>
+    [Fact]
+    public void UiLocalization_EveryTurkishTextShownHasAnEnglishTranslation()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PieStrap.sln"))) dir = dir.Parent;
+        var srcDir = Path.Combine(dir!.FullName, "src", "PieStrap");
+        var known = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, PieStrap.Services.UiLocalization.LocalizedText>>(
+            File.ReadAllText(Path.Combine(srcDir, "Assets", "ui.en.json")),
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.Values.SelectMany(v => new[] { v.Tr, v.En }).ToHashSet();
+        var turkish = new System.Text.RegularExpressions.Regex("[çğıöşüÇĞİÖŞÜ]");
+        var missing = new List<string>();
+
+        // Yalnızca günlüğe yazılanlar ve arama sözcükleri çeviri istemez. Bu dosyalardaki hatalar kullanıcıya olduğu gibi gösterilir.
+        string[] shownErrors = ["RobloxLauncher.cs", "RobloxVersionService.cs", "AuthenticodeVerifier.cs", "MainWindow.xaml.cs"];
+        var logOnly = new System.Text.RegularExpressions.Regex(@"^\s*//|AppLog\.Write|ShowError\(|^\s*Remove\(|new\(null, ""|new\(Page");
+        var literal = new System.Text.RegularExpressions.Regex(@"""((?:[^""\\]|\\.)*)""");
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories)
+                     .Where(f => !f.Contains(@"\obj\") && !f.Contains(@"\bin\") && !f.EndsWith("SettingsService.cs")))
+        foreach (var line in File.ReadLines(file))
+        {
+            if (logOnly.IsMatch(line) || line.Contains("throw new") && !shownErrors.Contains(Path.GetFileName(file))) continue;
+            foreach (System.Text.RegularExpressions.Match match in literal.Matches(line))
+            {
+                var text = match.Groups[1].Value.Replace("\\n", "\n").Replace("\\\"", "\"");
+                if (turkish.IsMatch(text) && !known.Contains(text)) missing.Add($"{Path.GetFileName(file)}: {text}");
+            }
+        }
+
+        var attribute = new System.Text.RegularExpressions.Regex(@"(?<!Tag)=""([^""{]*)""");
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.xaml", SearchOption.AllDirectories))
+            missing.AddRange(attribute.Matches(File.ReadAllText(file)).Select(m => m.Groups[1].Value)
+                .Where(t => t != "Türkçe" && turkish.IsMatch(t)).Select(t => $"{Path.GetFileName(file)}: {t}"));
+
+        Assert.True(missing.Count == 0, string.Join(Environment.NewLine, missing));
+    }
+
     [Fact]
     public void AppSingleInstance_SignalsPrimaryAndBlocksSecondaryUntilDisposed()
     {
@@ -1161,5 +1198,239 @@ public sealed class CoreBehaviorTests
         Assert.False(GoodbyeDpiService.IsOurPath(null));
         Assert.Equal("Start-Service GoodbyeDPI", GoodbyeDpiService.StartScript(null));
         Assert.Contains("throw 'foreign'", GoodbyeDpiService.StartScript(2));
+    }
+
+    [Theory]
+    [InlineData("Classic")]
+    [InlineData("Soft")]
+    [InlineData("Terminal")]
+    [InlineData("Dock")]
+    [InlineData("Glass")]
+    [InlineData("Karasu")]
+    [InlineData("Torii")]
+    [InlineData("Sakura")]
+    [InlineData("New Year")]
+    public void Theme_BuiltInDesignsHaveNoProblems(string id)
+    {
+        var (design, problems) = ThemeService.Load(id);
+        Assert.Empty(problems);
+        Assert.Equal(id, design!.Name);
+    }
+
+    [Fact]
+    public void Theme_SkipsBadValuesAndReportsTheirLines()
+    {
+        const string json = """
+            {
+              // comment
+              "spacing": 9,
+              "card": { "radius": 20, "border": "x" },
+              "window": { "image": "..\\secret.png" },
+              "colors": { "accent": "#12AB34", "text": "red" },
+              "extra": { "a": { "b": 1 } },
+              "button": { "radius": [1, 2] },
+              "font": "No Such Font 123",
+              "menu": { "position": "middle", "labels": 1, "floating": true },
+              "window": { "scene": "torii", "dim": 0.1 },
+            }
+            """;
+        var (design, problems) = ThemeService.Parse(Encoding.UTF8.GetBytes(json));
+        Assert.Equal(20, design!.CardRadius);
+        Assert.Equal(1, design.Spacing);
+        Assert.Equal("", design.Image);
+        Assert.Equal("Segoe UI", design.Font);
+        Assert.Equal(("left", true, true, "torii"), (design.MenuPosition, design.MenuLabels, design.MenuFloating, design.Scene));
+        Assert.Equal(0x12, design.Colors["AccentBrush"].R);
+        Assert.Equal(
+            new[]
+            {
+                (ThemeProblemKind.OutOfRange, 3, "spacing"), (ThemeProblemKind.WrongValue, 4, "card.border"),
+                (ThemeProblemKind.WrongValue, 5, "window.image"), (ThemeProblemKind.WrongValue, 6, "colors.text"),
+                (ThemeProblemKind.UnknownSetting, 7, "extra"), (ThemeProblemKind.WrongValue, 8, "button.radius"),
+                (ThemeProblemKind.FontMissing, 9, "font"),
+                (ThemeProblemKind.OutOfRange, 10, "menu.position"), (ThemeProblemKind.WrongValue, 10, "menu.labels"),
+            },
+            problems.Select(p => (p.Kind, p.Line, p.Setting)));
+    }
+
+    [Theory]
+    [InlineData("{\n \"spacing\": 1\n \"font\": \"Arial\"\n}", 3)]
+    [InlineData("", 1)]
+    [InlineData("{", 1)]
+    public void Theme_RejectsBrokenFile(string json, int line)
+    {
+        var (design, problems) = ThemeService.Parse(Encoding.UTF8.GetBytes(json));
+        Assert.Null(design);
+        Assert.Equal(new ThemeProblem(ThemeProblemKind.Syntax, line), Assert.Single(problems));
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("5")]
+    [InlineData("null")]
+    public void Theme_SurvivesUnexpectedRoot(string json) =>
+        Assert.NotEmpty(ThemeService.Parse(Encoding.UTF8.GetBytes(json)).Problems);
+
+    [Fact]
+    public void Theme_CopiesDesignWithItsPicture()
+    {
+        var root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "piestrap-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var first = ThemeService.Copy("Soft", root);
+            Assert.Equal("user:My Soft", first);
+            Assert.Equal("user:My Soft 2", ThemeService.Copy("Soft", root));
+            var (design, problems) = ThemeService.Load(first, root);
+            Assert.Empty(problems);
+            Assert.Equal("My Soft", design!.Name);
+            Assert.Equal(22, design.CardRadius);
+
+            var file = ThemeService.UserFile(first, root)!;
+            File.WriteAllText(file, File.ReadAllText(file).Replace("\"image\": \"\"", "\"image\": \"a.png\""));
+            Assert.Equal(ThemeProblemKind.ImageMissing, Assert.Single(ThemeService.Load(first, root).Problems).Kind);
+            File.WriteAllBytes(Path.Combine(root, "My Soft", "a.png"), [1]);
+            Assert.Empty(ThemeService.Load(first, root).Problems);
+            var copy = ThemeService.Copy(first, root);
+            Assert.True(File.Exists(Path.Combine(ThemeService.UserFolder(copy, root)!, "a.png")));
+            Assert.Equal(12, ThemeService.List(root).Count);
+
+            Assert.Null(ThemeService.UserFolder("user:..", root));
+            Assert.Null(ThemeService.UserFolder("user:a\\b", root));
+            Assert.Null(ThemeService.Load("user:missing", root).Design);
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Fact]
+    public void Theme_SetWallpaperKeepsTheRestOfTheFile()
+    {
+        var root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "piestrap-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            var id = ThemeService.Copy("Karasu", root);
+            var file = ThemeService.UserFile(id, root)!;
+            var before = File.ReadAllText(file);
+            var source = Path.Combine(root, "gece manzarası.mp4");
+            File.WriteAllBytes(source, [1, 2, 3]);
+
+            ThemeService.SetWallpaper(id, source, root);
+            var (design, problems) = ThemeService.Load(id, root);
+            Assert.Empty(problems);
+            Assert.Equal("gece manzarası.mp4", design!.Image);
+            Assert.Equal("karasu", design.Scene);
+            File.WriteAllBytes(source, [4]);
+            ThemeService.SetWallpaper(id, source, root); // aynı adlı eski dosyanın üstüne yazılmaz
+            Assert.Equal("gece manzarası 2.mp4", ThemeService.Load(id, root).Design!.Image);
+
+            ThemeService.SetWallpaper(id, null, root);
+            Assert.Equal(before, File.ReadAllText(file));
+            Assert.Throws<IOException>(() => ThemeService.SetWallpaper("Karasu", source, root));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("{}", "{\n  \"window\": { \"image\": \"a\" }}")]
+    [InlineData("{ \"name\": \"x\" }", "{\n  \"window\": { \"image\": \"a\" }, \"name\": \"x\" }")]
+    [InlineData("{ \"window\": {} }", "{ \"window\": { \"image\": \"a\"} }")]
+    [InlineData("{ \"window\": { \"dim\": 1 } }", "{ \"window\": { \"image\": \"a\", \"dim\": 1 } }")]
+    [InlineData("{ \"card\": { \"image\": 1 }, \"window\": { /* ö */ \"image\": 5, } }", "{ \"card\": { \"image\": 1 }, \"window\": { /* ö */ \"image\": \"a\", } }")]
+    public void Theme_WithTextReplacesOrAddsOneValue(string json, string expected)
+    {
+        var result = ThemeService.WithText(Encoding.UTF8.GetBytes(json), "window", "image", "a");
+        Assert.Equal(expected, Encoding.UTF8.GetString(result));
+        Assert.Equal("a", ThemeService.Parse(result).Design!.Image);
+    }
+
+    [Theory]
+    [InlineData("2026-12-30T23:59:59", null, false)]
+    [InlineData("2026-12-31T00:00:00", "24:00:00", false)]
+    [InlineData("2026-12-31T23:59:59.5", "00:00:01", false)]
+    [InlineData("2027-01-01T00:00:00", "2027", true)]
+    [InlineData("2027-01-01T00:10:00", "2027", false)]
+    [InlineData("2027-01-02T00:00:00", null, false)]
+    public void NewYear_CountsDownOnlyAroundMidnight(string time, string? shown, bool show)
+    {
+        var now = DateTime.Parse(time, System.Globalization.CultureInfo.InvariantCulture);
+        var message = NewYear.Message(now);
+        if (shown is null) Assert.Null(message);
+        else Assert.Contains(shown, message);
+        Assert.Equal(show, NewYear.IsShowTime(now));
+    }
+
+    [Fact]
+    public void Scenes_DrawAtAnyMoment() => OnUiThread(() =>
+    {
+        foreach (var name in PieStrap.Scenes.Scene.Names)
+        {
+            var view = new PieStrap.Scenes.SceneView(name, 0);
+            for (var i = 0; i < 600; i++) view.Advance(0.37);
+            Assert.True(Paint(view).Distinct().Count() > 50, name);
+        }
+    });
+
+    [Fact]
+    public void Gif_ComposesPartialTransparentFrames() => OnUiThread(() =>
+    {
+        // 2x1 GIF: önce iki nokta kırmızı, sonra yalnızca sağdaki yeşil. Soldaki nokta önceki kareden kalmalı.
+        byte[] Frame(byte left, byte width, params byte[] data) =>
+            [0x21, 0xF9, 4, 4, 5, 0, 0, 0, 0x2C, left, 0, 0, 0, width, 0, 1, 0, 0, 2, (byte)data.Length, .. data, 0];
+        byte[] gif = [.. "GIF89a"u8, 2, 0, 1, 0, 0x80, 0, 0, 255, 0, 0, 0, 255, 0, .. Frame(0, 2, 0x04, 0x0A), .. Frame(1, 1, 0x4C, 0x01), 0x3B];
+        var decoder = new System.Windows.Media.Imaging.GifBitmapDecoder(new MemoryStream(gif),
+            System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat, System.Windows.Media.Imaging.BitmapCacheOption.None);
+        var composer = new PieStrap.Scenes.GifComposer(decoder, 2, 1);
+        for (var round = 0; round < 2; round++)
+        {
+            Assert.Equal(50, composer.Draw(0));
+            Assert.Equal(new byte[] { 0, 0, 255, 255, 0, 0, 255, 255 }, composer.Canvas);
+            composer.Draw(1);
+            Assert.Equal(new byte[] { 0, 0, 255, 255, 0, 255, 0, 255 }, composer.Canvas);
+        }
+    });
+
+    [Theory]
+    [InlineData("Müzik uygulamasını takip et", "muzik", true)]
+    [InlineData("Show FPS and ping", "PING", true)]
+    [InlineData("Kısayol oluştur", "kisayol", true)]
+    [InlineData("İstatistikler", "istat", true)]
+    [InlineData("Show FPS and ping", "ping show", true)]
+    [InlineData("Show FPS and ping", "ping music", false)]
+    [InlineData("Show FPS and ping", "", false)]
+    public void Search_IgnoresCaseAndAccents(string text, string query, bool found) =>
+        Assert.Equal(found, PieStrap.MainWindow.SearchScore(text, query) > 0);
+
+    private static byte[] Paint(System.Windows.FrameworkElement element)
+    {
+        element.Measure(new System.Windows.Size(320, 200));
+        element.Arrange(new System.Windows.Rect(0, 0, 320, 200));
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(320, 200, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var pixels = new byte[320 * 200 * 4];
+        bitmap.CopyPixels(pixels, 320 * 4, 0);
+        return pixels;
+    }
+
+    private static void OnUiThread(Action action)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() => { try { action(); } catch (Exception ex) { failure = ex; } });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    [Fact]
+    public void SetupChoices_SetDesignAndKeepLanguageOnUpdate()
+    {
+        var fresh = new PieStrap.Models.AppSettings();
+        Assert.True(PieStrap.Services.SetupChoices.Apply(fresh, ["--register", "--design", "New Year", "--language", "en"]));
+        Assert.Equal("New Year", fresh.Design);
+        Assert.Equal("en", fresh.Language);
+
+        var used = new PieStrap.Models.AppSettings { FirstRunCompleted = true, Language = "tr", Design = "user:Mine" };
+        Assert.False(PieStrap.Services.SetupChoices.Apply(used, ["--register", "--language", "en"]));
+        Assert.False(PieStrap.Services.SetupChoices.Apply(used, ["--register", "--design", "..\\evil", "--language"]));
+        Assert.Equal(("tr", "user:Mine"), (used.Language, used.Design));
     }
 }

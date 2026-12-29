@@ -89,19 +89,19 @@
         <StackPanel x:Name="ControlsPanel" Orientation="Horizontal" HorizontalAlignment="Center"
                     Margin="0,5,0,2" Visibility="Collapsed">
             <Button x:Name="PrevButton" Style="{StaticResource RoundMediaButton}"
-                    AutomationProperties.Name="Önceki şarkı" ToolTip="Önceki şarkı" Click="Prev_Click">
+                    AutomationProperties.Name="{DynamicResource Music_Previous}" ToolTip="{DynamicResource Music_Previous}" Click="Prev_Click">
                 <Path Data="M6,4 L6,20 M19,4 L8,12 L19,20 Z" Stroke="#E8EAF0"
                       StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                       StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Fill" />
             </Button>
             <Button x:Name="PlayPauseButton" Style="{StaticResource PrimaryMediaButton}"
-                    AutomationProperties.Name="Duraklat veya devam et" ToolTip="Duraklat / Devam et"
+                    AutomationProperties.Name="{DynamicResource Music_PlayPause}" ToolTip="{DynamicResource Music_PlayPause}"
                     Click="PlayPause_Click">
                 <Path x:Name="PlayPauseIcon" Data="M4,2 L14,8 L4,14 Z" Fill="White"
                       Width="12" Height="13" Stretch="Fill" />
             </Button>
             <Button x:Name="NextButton" Style="{StaticResource RoundMediaButton}"
-                    AutomationProperties.Name="Sonraki şarkı" ToolTip="Sonraki şarkı" Click="Next_Click">
+                    AutomationProperties.Name="{DynamicResource Music_Next}" ToolTip="{DynamicResource Music_Next}" Click="Next_Click">
                 <Path Data="M18,4 L18,20 M5,4 L16,12 L5,20 Z" Stroke="#E8EAF0"
                       StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                       StrokeLineJoin="Round" Fill="Transparent" Width="13" Height="13" Stretch="Fill" />

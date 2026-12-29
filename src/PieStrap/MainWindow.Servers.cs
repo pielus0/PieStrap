@@ -259,6 +259,54 @@ public partial class MainWindow
         if (sender is System.Windows.FrameworkElement { Tag: string id }) ShowServers(id);
     }
 
+    private Action? _fillServersPing;
+
+    /// <summary>Ülke karşılaştırmasını kutuya çizen işlevi verir; yalnızca görünen bir değer değişince yeniler.</summary>
+    private Action PingFiller(W.ContentControl host, Action lookupEnabled)
+    {
+        string? shown = null;
+        void Fill()
+        {
+            var results = ServerPingService.Compare(_settings, LiveServerPing());
+            var lookup = _settings.LookupServerLocation;
+            var measuring = _settings.ShowPingOverlay && _settings.TrackGameActivity;
+            var suggested = ServerPingService.SuggestRegion(results);
+            if (suggested == _settings.PreferredRegion) suggested = null;
+            var state = $"{_settings.Language}{lookup}{measuring}{suggested}" + string.Join('|', results.Select(r =>
+                $"{r.Country};{r.Ms:F0};{r.Unstable};{r.Servers};{r.IsBest};{r.IsLive}"));
+            if (state == shown) return;
+            shown = state;
+            host.Content = ServerPingPanel.Create(results, lookup, measuring, suggested,
+                () => { LookupLocationCheck.IsChecked = true; Fill(); lookupEnabled(); },
+                region => { RegionBox.SelectedIndex = Array.IndexOf(Regions, region); Fill(); });
+        }
+        return Fill;
+    }
+
+    private void RefreshServersPage()
+    {
+        _fillServersPing ??= PingFiller(ServerPingHost, () => { });
+        _fillServersPing();
+
+        BlockedServersPanel.Children.Clear();
+        var blocked = _settings.ServerHistory.Where(s => s.Blocked).OrderByDescending(s => s.LastJoinedUtc).ToList();
+        if (blocked.Count == 0) BlockedServersPanel.Children.Add(ProfileFpsPanel.Text(UiLocalization.TranslateKey("Servers_NoBlocked")));
+        foreach (var server in blocked)
+        {
+            var row = new W.DockPanel();
+            var unblock = new W.Button { Content = UiLocalization.TranslateKey("Servers_Unblock"), VerticalAlignment = System.Windows.VerticalAlignment.Center };
+            unblock.Click += (_, _) => { server.Blocked = false; SaveSettingsNow(); RefreshServersPage(); };
+            W.DockPanel.SetDock(unblock, W.Dock.Right);
+            row.Children.Add(unblock);
+            var info = new W.StackPanel();
+            info.Children.Add(ProfileFpsPanel.Text(new GameInfoService(AppHttp.Shared).GetCached(server.PlaceId)?.Name ?? server.PlaceId, 14, null, true));
+            info.Children.Add(ProfileFpsPanel.Text((ServerRegionService.GetCountryName(server.Country) ?? UiLocalization.TranslateKey("Servers_Unknown")) +
+                "  •  " + UiLocalization.FormatKey("Servers_Last", $"{server.LastJoinedUtc.ToLocalTime():dd.MM.yyyy HH:mm}", Ago(server.LastJoinedUtc))));
+            row.Children.Add(info);
+            BlockedServersPanel.Children.Add(ProfileFpsPanel.Card(row, false));
+        }
+    }
+
     private void ShowServers(string placeId)
     {
         var list = new W.StackPanel { Margin = new System.Windows.Thickness(18) };
@@ -290,23 +338,7 @@ public partial class MainWindow
         }
 
         var pingHost = new W.ContentControl { Focusable = false };
-        string? shownPing = null;
-
-        void FillPing()
-        {
-            var results = ServerPingService.Compare(_settings, LiveServerPing());
-            var lookup = _settings.LookupServerLocation;
-            var measuring = _settings.ShowPingOverlay && _settings.TrackGameActivity;
-            var suggested = ServerPingService.SuggestRegion(results);
-            if (suggested == _settings.PreferredRegion) suggested = null;
-            var state = $"{lookup}{measuring}{suggested}" + string.Join('|', results.Select(r =>
-                $"{r.Country};{r.Ms:F0};{r.Unstable};{r.Servers};{r.IsBest};{r.IsLive}"));
-            if (state == shownPing) return;
-            shownPing = state;
-            pingHost.Content = ServerPingPanel.Create(results, lookup, measuring, suggested,
-                async () => { LookupLocationCheck.IsChecked = true; FillPing(); await BackfillAsync(); },
-                region => { RegionBox.SelectedIndex = Array.IndexOf(Regions, region); FillPing(); });
-        }
+        var FillPing = PingFiller(pingHost, async () => await BackfillAsync());
 
         void Fill()
         {
@@ -364,15 +396,7 @@ public partial class MainWindow
                 W.Grid.SetColumn(buttons, 2);
                 grid.Children.Add(buttons);
 
-                var card = new W.Border
-                {
-                    Child = grid, Padding = new System.Windows.Thickness(16, 12, 12, 12),
-                    Margin = new System.Windows.Thickness(0, 10, 0, 0),
-                    CornerRadius = new System.Windows.CornerRadius(12),
-                    BorderThickness = new System.Windows.Thickness(1),
-                };
-                card.SetResourceReference(W.Border.BackgroundProperty, "CardBrush");
-                card.SetResourceReference(W.Border.BorderBrushProperty, server == servers[0] ? "AccentBrush" : "BorderBrushColor");
+                var card = ProfileFpsPanel.Card(grid, server == servers[0]);
                 list.Children.Add(card);
             }
             if (servers.Count == 0) list.Children.Add(Label(UiLocalization.TranslateKey("Servers_Empty")));
@@ -402,5 +426,6 @@ public partial class MainWindow
         window.Closed += (_, _) => fpsTimer.Stop();
         window.Loaded += async (_, _) => await BackfillAsync();
         window.ShowDialog();
+        if (_currentPage.Tab == PageServers) RefreshServersPage();
     }
 }

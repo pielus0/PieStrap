@@ -4,7 +4,7 @@
 
 <h1 align="center">PieStrap</h1>
 
-<p align="center">A Windows launcher for Roblox that lets you choose which servers you stay on.</p>
+<p align="center">A Windows launcher for Roblox that you can make your own, and that lets you choose which servers you stay on.</p>
 
 <p align="center">
   <a href="https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe"><b>Download PieStrap</b></a> ·
@@ -12,22 +12,36 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/demo.gif" alt="PieStrap comparing FPS per profile and ping per country, then blocking a server" width="72%">
+  <img src="assets/screenshots/demo.gif" alt="PieStrap switching between designs, searching for a setting and comparing ping per country" width="80%">
 </p>
-<p align="center"><sub>Compare profiles, find your closest region, block a server. Shown with sample data.</sub></p>
+<p align="center"><sub>Switch designs, press Ctrl+F to find a setting, see your closest region. All images show sample data.</sub></p>
 
 ## Screenshots
 
 <p align="center">
-  <img src="assets/screenshots/home.png" alt="PieStrap home page" width="49%">
-  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlag settings" width="49%">
+  <img src="assets/screenshots/designs.png" alt="The nine PieStrap designs: Classic, Soft, Terminal, Dock, Glass, Karasu, Torii, Sakura and New Year">
 </p>
 <p align="center">
-  <img src="assets/screenshots/connection.png" alt="PieStrap Connection window with GoodbyeDPI, Cloudflare WARP and SplitWire-Turkey" width="38%">
-  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="60%">
+  <img src="assets/screenshots/home.png" alt="PieStrap home page" width="49%">
+  <img src="assets/screenshots/servers.png" alt="PieStrap Servers page comparing ping per country" width="49%">
+</p>
+<p align="center">
+  <img src="assets/screenshots/fastflags.png" alt="PieStrap FastFlag settings" width="49%">
+  <img src="assets/screenshots/connection.png" alt="PieStrap Connection page with GoodbyeDPI, Cloudflare WARP and SplitWire-Turkey" width="49%">
+</p>
+<p align="center">
+  <img src="assets/screenshots/setup.png" alt="PieStrap Setup with a live preview of the Sakura design" width="49%">
+  <img src="assets/screenshots/music-overlay.png" alt="PieStrap music overlay with Spotify, Apple Music, SoundCloud, and YouTube Music" width="49%">
 </p>
 
 ## Why PieStrap
+
+### Make it yours
+
+- Pick one of nine designs. Five have moving backgrounds, such as crows under a red moon or a pagoda in falling blossoms.
+- Use your own picture, GIF or video as the background. It pauses while you play, so it doesn't cost you FPS.
+- Copy a design and edit its file to change colors, corners, font, spacing and where the menu sits. PieStrap updates as soon as you save.
+- Try the designs in the setup before you install anything.
 
 ### Control your servers
 
@@ -39,7 +53,7 @@
 ### Get connected
 
 - Test whether Roblox is reachable from your network and see what kind of error you get.
-- Optionally start [GoodbyeDPI, Cloudflare WARP, SplitWire-Turkey or Zapret](#connection-tools-optional) from the same window.
+- Optionally start [GoodbyeDPI, Cloudflare WARP, SplitWire-Turkey or Zapret](#connection-tools-optional) from the Connection page.
 
 ### Know how your games run
 
@@ -59,7 +73,8 @@
 - Saved accounts, recent games, favorites and desktop shortcuts.
 - Discord Rich Presence, break reminders and a tray menu.
 - Optional multiple clients. Roblox does not officially support this, so use it at your own risk.
-- Themes, accent colors, and English and Turkish interfaces.
+- Search for any setting with Ctrl+F.
+- English and Turkish interfaces.
 
 ## Install
 
@@ -82,7 +97,7 @@ PieStrap does not bundle any of these. Use one at a time. Bypassing blocks may c
 - The presets send your DNS queries to Yandex DNS (77.88.8.8).
 - The Turkey presets come from [GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey).
 - The General preset is experimental, and no preset gets around every block.
-- **Uninstalling PieStrap does not remove the service.** Press **Remove** in the Connection window first.
+- **Uninstalling PieStrap does not remove the service.** Press **Remove** on the Connection page first.
 
 **Cloudflare WARP.** The official package is downloaded from Cloudflare, checked against a fixed SHA-256 and installed after you accept Cloudflare's terms. Your traffic, or only your DNS queries if you pick that option, then goes through Cloudflare. Remove it from the Windows list of installed apps.
 

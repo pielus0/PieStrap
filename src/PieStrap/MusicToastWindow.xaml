@@ -6,9 +6,9 @@
         ShowActivated="False" Topmost="True" AllowsTransparency="True"
         Background="Transparent" WindowStartupLocation="Manual"
         MouseLeftButtonUp="Window_MouseLeftButtonUp">
-    <Border Background="{DynamicResource CardBrush}"
+    <Border Background="{DynamicResource CardSolidBrush}"
             BorderBrush="#9275FF" BorderThickness="1"
-            CornerRadius="12" Padding="16" Margin="4">
+            CornerRadius="{DynamicResource CardRadius}" Padding="16" Margin="4">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="4" />

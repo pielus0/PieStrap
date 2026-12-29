@@ -2,6 +2,29 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.7.0] - 2026-12-29
+
+### Added
+
+- Designs: pick Classic, Soft, Terminal, Dock, Glass, Karasu, Torii, Sakura or New Year from a gallery on the new Appearance page. Karasu (crows and a red moon), Torii (a gate in the sea at sunset), Sakura (a pagoda at night), New Year (fireworks over a snowy village) and Glass (rain on a window) have moving backgrounds drawn for PieStrap.
+- Your own background: choose a picture, GIF or video. Videos play without sound. Backgrounds pause while a game is open or the window is hidden, so they don't cost you FPS. You can turn on an option to keep them moving during games.
+- Make your own design: copy one and edit its file to change corners, borders, spacing, font, colors, background, and where the menu sits (left, right, top or bottom, with or without labels). PieStrap updates as soon as you save and tells you which line has a mistake. Theme files contain only values, never code.
+- On December 31 the launch button counts down to the new year. If the New Year design is on at midnight, the sky fills with fireworks.
+- New setup: try PieStrap before you install it. Pick a design, click around in a live preview, and PieStrap opens with the design and language you chose. Updating keeps the design you already use.
+- Updating PieStrap has its own screen in your design's colors: the logo, spinning dots, then a download bar. You can cancel it.
+- Search: press Ctrl+F and type a setting's name to jump straight to it.
+
+### Changed
+
+- Every menu has been reorganized into four groups: Play, Roblox, In game and PieStrap. Servers, Accounts, Overlay, Music, Stats and Appearance now have their own pages, and Connection opens inside the main window.
+- The preferred server region moved from Home to Servers, next to the ping comparison and your blocked servers.
+- The bar at the bottom appears only when there is something to tell you.
+
+### Fixed
+
+- Some texts stayed in Turkish when PieStrap was set to English, such as the protocol routing status, FastFlags table headers, music overlay buttons and launch errors. Dates and day names now follow PieStrap's language too.
+- The diagnostic report is now always in English, so anyone can read it in a bug report.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added

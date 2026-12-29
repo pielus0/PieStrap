@@ -1,0 +1,42 @@
+{
+  // PieStrap theme. Save this file and PieStrap updates right away.
+  // Delete a line to use PieStrap's default for it. Themes contain only values, never code.
+  "name": "Glass",
+  "author": "PieStrap",
+
+  // Any font installed on this PC.
+  "font": "Segoe UI",
+
+  // Scales the space inside cards and buttons. 0.6 (tight) to 1.6 (airy).
+  "spacing": 1.1,
+
+  // radius: 0 (sharp) to 32 (round). border: 0 (none) to 4. opacity: 0.2 to 1.
+  "card":   { "radius": 20, "border": 1, "opacity": 0.55 },
+  "button": { "radius": 14, "border": 1 },
+  "input":  { "radius": 12, "border": 1 },
+
+  // position: "left", "right", "top" or "bottom". labels: false shows only icons.
+  // floating: true lifts the menu off the window edge.
+  "menu": { "position": "left", "labels": true, "floating": true },
+
+  // image: a picture, GIF or video (.mp4) in the same folder as this file, for example "wallpaper.mp4".
+  // scene: a moving background drawn by PieStrap: "karasu", "torii", "sakura", "rain" or "newyear". An image replaces it.
+  // dim: 0 (background fully visible) to 1 (hidden). blur: 0 to 60.
+  "window": { "image": "", "scene": "rain", "dim": 0.25, "blur": 0 },
+
+  // This design brings its own colors. Delete a line to use your color theme and accent color for it.
+  "colors": {
+    "background": "#0B1322",
+    "card": "#16233A",
+    "panel": "#1B2A45",
+    "input": "#0C1628",
+    "border": "#3E5575",
+    "button": "#22334F",
+    "buttonHover": "#2E4568",
+    "buttonBorder": "#46618A",
+    "text": "#F2F7FC",
+    "textMuted": "#B4C4D8",
+    "accent": "#5FC4E0",
+    "accentText": "#06202B"
+  }
+}

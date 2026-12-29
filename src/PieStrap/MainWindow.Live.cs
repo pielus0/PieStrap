@@ -315,7 +315,7 @@ public partial class MainWindow
         if (profile is null) return;
         _profileWarningPlaceId = placeId;
         new MusicToastWindow("PIESTRAP",
-            UiLocalization.FormatKey("ProfileFps_ToastTitle", profile == "Varsayılan" ? UiLocalization.Translate(profile) : profile),
+            UiLocalization.FormatKey("ProfileFps_ToastTitle", profile),
             UiLocalization.TranslateKey("ProfileFps_ToastDetail"),
             async () => await RejoinWithProfileAsync(placeId)).Show();
     }
@@ -381,6 +381,8 @@ public partial class MainWindow
 
     private void UpdateTrayState(bool isRunning, string? gameTitle, TimeSpan sessionElapsed, string? serverCountry = null)
     {
+        _robloxRunning = isRunning;
+        UpdateWallpaperPlayback();
         var memory = SystemMemoryService.GetPhysicalMemoryStatus();
         var usedMemoryGb = memory is { TotalBytes: > 0 }
             ? (memory.Value.TotalBytes - Math.Min(memory.Value.AvailableBytes, memory.Value.TotalBytes)) / (1024d * 1024d * 1024d)
@@ -628,14 +630,14 @@ public partial class MainWindow
         var series = SessionTrackerService.GetDailySeries(_settings, days: 7);
         var maxSeconds = Math.Max(60L, series.Max(p => p.Seconds));
         const double maxBarHeight = 64.0;
-        var culture = System.Globalization.CultureInfo.CurrentUICulture;
+        var culture = UiLocalization.Culture;
 
         PlaytimeChartItems.ItemsSource = series.Select(p =>
         {
             var height = p.Seconds > 0 ? Math.Max(4.0, (double)p.Seconds / maxSeconds * maxBarHeight) : 2.0;
             var label = p.Seconds <= 0 ? "0" : SessionTrackerService.FormatDurationShort(p.Seconds);
             var day = p.LocalDate.ToString("ddd", culture);
-            var tip = $"{p.LocalDate:d}: {SessionTrackerService.FormatDurationShort(p.Seconds)}";
+            var tip = p.LocalDate.ToString("d", culture) + ": " + SessionTrackerService.FormatDurationShort(p.Seconds);
             return new ChartBarItem(day, label, height, tip);
         }).ToList();
 
@@ -656,7 +658,7 @@ public partial class MainWindow
                 var height = fps.HasValue ? Math.Max(4.0, fps.Value / maxFps * maxBarHeight) : 2.0;
                 var label = fps.HasValue ? $"{Math.Round(fps.Value):0}" : "—";
                 var day = p.LocalDate.ToString("ddd", culture);
-                var tip = fps.HasValue ? $"{p.LocalDate:d}: {Math.Round(fps.Value):0} FPS" : $"{p.LocalDate:d}: —";
+                var tip = p.LocalDate.ToString("d", culture) + (fps.HasValue ? $": {Math.Round(fps.Value):0} FPS" : ": —");
                 return new ChartBarItem(day, label, height, tip);
             }).ToList();
         }
@@ -908,7 +910,7 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(region))
             details.Add(UiLocalization.FormatKey("Status_EstimatedRegion", region));
         else if (!string.IsNullOrWhiteSpace(serverIp))
-            details.Add(_settings.LookupServerLocation ? UiLocalization.Translate("Sunucu: ") + serverIp : UiLocalization.Translate("Konum gizli (Etkinlik ayarından açılabilir)"));
+            details.Add(_settings.LookupServerLocation ? UiLocalization.Translate("Sunucu: ") + serverIp : UiLocalization.Translate("Konum gizli (Sunucular sayfasından açılabilir)"));
         else
             details.Add(UiLocalization.Translate(_settings.TrackGameActivity ? "Aktif oturum izleniyor" : "Etkinlik takibi kapalı"));
 
@@ -1019,7 +1021,7 @@ public partial class MainWindow
                 ? _fastFlagService.ResolveProfileForGame(_settings, _activePlaceId)
                 : _settings.ActiveFastFlagProfile;
             if (!string.IsNullOrWhiteSpace(profile))
-                hoverParts.Add($"Profil: {profile}");
+                hoverParts.Add($"Profile: {(profile == "Varsayılan" ? "Default" : profile)}") /* Discord metinleri her dilde İngilizce */;
         }
         if (_settings.DiscordShowPerf && _pingOverlay?.CurrentPerfSummary is string perf)
             hoverParts.Add(perf);

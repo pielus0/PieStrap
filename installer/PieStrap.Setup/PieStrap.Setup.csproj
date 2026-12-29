@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>10.0</LangVersion>
+    <LangVersion>12.0</LangVersion>
     <AssemblyName>PieStrap-Setup</AssemblyName>
     <RootNamespace>PieStrap.Setup</RootNamespace>
     <Company>pielus0</Company>
@@ -18,5 +18,12 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <EmbeddedResource Include="$(PayloadMsiPath)" LogicalName="PieStrap.Setup.Payload.msi" />
     <Resource Include="..\..\src\PieStrap\Assets\PieStrap.ico" Link="Assets\PieStrap.ico" />
+    <!-- Önizleme uygulamanın kendi tema dosyalarını ve sahnelerini kullanır; ayrı kopya tutulmaz. -->
+    <EmbeddedResource Include="..\..\src\PieStrap\Assets\Themes\*.json" LogicalName="PieStrap.Themes.%(Filename).json" />
+    <Compile Include="..\..\src\PieStrap\Scenes\Scene.cs;..\..\src\PieStrap\Scenes\SceneView.cs;..\..\src\PieStrap\Scenes\KarasuScene.cs;..\..\src\PieStrap\Scenes\ToriiScene.cs;..\..\src\PieStrap\Scenes\SakuraScene.cs;..\..\src\PieStrap\Scenes\RainScene.cs;..\..\src\PieStrap\Scenes\NewYearScene.cs" LinkBase="Scenes" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
   </ItemGroup>
 </Project>

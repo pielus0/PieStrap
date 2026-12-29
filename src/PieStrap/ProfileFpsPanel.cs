@@ -36,7 +36,7 @@ public static class ProfileFpsPanel
             grid.ColumnDefinitions.Add(new W.ColumnDefinition { Width = new GridLength(150) });
 
             var info = new W.StackPanel { Margin = new Thickness(0, 0, 14, 0) };
-            var name = string.Join(" = ", result.Names.Select(n => n == "Varsayılan" ? UiLocalization.Translate(n) : n));
+            var name = string.Join(" = ", result.Names.Select(UiLocalization.ProfileName));
             if (result.IsBest) name += "   •   " + UiLocalization.TranslateKey("ProfileFps_Best");
             info.Children.Add(Text(name, 14, result.IsBest ? "AccentBrush" : null, true));
             info.Children.Add(Text(result.AverageFps is double fps
@@ -83,8 +83,9 @@ public static class ProfileFpsPanel
         var card = new W.Border
         {
             Child = child, Padding = new Thickness(16, 12, 12, 12), Margin = new Thickness(0, 10, 0, 0),
-            CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1),
         };
+        card.SetResourceReference(W.Border.CornerRadiusProperty, "CardRadius");
+        card.SetResourceReference(W.Border.BorderThicknessProperty, "CardBorder");
         card.SetResourceReference(W.Border.BackgroundProperty, "CardBrush");
         card.SetResourceReference(W.Border.BorderBrushProperty, highlighted ? "AccentBrush" : "BorderBrushColor");
         return card;

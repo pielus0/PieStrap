@@ -17,8 +17,12 @@ internal static class TitleBar
     private const int CaptionColor = 35;
     private const int TextColor = 36;
 
-    /// <summary>Pencere ilk görünmeden önce uygulanır; böylece beyaz çubuk hiç görünmez.</summary>
-    internal static void Attach(Window window) => window.SourceInitialized += (_, _) => Apply(window);
+    /// <summary>Temanın yazı tipini ve üst çubuğunu bağlar; pencere görünmeden uygulanır, beyaz çubuk hiç görünmez.</summary>
+    internal static void Attach(Window window)
+    {
+        window.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "UiFont");
+        window.SourceInitialized += (_, _) => Apply(window);
+    }
 
     /// <summary>Tema değişince açık olan bütün pencereleri yeniler.</summary>
     internal static void RefreshAll()

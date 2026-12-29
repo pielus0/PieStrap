@@ -11,7 +11,7 @@
             <TextBlock Grid.Row="0" Text="{DynamicResource UiText_A8B685F6B365}" FontSize="16" FontWeight="SemiBold" />
             <TextBlock x:Name="StatusText" Grid.Row="1" Text="{DynamicResource UiText_074E464DC790}" Margin="0,6,0,10" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis" />
             <TextBlock x:Name="ErrorText" Grid.Row="2" Visibility="Collapsed" Foreground="#FF7777" TextWrapping="Wrap" Margin="0,0,0,8" />
-            <ProgressBar x:Name="Bar" Grid.Row="3" Height="8" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource CardBrush}" BorderThickness="0" />
+            <ProgressBar x:Name="Bar" Grid.Row="3" Height="8" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource CardSolidBrush}" BorderThickness="0" />
             <Button x:Name="CancelButton" Grid.Row="4" Content="{DynamicResource UiText_72278748133A}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="Cancel_Click" />
         </Grid>
     </Border>

@@ -160,6 +160,18 @@ public partial class MainWindow
         }).ToList();
     }
 
+    /// <summary>Dil değişince FastFlags sayfasında kendiliğinden çevrilmeyen yazılar.</summary>
+    private void RefreshFlagTexts()
+    {
+        // Tablo sütunları arayüz ağacında olmadığı için kaynak değişikliğini duymaz.
+        foreach (var column in FlagsGrid.Columns.Concat(FlagDiffGrid.Columns))
+            if (column.Header is string { Length: > 0 } header) column.Header = UiLocalization.Translate(header);
+        RenameProfilePanel.Visibility = Visibility.Collapsed;
+        RefreshFlagProfileList();
+        RefreshFlagPresetsList();
+        RefreshFlagRows();
+    }
+
     private void RefreshFlagRows()
     {
         _flagRows.Clear();
@@ -271,7 +283,7 @@ public partial class MainWindow
     {
         if (GrassValueText is null || ModelDetailValueText is null || FrmValueText is null) return;
         GrassValueText.Text = ((int)Math.Round(GrassSlider.Value)).ToString();
-        ModelDetailValueText.Text = $"%{(int)Math.Round(ModelDetailSlider.Value)}";
+        ModelDetailValueText.Text = (ModelDetailSlider.Value / 100).ToString("P0", UiLocalization.Culture);
         FrmValueText.Text = ((int)Math.Round(FrmSlider.Value)).ToString();
         GrassSlider.IsEnabled = GrassCheck.IsChecked == true;
         ModelDetailSlider.IsEnabled = ModelDetailCheck.IsChecked == true;
@@ -379,7 +391,7 @@ public partial class MainWindow
     private sealed class ProfileNameConverter : System.Windows.Data.IValueConverter
     {
         public object Convert(object value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) =>
-            value is "Varsayılan" ? UiLocalization.Translate("Varsayılan") : value;
+            value is string name ? UiLocalization.ProfileName(name) : value;
 
         public object ConvertBack(object value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => value;
     }
@@ -464,7 +476,7 @@ public partial class MainWindow
         RenameProfilePanel.Visibility = Visibility.Collapsed;
         PersistFlags();
         var i = 1; string name;
-        do name = $"Profil {i++}"; while (_settings.FastFlagProfiles.ContainsKey(name));
+        do name = UiLocalization.FormatKey("Profile_NewName", i++); while (_settings.FastFlagProfiles.ContainsKey(name));
         _settings.FastFlagProfiles[name] = new(_settings.FastFlags);
         _settings.DisabledFastFlagProfiles[name] = new(GetActiveDisabledFlags());
         _settings.ActiveFastFlagProfile = name;
@@ -481,7 +493,7 @@ public partial class MainWindow
             RenameProfilePanel.Visibility = Visibility.Collapsed;
             return;
         }
-        RenameProfileBox.Text = _settings.ActiveFastFlagProfile;
+        RenameProfileBox.Text = UiLocalization.ProfileName(_settings.ActiveFastFlagProfile);
         RenameProfilePanel.Visibility = Visibility.Visible;
         RenameProfileBox.Focus();
         RenameProfileBox.SelectAll();
@@ -509,8 +521,10 @@ public partial class MainWindow
     private void CommitRenameFlagProfile()
     {
         var oldName = _settings.ActiveFastFlagProfile;
+        // Kutuda çevrilmiş ad durur; değiştirilmediyse kayıtlı ad korunur.
+        var requested = RenameProfileBox.Text.Trim() == UiLocalization.ProfileName(oldName) ? oldName : RenameProfileBox.Text;
         PersistFlags();
-        if (!FastFlagService.TryRenameProfile(_settings, oldName, RenameProfileBox.Text, out var newName, out var error))
+        if (!FastFlagService.TryRenameProfile(_settings, oldName, requested, out var newName, out var error))
         {
             SetStatus(error);
             RenameProfileBox.Focus();
@@ -681,9 +695,9 @@ public partial class MainWindow
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = $"{UiLocalization.Translate("Profili dışa aktar")}: {_settings.ActiveFastFlagProfile}",
-            Filter = "JSON dosyası (*.json)|*.json",
-            FileName = $"{string.Join("_", _settings.ActiveFastFlagProfile.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries))}.json",
+            Title = $"{UiLocalization.Translate("Profili dışa aktar")}: {UiLocalization.ProfileName(_settings.ActiveFastFlagProfile)}",
+            Filter = $"{UiLocalization.TranslateKey("Files_Json")} (*.json)|*.json",
+            FileName = $"{string.Join("_", UiLocalization.ProfileName(_settings.ActiveFastFlagProfile).Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries))}.json",
         };
         if (dlg.ShowDialog(this) != true) return;
         try
@@ -701,8 +715,8 @@ public partial class MainWindow
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = $"{UiLocalization.Translate("Profile aktar")}: {_settings.ActiveFastFlagProfile}",
-            Filter = "JSON dosyası (*.json)|*.json|Tüm dosyalar (*.*)|*.*",
+            Title = $"{UiLocalization.Translate("Profile aktar")}: {UiLocalization.ProfileName(_settings.ActiveFastFlagProfile)}",
+            Filter = $"{UiLocalization.TranslateKey("Files_Json")} (*.json)|*.json|{UiLocalization.TranslateKey("Files_All")} (*.*)|*.*",
         };
         if (dlg.ShowDialog(this) != true) return;
         try

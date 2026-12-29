@@ -112,12 +112,11 @@ internal static class AuthenticodeVerifier
     {
         if (!IsTrusted(path))
             throw new InvalidDataException(
-                "WebView2 kurucusunun Authenticode imzası doğrulanamadı; çalıştırılmadı. " +
-                "WebView2 Runtime'ı Microsoft'un sayfasından elle kurup tekrar dene.");
+                "WebView2 kurucusunun Authenticode imzası doğrulanamadı; çalıştırılmadı. WebView2 Runtime'ı Microsoft'un sayfasından elle kurup tekrar dene.");
 
         var subject = SignerSubject(path);
         if (!IsMicrosoftSubject(subject))
             throw new InvalidDataException(
-                $"WebView2 kurucusu Microsoft tarafından imzalanmamış ({subject ?? "imzalayan okunamadı"}); çalıştırılmadı.");
+                UiLocalization.FormatKey("Error_WebView2Signer", subject ?? "?"));
     }
 }

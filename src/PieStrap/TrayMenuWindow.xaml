@@ -15,7 +15,7 @@
         </Style>
     </Window.Resources>
     <Border x:Name="RootCard" Margin="8" Padding="16"
-            Background="{DynamicResource CardBrush}"
+            Background="{DynamicResource CardSolidBrush}"
             BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1"
             CornerRadius="15">
         <Border.Effect>

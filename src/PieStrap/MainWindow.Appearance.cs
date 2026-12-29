@@ -1,0 +1,216 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using PieStrap.Scenes;
+using PieStrap.Services;
+using W = System.Windows.Controls;
+
+namespace PieStrap;
+
+/// <summary>Tasarım seçimi, tema dosyasını düzenleme ve dosya kaydedilince anında yenileme.</summary>
+public partial class MainWindow
+{
+    private FileSystemWatcher? _themeWatcher;
+    private DispatcherTimer? _themeReload;
+    private bool _robloxRunning;
+
+    private void InitAppearance()
+    {
+        _themeReload = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        _themeReload.Tick += (_, _) => { _themeReload.Stop(); ApplyAppearance(); RefreshDesigns(); };
+        Closed += (_, _) => { _themeReload.Stop(); _themeWatcher?.Dispose(); Wallpaper.Clear(); };
+        Wallpaper.VideoFailed += problem => { App.ThemeProblems = [.. App.ThemeProblems, problem]; ShowThemeProblems(); };
+        IsVisibleChanged += (_, _) => UpdateWallpaperPlayback();
+        StateChanged += (_, _) => UpdateWallpaperPlayback();
+        WallpaperWhilePlayingCheck.IsChecked = _settings.WallpaperWhilePlaying;
+        WatchThemes();
+        ShowWallpaper();
+        RefreshDesigns();
+        ShowThemeProblems();
+    }
+
+    private DispatcherTimer? _newYearTimer;
+
+    private void InitNewYear()
+    {
+        _newYearTimer = new DispatcherTimer();
+        _newYearTimer.Tick += (_, _) => RefreshNewYear();
+        Closed += (_, _) => _newYearTimer.Stop();
+        RefreshNewYear();
+        _newYearTimer.Start();
+    }
+
+    /// <summary>Başlat düğmesinin alt yazısını o güne özel değiştirir; ek yer kaplamaz.</summary>
+    private void RefreshNewYear()
+    {
+        var message = NewYear.Message(NewYear.Now());
+        if (message is null) LaunchSubtitle.SetResourceReference(W.TextBlock.TextProperty, "UiText_6F2791E2FAFD");
+        else LaunchSubtitle.Text = message;
+        // Uygulama günlerce açık kalabilir: sıradan günde dakikada bir bakmak yeter.
+        _newYearTimer!.Interval = message is null ? TimeSpan.FromMinutes(1) : TimeSpan.FromSeconds(1);
+    }
+
+    private void ShowWallpaper()
+    {
+        if (Wallpaper.Show(App.Design, ThemeService.UserFolder(_settings.Design)) is { } problem)
+            App.ThemeProblems = [.. App.ThemeProblems, problem];
+        UpdateWallpaperPlayback();
+    }
+
+    /// <summary>
+    /// Görünmeyen pencerede ve, kullanıcı aksini seçmedikçe, oyun açıkken arka plan durur; oyundan FPS çalmaz. Windows'ta animasyonları kapatanlar ve
+    /// ekran kartı hızlandırması olmayan bilgisayarlar sahnenin duran halini görür.
+    /// </summary>
+    private void UpdateWallpaperPlayback() => Wallpaper.Playing = IsVisible && !AppUpdateScreen.IsVisible && WindowState != WindowState.Minimized && (!_robloxRunning || _settings.WallpaperWhilePlaying) &&
+        SystemParameters.ClientAreaAnimation && RenderCapability.Tier >> 16 > 0;
+
+    /// <summary>Klasör henüz yoksa ilk tema oluşturulduğunda yeniden çağrılır.</summary>
+    private void WatchThemes()
+    {
+        if (_themeWatcher is not null || !Directory.Exists(ThemeService.ThemesDir)) return;
+        try
+        {
+            // Düzenleyiciler bir kayıtta birden çok olay üretir; son olaydan kısa süre sonra bir kez yenilenir.
+            void Changed() => Dispatcher.BeginInvoke(() => { _themeReload!.Stop(); _themeReload.Start(); });
+            _themeWatcher = new FileSystemWatcher(ThemeService.ThemesDir) { IncludeSubdirectories = true };
+            _themeWatcher.Changed += (_, _) => Changed();
+            _themeWatcher.Created += (_, _) => Changed();
+            _themeWatcher.Deleted += (_, _) => Changed();
+            _themeWatcher.Renamed += (_, _) => Changed();
+            _themeWatcher.EnableRaisingEvents = true;
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException) { AppLog.Write("Tema klasörü izlenemiyor.", ex); }
+    }
+
+    private void RefreshDesigns()
+    {
+        DesignTiles.Children.Clear();
+        foreach (var entry in ThemeService.List())
+        {
+            var selected = entry.Id == _settings.Design;
+            var tile = new W.Button
+            {
+                Style = (Style)FindResource("TileButton"), Content = DesignPreview.Create(entry), Padding = new Thickness(6), Width = 172,
+                Margin = new Thickness(0, 0, 12, 12), BorderThickness = new Thickness(selected ? 2 : 1),
+            };
+            tile.SetResourceReference(BorderBrushProperty, selected ? "AccentBrush" : "BorderBrushColor");
+            System.Windows.Automation.AutomationProperties.SetName(tile, entry.Name);
+            tile.Click += (_, _) => { if (entry.Id != _settings.Design) SelectDesign(entry.Id); };
+            DesignTiles.Children.Add(tile);
+        }
+        var own = ThemeService.UserFile(_settings.Design) is not null;
+        EditDesignButton.Content = own ? UiLocalization.TranslateKey("Theme_Edit") : UiLocalization.TranslateKey("Theme_CopyEdit");
+        RemoveWallpaperButton.Visibility = own && App.Design.Image.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Tasarımın kendi rengi varken buradaki seçim bir şey değiştirmez; boşuna denenmesin.
+        ThemeBox.IsEnabled = !App.Design.Colors.ContainsKey("BgBrush");
+        AccentBox.IsEnabled = !App.Design.Colors.ContainsKey("AccentBrush");
+        ThemeBox.Opacity = ThemeBox.IsEnabled ? 1 : 0.5;
+        AccentBox.Opacity = AccentBox.IsEnabled ? 1 : 0.5;
+        OwnColorsText.Visibility = ThemeBox.IsEnabled && AccentBox.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void ApplyAppearance()
+    {
+        App.ApplyAppearance(_settings);
+        TitleBar.RefreshAll();
+        BuildMenu();
+        ShowWallpaper();
+        ShowThemeProblems();
+    }
+
+    private void ShowThemeProblems()
+    {
+        var lines = App.ThemeProblems.Take(6).Select(p =>
+        {
+            var text = p.Kind switch
+            {
+                ThemeProblemKind.Syntax => UiLocalization.TranslateKey("Theme_Syntax"),
+                ThemeProblemKind.UnknownSetting => UiLocalization.FormatKey("Theme_Unknown", p.Setting),
+                ThemeProblemKind.WrongValue => UiLocalization.FormatKey("Theme_WrongValue", p.Setting),
+                ThemeProblemKind.OutOfRange => UiLocalization.FormatKey("Theme_Range", p.Setting, p.Detail),
+                ThemeProblemKind.FontMissing => UiLocalization.FormatKey("Theme_Font", p.Detail),
+                ThemeProblemKind.VideoFailed => UiLocalization.FormatKey("Theme_Video", p.Detail),
+                ThemeProblemKind.ImageMissing => UiLocalization.FormatKey("Theme_Image", p.Detail),
+                _ => UiLocalization.TranslateKey("Theme_Unreadable"),
+            };
+            return p.Line > 0 ? UiLocalization.FormatKey("Theme_Line", p.Line, text) : text;
+        });
+        ThemeProblemsText.Text = string.Join(Environment.NewLine, lines);
+        ThemeProblemsText.Visibility = App.ThemeProblems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SelectDesign(string id)
+    {
+        _settings.Design = id;
+        SaveSettingsNow();
+        ApplyAppearance();
+        RefreshDesigns();
+    }
+
+    private void EditDesign_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (ThemeService.UserFile(_settings.Design) is null)
+            {
+                var id = ThemeService.Copy(_settings.Design);
+                WatchThemes();
+                SelectDesign(id);
+            }
+            // .json dosyasına bağlı bir program olmayabilir; Not Defteri her Windows'ta vardır.
+            Process.Start(new ProcessStartInfo("notepad.exe", $"\"{ThemeService.UserFile(_settings.Design)}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) { ShowError("Tema düzenlenemedi", "Tema açılamadı", ex); }
+    }
+
+    private async void ChooseWallpaper_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = UiLocalization.TranslateKey("Wallpaper_Choose"),
+            Filter = $"{UiLocalization.TranslateKey("Wallpaper_Files")}|{WallpaperView.FileTypes}",
+        };
+        if (dialog.ShowDialog(this) == true) await SetWallpaperAsync(dialog.FileName);
+    }
+
+    private void WallpaperWhilePlaying_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.WallpaperWhilePlaying = WallpaperWhilePlayingCheck.IsChecked == true;
+        SaveSettingsNow();
+        UpdateWallpaperPlayback();
+    }
+
+    private async void RemoveWallpaper_Click(object sender, RoutedEventArgs e) => await SetWallpaperAsync(null);
+
+    /// <summary>Hazır tasarım seçiliyse önce kullanıcının kendi kopyası açılır; hazır olanlar değişmez.</summary>
+    private async Task SetWallpaperAsync(string? file)
+    {
+        ChooseWallpaperButton.IsEnabled = RemoveWallpaperButton.IsEnabled = false;
+        try
+        {
+            var id = _settings.Design;
+            if (ThemeService.UserFile(id) is null)
+            {
+                id = ThemeService.Copy(id);
+                WatchThemes();
+            }
+            await Task.Run(() => ThemeService.SetWallpaper(id, file)); // video büyük olabilir
+            SelectDesign(id);
+        }
+        catch (Exception ex) { ShowError("Arka plan değiştirilemedi", "Tema açılamadı", ex); }
+        finally { ChooseWallpaperButton.IsEnabled = RemoveWallpaperButton.IsEnabled = true; }
+    }
+
+    private void OpenThemesFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(ThemeService.ThemesDir);
+            WatchThemes();
+            OpenFolder(ThemeService.ThemesDir);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError("Tema klasörü açılamadı", "Tema açılamadı", ex); }
+    }
+}

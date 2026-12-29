@@ -8,7 +8,7 @@ namespace PieStrap.Services;
 
 public static class DiagnosticsService
 {
-    /// <summary>Destek için paylaşılabilecek bir zip hazırlar. Kullanıcı adı yollardan ve günlüklerden maskelenir.</summary>
+    /// <summary>Destek için paylaşılabilecek bir zip hazırlar. GitHub'da herkes okuyabilsin diye rapor İngilizcedir. Kullanıcı adı yollardan ve günlüklerden maskelenir.</summary>
     public static void Export(string zipPath, AppSettings settings, string installRoot,
         string exePath, bool includeRobloxLog)
     {
@@ -17,7 +17,7 @@ public static class DiagnosticsService
         using var fs = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write);
         using var zip = new ZipArchive(fs, ZipArchiveMode.Create);
 
-        AddText(zip, "rapor.txt", BuildReport(settings, installRoot, exePath, includeRobloxLog));
+        AddText(zip, "report.txt", BuildReport(settings, installRoot, exePath, includeRobloxLog));
 
         if (File.Exists(AppLog.FilePath))
             AddText(zip, "fstrap.log", Redact(ReadTail(AppLog.FilePath, 256 * 1024)));
@@ -27,58 +27,58 @@ public static class DiagnosticsService
             var latest = new DirectoryInfo(AppPaths.RobloxLogsDir).GetFiles("*.log")
                 .OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault();
             if (latest is not null)
-                AddText(zip, "roblox-son-gunluk.log", Redact(ReadTail(latest.FullName, 512 * 1024)));
+                AddText(zip, "roblox-latest.log", Redact(ReadTail(latest.FullName, 512 * 1024)));
         }
     }
 
     private static string BuildReport(AppSettings settings, string installRoot, string exePath, bool includeRobloxLog)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("PieStrap tanılama raporu");
-        sb.AppendLine($"Oluşturulma: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}");
+        sb.AppendLine("PieStrap diagnostic report");
+        sb.AppendLine($"Created: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}");
         sb.AppendLine();
-        sb.AppendLine($"PieStrap sürümü : {AppInfo.Version}");
-        sb.AppendLine($"Çalıştırılan exe : {exePath}");
-        sb.AppendLine($"İşletim sistemi  : {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})");
-        sb.AppendLine($".NET çalışma zamanı: {RuntimeInformation.FrameworkDescription}");
-        sb.AppendLine($"Kültür           : {System.Globalization.CultureInfo.CurrentUICulture.Name}");
+        sb.AppendLine($"PieStrap version : {AppInfo.Version}");
+        sb.AppendLine($"Running exe      : {exePath}");
+        sb.AppendLine($"Operating system : {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})");
+        sb.AppendLine($".NET runtime     : {RuntimeInformation.FrameworkDescription}");
+        sb.AppendLine($"Culture          : {System.Globalization.CultureInfo.CurrentUICulture.Name}");
         sb.AppendLine();
-        sb.AppendLine($"Kurulum kökü     : {installRoot}");
-        sb.AppendLine($"Özel kurulum klasörü: {(string.IsNullOrWhiteSpace(settings.InstallDir) ? "hayır" : "evet")}");
-        sb.AppendLine($"Bağlantı yönlendirme aktif: {SafeIsRegistered()}");
-        sb.AppendLine($"FastFlag'ler başlatmada uygulanıyor: {settings.ApplyFastFlagsOnLaunch}");
-        sb.AppendLine($"Sunucu konumu sorgusu açık: {settings.LookupServerLocation}");
-        sb.AppendLine($"Oyun adı/simgesi sorgusu açık: {settings.FetchGameInfo}");
-        sb.AppendLine($"Roblox günlüğü rapora eklendi: {includeRobloxLog}");
+        sb.AppendLine($"Install root     : {installRoot}");
+        sb.AppendLine($"Custom install folder: {(string.IsNullOrWhiteSpace(settings.InstallDir) ? "no" : "yes")}");
+        sb.AppendLine($"Protocol routing active: {SafeIsRegistered()}");
+        sb.AppendLine($"FastFlags applied on launch: {settings.ApplyFastFlagsOnLaunch}");
+        sb.AppendLine($"Server location lookup on: {settings.LookupServerLocation}");
+        sb.AppendLine($"Game name/icon lookup on: {settings.FetchGameInfo}");
+        sb.AppendLine($"Roblox log included: {includeRobloxLog}");
         sb.AppendLine();
 
-        sb.AppendLine("Kurulu Roblox sürümleri:");
+        sb.AppendLine("Installed Roblox versions:");
         var versions = Path.Combine(installRoot, "Versions");
         try
         {
             if (!Directory.Exists(versions))
             {
-                sb.AppendLine("  (Versions klasörü yok)");
+                sb.AppendLine("  (no Versions folder)");
             }
             else
             {
                 foreach (var d in Directory.GetDirectories(versions))
                 {
                     var marker = Path.Combine(d, ".complete");
-                    var done = File.Exists(marker) ? File.ReadAllText(marker).Trim() : "TAMAMLANMAMIŞ";
-                    var exe = File.Exists(Path.Combine(d, "RobloxPlayerBeta.exe")) ? "var" : "yok";
-                    var flags = File.Exists(Path.Combine(d, "ClientSettings", "ClientAppSettings.json")) ? "var" : "yok";
-                    sb.AppendLine($"  {Path.GetFileName(d)} | sürüm: {done} | RobloxPlayerBeta.exe: {exe} | FastFlag dosyası: {flags}");
+                    var done = File.Exists(marker) ? File.ReadAllText(marker).Trim() : "INCOMPLETE";
+                    var exe = File.Exists(Path.Combine(d, "RobloxPlayerBeta.exe")) ? "yes" : "no";
+                    var flags = File.Exists(Path.Combine(d, "ClientSettings", "ClientAppSettings.json")) ? "yes" : "no";
+                    sb.AppendLine($"  {Path.GetFileName(d)} | version: {done} | RobloxPlayerBeta.exe: {exe} | FastFlag file: {flags}");
                 }
             }
         }
         catch (Exception ex)
         {
-            sb.AppendLine($"  (okunamadı: {ex.Message})");
+            sb.AppendLine($"  (unreadable: {ex.Message})");
         }
 
         sb.AppendLine();
-        sb.AppendLine("Kayıtlı FastFlag'ler (settings.json):");
+        sb.AppendLine("Saved FastFlags (settings.json):");
         foreach (var kv in settings.FastFlags) sb.AppendLine($"  {kv.Key} = {kv.Value}");
 
         return Redact(sb.ToString());

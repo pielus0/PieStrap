@@ -316,7 +316,7 @@ public sealed class RobloxVersionService
         }
 
         if (process.ExitCode is not (0 or 3010) || !IsWebView2RuntimeInstalled())
-            throw new InvalidOperationException($"WebView2 Runtime kurulumu tamamlanamadı (çıkış kodu: {process.ExitCode}).");
+            throw new InvalidOperationException(UiLocalization.FormatKey("Error_WebView2Exit", process.ExitCode));
     }
 
     private static bool IsWebView2RuntimeInstalled()
@@ -501,7 +501,7 @@ public sealed class RobloxVersionService
         using var fs = File.OpenRead(path);
         var actual = Convert.ToHexString(md5.ComputeHash(fs));
         if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException($"{name} doğrulanamadı (MD5 uyuşmuyor). İndirme bozuk olabilir.");
+            throw new InvalidDataException(UiLocalization.FormatKey("Error_PackageHash", name));
     }
 
     internal static void ExtractZip(string zipPath, string targetDir)
@@ -522,7 +522,7 @@ public sealed class RobloxVersionService
             if (Path.IsPathRooted(relativeDest) || relativeDest == ".." ||
                 relativeDest.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
                 relativeDest.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal))
-                throw new InvalidDataException($"Güvenli olmayan zip girdisi: {entry.FullName}");
+                throw new InvalidDataException(UiLocalization.FormatKey("Error_UnsafeZip", entry.FullName));
 
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
             entry.ExtractToFile(dest, overwrite: true);

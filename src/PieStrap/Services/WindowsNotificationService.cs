@@ -74,7 +74,7 @@ public sealed class WindowsNotificationService : IDisposable
         _flagsText = UiLocalization.FormatKey(UiLocalization.ResourceKey("Etkin FastFlags: {0}"), activeFlagCount);
         _memoryText = UiLocalization.FormatKey(
             UiLocalization.ResourceKey("Bellek kullanımı: {0} GB"),
-            usedMemoryGb?.ToString("N1", System.Globalization.CultureInfo.CurrentCulture) ?? "—");
+            usedMemoryGb?.ToString("N1", UiLocalization.Culture) ?? "—");
 
         RefreshTrayText();
     }

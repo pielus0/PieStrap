@@ -1,8 +1,41 @@
 {
-  "UiText_C82F40F3557E": {
-    "tr": "‹ Ayarlar",
-    "en": "‹ Settings"
-  },
+  "UiText_B5E9270BE596": {"tr": "Aktif: tarayıcıdaki \"Oyna\" bağlantıları PieStrap üzerinden açılıyor.", "en": "Active: \"Play\" links in your browser open through PieStrap."},
+  "UiText_5C6AD667DCFE": {"tr": "Roblox istemcisinin kurulacağı klasörü seç", "en": "Choose the folder where Roblox will be installed"},
+  "UiText_D45DD126A39A": {"tr": "Klasör yolu boş olamaz.", "en": "Enter a folder path."},
+  "UiText_E74E4975E34F": {"tr": "Profil adı boş olamaz.", "en": "Enter a profile name."},
+  "UiText_10DD49ECC970": {"tr": "Profil adı en fazla 50 karakter olabilir.", "en": "Profile names can have up to 50 characters."},
+  "UiText_B698AE331D5C": {"tr": "Yeniden adlandırılacak profil bulunamadı.", "en": "Couldn't find the profile to rename."},
+  "UiText_3D3B3499B5E6": {"tr": "Bu isimde bir profil zaten var.", "en": "A profile with this name already exists."},
+  "UiText_570CF44215B7": {"tr": "Kullanıcı adı 3–20 karakter olmalı; yalnızca harf, rakam ve alt çizgi kullanılabilir.", "en": "Usernames must have 3–20 characters and use only letters, numbers and underscores."},
+  "UiText_DDF34D063511": {"tr": "Bu kullanıcı adı zaten kayıtlı.", "en": "This username is already saved."},
+  "UiText_AC5A47E281E5": {"tr": "Roblox işlemi başlatılamadı.", "en": "Couldn't start the Roblox process."},
+  "UiText_E45827537DF0": {"tr": "Roblox art arda 5 kez erken kapandı. Yeniden başlatma sınırına ulaşıldı.", "en": "Roblox closed early 5 times in a row, so PieStrap stopped restarting it."},
+  "UiText_9533DC6DB416": {"tr": "Başka bir Roblox kurulumu kilidi bırakmadı; süre sınırına ulaşıldı.", "en": "Another Roblox installation is still running. Try again when it finishes."},
+  "UiText_BB3B01E45E52": {"tr": "Roblox sürüm sunucusuna ulaşılamadı ve kullanılabilecek kurulu bir sürüm bulunamadı.", "en": "Couldn't reach the Roblox version server, and no installed version was found."},
+  "UiText_F26A8ED04510": {"tr": "Sunucuya ulaşılamadı; kurulu Roblox sürümü kullanılıyor.", "en": "Couldn't reach the server. Using the installed Roblox version."},
+  "UiText_A4252B7E7049": {"tr": "Sürüm bilgisi alınamadı.", "en": "Couldn't get the version information."},
+  "UiText_3E1EFED9BB96": {"tr": "Roblox sürüm bilgisi alınamadı.", "en": "Couldn't get the Roblox version information."},
+  "UiText_909CC3ABF629": {"tr": "Beklenmeyen sürüm kimliği alındı.", "en": "Received an unexpected version ID."},
+  "UiText_CB5162510B7C": {"tr": "Kurulum tamamlandı ama RobloxPlayerBeta.exe bulunamadı.", "en": "Installation finished, but RobloxPlayerBeta.exe wasn't found."},
+  "UiText_E577809CA102": {"tr": "WebView2 Runtime bulunamadı ve Roblox paketindeki kurucu eksik.", "en": "WebView2 Runtime isn't installed, and its installer is missing from the Roblox package."},
+  "UiText_9AA2FA1A3190": {"tr": "WebView2 Runtime kurucusu başlatılamadı.", "en": "Couldn't start the WebView2 Runtime installer."},
+  "UiText_0F3E51E10BBE": {"tr": "WebView2 Runtime kurulumu 5 dakika içinde tamamlanmadı.", "en": "The WebView2 Runtime installation didn't finish within 5 minutes."},
+  "UiText_0C964CA880CD": {"tr": "WebView2 kurucusunun Authenticode imzası doğrulanamadı; çalıştırılmadı. WebView2 Runtime'ı Microsoft'un sayfasından elle kurup tekrar dene.", "en": "The WebView2 installer's signature couldn't be verified, so it wasn't run. Install WebView2 Runtime from Microsoft's website, then try again."},
+  "Error_WebView2Exit": {"tr": "WebView2 Runtime kurulumu tamamlanamadı (çıkış kodu: {0}).", "en": "The WebView2 Runtime installation didn't finish (exit code: {0})."},
+  "Error_WebView2Signer": {"tr": "WebView2 kurucusu Microsoft tarafından imzalanmamış ({0}); çalıştırılmadı.", "en": "The WebView2 installer isn't signed by Microsoft ({0}), so it wasn't run."},
+  "Error_PackageHash": {"tr": "{0} doğrulanamadı (MD5 uyuşmuyor). İndirme bozuk olabilir.", "en": "{0} couldn't be verified (MD5 mismatch). The download may be damaged."},
+  "Error_UnsafeZip": {"tr": "Güvenli olmayan zip girdisi: {0}", "en": "Unsafe zip entry: {0}"},
+  "Account_Details": {"tr": "Tanı: {0}", "en": "Details: {0}"},
+  "Profile_NewName": {"tr": "Profil {0}", "en": "Profile {0}"},
+  "Files_Json": {"tr": "JSON dosyası", "en": "JSON file"},
+  "Files_All": {"tr": "Tüm dosyalar", "en": "All files"},
+  "Music_Previous": {"tr": "Önceki şarkı", "en": "Previous song"},
+  "Music_PlayPause": {"tr": "Duraklat / Devam et", "en": "Pause / Resume"},
+  "Music_Next": {"tr": "Sonraki şarkı", "en": "Next song"},
+  "Wallpaper_WhilePlaying": {"tr": "Oyun açıkken de arka plan oynamaya devam etsin", "en": "Keep the background moving while a game is open"},
+  "Wallpaper_WhilePlayingHint": {"tr": "Biraz işlemci ve ekran kartı kullanır; zayıf bilgisayarlarda FPS düşebilir. Pencere küçültülünce yine durur.", "en": "Uses some CPU and GPU, so FPS may drop on slower PCs. It still pauses when the window is minimized."},
+  "NewYear_Countdown": {"tr": "Yeni yıla {0} kaldı", "en": "{0} until the new year"},
+  "NewYear_Happy": {"tr": "Mutlu yıllar, hoş geldin {0}!", "en": "Happy New Year, welcome {0}!"},
   "UiText_459E05551E83": {
     "tr": "✓: Roblox bu bayrağı okur. ✕: izin listesinde yok, yok sayılır.",
     "en": "✓: Roblox reads this flag. ✕: not allowlisted and ignored."
@@ -163,10 +196,6 @@
     "tr": "En yüksek kalite",
     "en": "Highest quality"
   },
-  "UiText_0783C66129C4": {
-    "tr": "Entegrasyonlar",
-    "en": "Integrations"
-  },
   "UiText_966C5A04BA17": {
     "tr": "Eski haline döndür",
     "en": "Restore previous handler"
@@ -190,10 +219,6 @@
   "UiText_2F9EB98BF83A": {
     "tr": "Etkinlik takibini etkinleştir",
     "en": "Enable activity tracking"
-  },
-  "UiText_7861789F7F39": {
-    "tr": "Etkinlik, hesaplar ve dış uygulama bağlantıları.",
-    "en": "Activity, accounts, and external app connections."
   },
   "UiText_AF4A1944ED59": {
     "tr": "FastFlags",
@@ -227,10 +252,7 @@
     "tr": "PieStrap klasörünü aç",
     "en": "Open PieStrap folder"
   },
-  "UiText_A6B424197386": {
-    "tr": "PieStrap renklerini kişiselleştir. Değişiklikler anında uygulanır ve saklanır.",
-    "en": "Personalize PieStrap's colors. Changes apply immediately and are saved."
-  },
+  "UiText_A6B424197386": {"tr": "Bir tasarım seç, kendi arka planını koy veya renkleri değiştir. Hepsi anında uygulanır.", "en": "Pick a design, add your own background or change the colors. Everything applies right away."},
   "UiText_2C8D0B298162": {
     "tr": "PieStrap, Roblox Corporation ile bağlantılı, onaylı veya desteklenen bir uygulama değildir.",
     "en": "PieStrap is not affiliated with, endorsed, or supported by Roblox Corporation."
@@ -283,10 +305,6 @@
     "tr": "Görünüm",
     "en": "Appearance"
   },
-  "UiText_68808A8E1DF1": {
-    "tr": "Görünüm ve vurgu rengini değiştir",
-    "en": "Change appearance and accent color"
-  },
   "UiText_3C19EB00F949": {
     "tr": "Grafik API'si",
     "en": "Graphics API"
@@ -322,10 +340,6 @@
   "UiText_462B895A99AF": {
     "tr": "Şifre ve çerezler okunmaz.",
     "en": "Passwords and cookies are never read."
-  },
-  "UiText_C606B41925C4": {
-    "tr": "Hesaplar ve oyun geçmişi",
-    "en": "Accounts and play history"
   },
   "UiText_72278748133A": {
     "tr": "İptal",
@@ -1175,10 +1189,7 @@
     "tr": "Sunucu: ",
     "en": "Server: "
   },
-  "UiText_898CB2391584": {
-    "tr": "Konum gizli (Etkinlik ayarından açılabilir)",
-    "en": "Location hidden (enable it in Activity settings)"
-  },
+  "UiText_898CB2391584": {"tr": "Konum gizli (Sunucular sayfasından açılabilir)", "en": "Location hidden (turn it on in Servers)"},
   "UiText_D049B06B86A5": {
     "tr": "Aktif oturum izleniyor",
     "en": "Active session is being tracked"
@@ -2135,6 +2146,9 @@
     "tr": "Sürüm Notları",
     "en": "Release Notes"
   },
+  "AppUpdate_Preparing": {"tr": "Güncelleme alınıyor", "en": "Getting the update"},
+  "AppUpdate_Opening": {"tr": "Kurulum açılıyor", "en": "Opening setup"},
+  "AppUpdate_Cancel": {"tr": "Vazgeç", "en": "Cancel"},
   "AppUpdate_InstallNow": {
     "tr": "Güncelle ve Kur",
     "en": "Update & Install"
@@ -2150,10 +2164,6 @@
   "Nav_Mods": {
     "tr": "Modlar",
     "en": "Mods"
-  },
-  "Mods_Title": {
-    "tr": "Özel Modlar & İçerik Yöneticisi",
-    "en": "Custom Mods & Content Manager"
   },
   "Mods_Subtitle": {
     "tr": "Yalnızca Roblox content/ altındaki medya ve yazı tipi dosyalarını değiştirir; sürüm güncellense bile başlatmada otomatik yeniden uygular.",
@@ -2268,7 +2278,7 @@
   "ServerPing_Title": {"tr": "Hangi ülke sana daha yakın?", "en": "Which country is closest to you?"},
   "ServerPing_Hint": {"tr": "Tüm oyunlarda girdiğin sunuculardan ölçülen yaklaşık ping. Roblox'un gösterdiğinden biraz düşük olabilir.", "en": "Approximate ping measured on servers you joined in any game. It can be a little lower than what Roblox shows."},
   "ServerPing_Empty": {"tr": "Henüz ölçüm yok. Bir sunucuda en az 1 dakika oynayınca burada görünür.", "en": "No measurements yet. Play on a server for at least 1 minute and it will appear here."},
-  "ServerPing_NeedsMeasuring": {"tr": "Ölçüm için yukarıdaki FPS/ping göstergesi ve oyun etkinliği takibi açık olmalı.", "en": "Measuring needs the FPS/ping overlay and game activity tracking above turned on."},
+  "ServerPing_NeedsMeasuring": {"tr": "Ölçüm için FPS/ping göstergesi (Gösterge sayfası) ve etkinlik takibi (İstatistikler sayfası) açık olmalı.", "en": "Measuring needs the FPS/ping overlay (Overlay page) and activity tracking (Stats page) turned on."},
   "ServerPing_NeedsLookup": {"tr": "Ülkeleri karşılaştırmak için sunucu konumu sorgusu açık olmalı.", "en": "Comparing countries needs server location lookup turned on."},
   "ServerPing_Result": {"tr": "~{0} ms  •  {1} sunucu", "en": "~{0} ms  •  servers: {1}"},
   "ServerPing_Best": {"tr": "EN DÜŞÜK PİNG", "en": "LOWEST PING"},
@@ -2362,5 +2372,50 @@
   "Conn_WarpRemoveTip": {"tr": "Windows'un yüklü uygulamalar listesini açar.", "en": "Opens the Windows list of installed apps."},
   "Conn_WarpConfirm": {"tr": "Cloudflare WARP kurulu değilse resmî paketi Cloudflare'den indirilip kurulacak (yaklaşık 65 MB) ve bu bilgisayar Cloudflare'e kaydedilecek.\n\n• Kurulum yönetici onayı ister. WARP, Windows ile birlikte açılır.\n• Tam bağlantıda tüm internet trafiğin, yalnızca DNS seçeneğinde DNS sorguların Cloudflare'den geçer.\n• Engelleri aşmak bulunduğun ülkede yasal risk taşıyabilir.\n\nEvet dersen Cloudflare'in koşullarını ve gizlilik politikasını kabul etmiş olursun:\nhttps://www.cloudflare.com/terms/\nhttps://www.cloudflare.com/privacypolicy/\n\nDevam edilsin mi?", "en": "If Cloudflare WARP isn't installed, the official package will be downloaded from Cloudflare and installed (about 65 MB), and this computer will be registered with Cloudflare.\n\n• Installing asks for administrator approval. WARP starts with Windows.\n• With the full connection all your internet traffic goes through Cloudflare; with DNS only, just your DNS queries do.\n• Bypassing blocks may carry legal risk where you live.\n\nBy choosing Yes you accept Cloudflare's terms and privacy policy:\nhttps://www.cloudflare.com/terms/\nhttps://www.cloudflare.com/privacypolicy/\n\nContinue?"},
   "Conn_ZapretAbout": {"tr": "İleri düzey kullanıcılar için: hazır ayarı yok, kurulumunu ve ayarını kendin yaparsın. Servisi kuruluysa buradan başlatıp durdurabilirsin. (Windows Defender veya başka bir antivirüs dosyalarını engelleyebilir. Kullanıp kullanmamak sana kalmış.)", "en": "For advanced users: it has no ready-made settings, so you install and configure it yourself. If its service is installed, you can start and stop it here. (Windows Defender or another antivirus may block its files. Whether to use it is up to you.)"},
-  "Conn_SplitAbout": {"tr": "Türkiye için hazırlanmış ayrı bir uygulama. Discord ve Roblox için çalışan ayarı kendisi bulur. İçinde GoodbyeDPI ve Zapret gibi araçlar var; antivirüs uyarabilir.", "en": "A separate app made for Turkey. It finds a setting that works for Discord and Roblox by itself. It includes tools such as GoodbyeDPI and Zapret, so antivirus may warn."}
+  "Conn_SplitAbout": {"tr": "Türkiye için hazırlanmış ayrı bir uygulama. Discord ve Roblox için çalışan ayarı kendisi bulur. İçinde GoodbyeDPI ve Zapret gibi araçlar var; antivirüs uyarabilir.", "en": "A separate app made for Turkey. It finds a setting that works for Discord and Roblox by itself. It includes tools such as GoodbyeDPI and Zapret, so antivirus may warn."},
+  "Theme_Design": {"tr": "Tasarım", "en": "Design"},
+  "Theme_DesignHint": {"tr": "Köşeleri, menüyü, renkleri ve arka planı birlikte değiştirir. Beğendiğini kopyalayıp dosyasını düzenleyebilirsin; kaydettiğin an uygulanır.", "en": "Changes corners, menu, colors and background together. Copy one you like and edit its file; changes apply as soon as you save."},
+  "Theme_CopyEdit": {"tr": "Kopyala ve düzenle", "en": "Copy and edit"},
+  "Theme_Edit": {"tr": "Dosyayı düzenle", "en": "Edit file"},
+  "Theme_OpenFolder": {"tr": "Tema klasörü", "en": "Themes folder"},
+  "Theme_Colors": {"tr": "Renk teması", "en": "Color theme"},
+  "Theme_Line": {"tr": "Satır {0}: {1}", "en": "Line {0}: {1}"},
+  "Theme_Syntax": {"tr": "Yazım hatası (virgül, tırnak veya parantez eksik olabilir). Tasarımın son çalışan hali kullanılıyor.", "en": "Typing error (a comma, quote or bracket may be missing). The last working version of the design is in use."},
+  "Theme_Unknown": {"tr": "\"{0}\" diye bir ayar yok.", "en": "There is no setting called \"{0}\"."},
+  "Theme_WrongValue": {"tr": "\"{0}\" için değer geçersiz.", "en": "The value for \"{0}\" isn't valid."},
+  "Theme_Range": {"tr": "\"{0}\" şu aralıkta olmalı: {1}.", "en": "\"{0}\" must be in the range {1}."},
+  "Theme_Font": {"tr": "\"{0}\" yazı tipi bu bilgisayarda yok.", "en": "The font \"{0}\" isn't installed on this PC."},
+  "Theme_Image": {"tr": "\"{0}\" tema klasöründe bulunamadı veya açılamadı.", "en": "\"{0}\" wasn't found in the theme folder or couldn't be opened."},
+  "Theme_Unreadable": {"tr": "Tema dosyası okunamadı.", "en": "The theme file couldn't be read."},
+  "Theme_OpenFailed": {"tr": "Tema açılamadı", "en": "Couldn't open the theme"},
+  "NavGroup_Play": {"tr": "Oyna", "en": "Play"},
+  "NavGroup_Roblox": {"tr": "Roblox", "en": "Roblox"},
+  "NavGroup_InGame": {"tr": "Oyun içinde", "en": "In game"},
+  "NavGroup_PieStrap": {"tr": "PieStrap", "en": "PieStrap"},
+  "Nav_Servers": {"tr": "Sunucular", "en": "Servers"},
+  "Nav_Accounts": {"tr": "Hesaplar", "en": "Accounts"},
+  "Nav_Overlay": {"tr": "Gösterge", "en": "Overlay"},
+  "Nav_Music": {"tr": "Müzik", "en": "Music"},
+  "Nav_Stats": {"tr": "İstatistikler", "en": "Stats"},
+  "Page_Servers": {"tr": "Hangi bölgede oynayacağını seç, sana yakın ülkeleri gör ve engellediğin sunucuları yönet.", "en": "Choose where to play, see which countries are close to you and manage blocked servers."},
+  "Page_Accounts": {"tr": "Birden fazla Roblox hesabını ekle ve istediğinle aç.", "en": "Add your Roblox accounts and open the one you want."},
+  "Page_Overlay": {"tr": "Oyun oynarken ekranın köşesinde FPS ve ping.", "en": "FPS and ping in the corner of the screen while you play."},
+  "Page_Music": {"tr": "Oyundan çıkmadan çalan şarkıyı gör ve değiştir.", "en": "See and change the song without leaving the game."},
+  "Page_Stats": {"tr": "Ne kadar oynadığın ve oyunların kaç FPS verdiği.", "en": "How long you played and how many FPS your games ran at."},
+  "Page_Connection": {"tr": "Roblox'a ulaşılamıyorsa bağlantını sına ve bir araç başlat.", "en": "If Roblox can't be reached, test your connection and start a tool."},
+  "Page_Settings": {"tr": "Dil, kurulum, bildirimler, sorun giderme ve PieStrap hakkında.", "en": "Language, installation, notifications, troubleshooting and about PieStrap."},
+  "Servers_RegionHint": {"tr": "Seçtiğin bölge dışındaki bir sunucuya düşersen PieStrap seni başka bir sunucuya geçirir.", "en": "If you land on a server outside this region, PieStrap moves you to another one."},
+  "Servers_Blocked": {"tr": "Engellenen sunucular", "en": "Blocked servers"},
+  "Servers_NoBlocked": {"tr": "Engellenen sunucu yok. Bir oyunun \"FPS ve sunucular\" penceresinden engelleyebilirsin.", "en": "No blocked servers. You can block one from a game's \"FPS & servers\" window."},
+  "Overlay_Position": {"tr": "Ekrandaki yeri", "en": "Position on screen"},
+  "Search_Button": {"tr": "Ara", "en": "Search"},
+  "Search_Hint": {"tr": "Bir ayar adı yaz, örneğin ping, müzik veya tema.", "en": "Type the name of a setting, such as ping, music or theme."},
+  "Search_Empty": {"tr": "Eşleşen ayar yok. Daha kısa bir sözcük dene.", "en": "No matching setting. Try a shorter word."},
+  "Theme_OwnColors": {"tr": "Bu tasarım kendi renklerini kullanıyor. Değiştirmek için dosyasını düzenle.", "en": "This design uses its own colors. Edit its file to change them."},
+  "Theme_Video": {"tr": "\"{0}\" videosu oynatılamadı. H.264 biçiminde bir .mp4 dene.", "en": "The video \"{0}\" couldn't be played. Try an .mp4 in H.264 format."},
+  "Wallpaper_Title": {"tr": "Arka plan", "en": "Background"},
+  "Wallpaper_Hint": {"tr": "Kendi resmini, GIF'ini veya videonu koy. Videolar sessiz oynar.", "en": "Use your own picture, GIF or video. Videos play without sound."},
+  "Wallpaper_Choose": {"tr": "Resim, GIF veya video seç", "en": "Choose a picture, GIF or video"},
+  "Wallpaper_Remove": {"tr": "Arka planı kaldır", "en": "Remove background"},
+  "Wallpaper_Files": {"tr": "Resim, GIF ve videolar", "en": "Pictures, GIFs and videos"}
 }

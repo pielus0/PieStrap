@@ -35,24 +35,7 @@ public partial class MainWindow
         }
     }
 
-    private void NavConnection_Click(object sender, RoutedEventArgs e)
-    {
-        var window = new Window
-        {
-            Title = UiLocalization.TranslateKey("Conn_Nav"), Owner = this, Width = 560, Height = 760,
-            MaxHeight = SystemParameters.WorkArea.Height, Background = Background, Foreground = Foreground,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-        };
-        var (content, refresh) = CreateConnectionContent(
-            (Style)FindResource("PrimaryButton"), _settings.WarpDnsOnly,
-            dnsOnly => { _settings.WarpDnsOnly = dnsOnly; SaveSettingsNow(); });
-        TitleBar.Attach(window);
-        window.Content = content;
-        window.Loaded += async (_, _) => await refresh();
-        window.ShowDialog();
-    }
-
-    internal static (FrameworkElement Content, Func<Task> Refresh) CreateConnectionContent(
+    internal static (W.ScrollViewer Content, Func<Task> Refresh) CreateConnectionContent(
         Style? primary, bool warpDnsOnly, Action<bool> saveWarpMode)
     {
         static string T(string key) => UiLocalization.TranslateKey(key);
@@ -214,7 +197,7 @@ public partial class MainWindow
             test.IsEnabled = true;
         };
 
-        var panel = new W.StackPanel { Margin = new Thickness(20) };
+        var panel = new W.StackPanel();
         results.Margin = new Thickness(0, 8, 0, 0);
         foreach (var child in new UIElement[]
                  {

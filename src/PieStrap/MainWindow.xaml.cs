@@ -12,8 +12,6 @@ namespace PieStrap;
 
 public partial class MainWindow : Window
 {
-    private const int TabGeneral = 0, TabFlags = 1, TabTroubleshoot = 2, TabAppearance = 3, TabAbout = 4, TabIntegrations = 5, TabDiscord = 6, TabMods = 7;
-
     private readonly SettingsService _settingsService = new();
     private readonly FastFlagService _fastFlagService = new();
     private readonly RobloxMultiInstanceService _multiInstanceService = new();
@@ -31,10 +29,6 @@ public partial class MainWindow : Window
     private string? _lastStatusKey;
     private object?[] _lastStatusArguments = Array.Empty<object?>();
     private string? _installWarningPackages;
-    private int _appUpdateCheckStarted;
-    private Uri? _appUpdateReleaseUri;
-    private AppUpdate? _availableAppUpdate;
-    private bool _appUpdateDownloading;
 
     private string InstallRoot => AppPaths.ResolveInstallRoot(_settings.InstallDir);
 
@@ -44,7 +38,7 @@ public partial class MainWindow : Window
         _settings = _settingsService.Load();
         _settings.Language ??= "tr";
         UiLocalization.SetLanguage(_settings.Language);
-        App.ApplyAppearance(_settings.Theme, _settings.AccentColor);
+        App.ApplyAppearance(_settings);
         InitializeComponent();
         StartServerTracking();
         _windowsNotifications.ConfigureTrayActions(
@@ -53,7 +47,7 @@ public partial class MainWindow : Window
         _windowsNotifications.UpdateTrayState(false, null, TimeSpan.Zero,
             TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds)), _settings.FastFlags?.Count ?? 0);
         TitleBar.Attach(this);
-        SelectNav(NavHome);
+        InitNavigation();
         StatusBar.Visibility = Visibility.Collapsed;
         _settingsSaveDebounce.Tick += (_, _) => SaveSettingsNow();
         Loaded += (_, _) =>
@@ -78,11 +72,11 @@ public partial class MainWindow : Window
         ThemeBox.SelectedItem = ThemeBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _settings.Theme);
         AccentBox.SelectedItem = AccentBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _settings.AccentColor);
         LanguageBox.SelectedItem = LanguageBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _settings.Language);
+        InitAppearance();
         RefreshLanguageQuickButton();
         LookupLocationCheck.IsChecked = _settings.LookupServerLocation;
         AutoRestartCheck.IsChecked = _settings.AutoRestartOnCrash;
         MultiInstanceCheck.IsChecked = _settings.AllowMultipleInstances;
-        MultiInstanceAccountsCheck.IsChecked = _settings.AllowMultipleInstances;
         ApplyMultiInstanceSetting(showWarningIfBlocked: false);
         FetchGameInfoCheck.IsChecked = _settings.FetchGameInfo;
         TrackGameActivityCheck.IsChecked = _settings.TrackGameActivity;
@@ -137,6 +131,7 @@ public partial class MainWindow : Window
         RefreshRegistration();
         RefreshInstalledVersion();
         InitLiveTracking();
+        InitNewYear();
         Loaded += async (_, _) => await LoadRecentPlacesAsync();
         Loaded += (_, _) => _ = CheckForAppUpdateAsync();
 
@@ -177,14 +172,16 @@ public partial class MainWindow : Window
             : UiLocalization.FormatKey(_lastStatusKey, _lastStatusArguments);
         StatusText.Text = rendered;
         RefreshHomeStatus(rendered);
+        UpdateStatusBar();
     }
+
+    private bool HasStatusMessage => (!string.IsNullOrWhiteSpace(_lastStatus) || _lastStatusKey is not null) &&
+        _lastStatus != "Hazır." && _lastStatusKey != UiLocalization.ResourceKey("Hazır.");
 
     // Ana ekranda alt çubuk gizli olduğundan, işlem bitince son durum mesajı kartın altında gösterilir.
     private void RefreshHomeStatus(string? renderedStatus = null)
     {
-        var show = (!string.IsNullOrWhiteSpace(_lastStatus) || _lastStatusKey is not null) &&
-                   _lastStatus != "Hazır." && _lastStatusKey != UiLocalization.ResourceKey("Hazır.") &&
-                   OperationPanel.Visibility != Visibility.Visible;
+        var show = HasStatusMessage && OperationPanel.Visibility != Visibility.Visible;
         HomeStatusText.Text = renderedStatus ?? (_lastStatusKey is null
             ? UiLocalization.Translate(_lastStatus)
             : UiLocalization.FormatKey(_lastStatusKey, _lastStatusArguments));
@@ -308,17 +305,6 @@ public partial class MainWindow : Window
         await DeleteAccountSessionAsync(AccountSessions.DirectoryFor(name));
     }
 
-    private void ShowSettings(int tab = TabGeneral)
-    {
-        WelcomeView.Visibility = Visibility.Collapsed;
-        HomeView.Visibility = Visibility.Collapsed;
-        SettingsView.Visibility = Visibility.Visible;
-        StatusBar.Visibility = tab is TabGeneral or TabFlags or TabTroubleshoot or TabAppearance or TabIntegrations or TabDiscord or TabMods ? Visibility.Visible : Visibility.Collapsed;
-        SettingsTabs.SelectedIndex = tab;
-        AnimatePageTransition(SettingsView);
-        SelectNav(tab == TabAbout ? null : tab == TabFlags ? NavFlags : tab == TabMods ? NavMods : tab == TabTroubleshoot ? NavTroubleshoot : tab == TabDiscord ? NavDiscord : NavSettings);
-    }
-
     private static void AnimatePageTransition(UIElement view)
     {
         var translate = new TranslateTransform(10, 0);
@@ -332,42 +318,14 @@ public partial class MainWindow : Window
             new DoubleAnimation(10, 0, duration) { EasingFunction = ease });
     }
 
-    private void SelectNav(System.Windows.Controls.Button? selected)
-    {
-        foreach (var button in new[] { NavHome, NavFlags, NavMods, NavDiscord, NavSettings, NavTroubleshoot })
-            button.Tag = button == selected ? "Selected" : null;
-    }
-
-    private void Home_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsView.Visibility = Visibility.Collapsed;
-        HomeView.Visibility = Visibility.Visible;
-        AnimatePageTransition(HomeView);
-        StatusBar.Visibility = Visibility.Collapsed;
-        SelectNav(NavHome);
-    }
-
-    private void Settings_Click(object sender, RoutedEventArgs e) => ShowSettings(TabGeneral);
-
-    private void Troubleshoot_Click(object sender, RoutedEventArgs e) => ShowSettings(TabTroubleshoot);
-
-    private void Flags_Click(object sender, RoutedEventArgs e) => ShowSettings(TabFlags);
-
-    private void Mods_Click(object sender, RoutedEventArgs e) => ShowSettings(TabMods);
-
-    private void Discord_Click(object sender, RoutedEventArgs e) => ShowSettings(TabDiscord);
-
-    private void Appearance_Click(object sender, RoutedEventArgs e) => ShowSettings(TabAppearance);
-
-    private void Integrations_Click(object sender, RoutedEventArgs e) => ShowSettings(TabIntegrations);
+    private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage(PageSettings);
 
     private void Appearance_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_loading) return;
         if (ThemeBox.SelectedItem is System.Windows.Controls.ComboBoxItem theme) _settings.Theme = theme.Tag?.ToString() ?? "Gece";
         if (AccentBox.SelectedItem is System.Windows.Controls.ComboBoxItem accent) _settings.AccentColor = accent.Tag?.ToString() ?? "Mor";
-        App.ApplyAppearance(_settings.Theme, _settings.AccentColor);
-        TitleBar.RefreshAll();
+        ApplyAppearance();
         SaveSettingsNow();
     }
 
@@ -377,10 +335,18 @@ public partial class MainWindow : Window
         _settings.Language = (LanguageBox.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag?.ToString() == "en" ? "en" : "tr";
         UiLocalization.SetLanguage(_settings.Language);
         RefreshLanguageQuickButton();
+        BuildConnectionPage();
+        RefreshServersPage();
+        RefreshNewYear();
+        RefreshDesigns();
+        ShowThemeProblems();
         RefreshDiscordPreview();
         RefreshSessionStatsUi();
-        RefreshFlagPresetsList();
+        RefreshFlagTexts();
         RefreshProfileDiff();
+        ShowAppUpdate();
+        DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
+        ServerInfoText.Text = string.Empty; // eski dilde kalmasın; düğmeyle yeniden okunur
         UpdateModPathLabels();
         RefreshModPacksList();
         SaveSettingsNow();
@@ -400,8 +366,6 @@ public partial class MainWindow : Window
         LanguageBox.SelectedItem = LanguageBox.Items.OfType<System.Windows.Controls.ComboBoxItem>()
             .FirstOrDefault(item => (string?)item.Tag == targetLanguage);
     }
-
-    private void About_Click(object sender, RoutedEventArgs e) => ShowSettings(TabAbout);
 
     private static Guid? FindInstalledProductCode()
     {
@@ -474,7 +438,6 @@ public partial class MainWindow : Window
         HomeView.Visibility = Visibility.Collapsed;
         SettingsView.Visibility = Visibility.Collapsed;
         NavRail.Visibility = Visibility.Collapsed;
-        NavColumn.Width = new GridLength(0);
         StatusBar.Visibility = Visibility.Collapsed;
         WelcomeView.Visibility = Visibility.Visible;
         WelcomeRegisterCheck.IsChecked = true;
@@ -516,12 +479,8 @@ public partial class MainWindow : Window
 
         UpdateInstallDirText();
         RefreshRegistration();
-        WelcomeView.Visibility = Visibility.Collapsed;
         NavRail.Visibility = Visibility.Visible;
-        NavColumn.Width = new GridLength(190);
-        HomeView.Visibility = Visibility.Visible;
-        StatusBar.Visibility = Visibility.Collapsed;
-        SelectNav(NavHome);
+        ShowPage(Pages.First());
         SetStatus("Hazır.");
     }
 
@@ -550,7 +509,7 @@ public partial class MainWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Roblox istemcisinin kurulacağı klasörü seç",
+            Title = UiLocalization.Translate("Roblox istemcisinin kurulacağı klasörü seç"),
             InitialDirectory = Directory.Exists(initial) ? initial : AppPaths.BaseDir,
         };
         return dlg.ShowDialog(this) == true ? dlg.FolderName : null;
@@ -561,7 +520,7 @@ public partial class MainWindow : Window
         error = string.Empty;
         try
         {
-            if (string.IsNullOrWhiteSpace(dir)) throw new ArgumentException("Klasör yolu boş olamaz.");
+            if (string.IsNullOrWhiteSpace(dir)) throw new ArgumentException(UiLocalization.Translate("Klasör yolu boş olamaz."));
             Directory.CreateDirectory(dir);
             var probe = Path.Combine(dir, ".fstrap-write-test");
             File.WriteAllText(probe, "x");
@@ -919,83 +878,6 @@ public partial class MainWindow : Window
 
     private int _versionRefreshId;
 
-    private async Task CheckForAppUpdateAsync()
-    {
-        if (Interlocked.Exchange(ref _appUpdateCheckStarted, 1) != 0) return;
-
-        try
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-            var update = await new AppUpdateService(AppHttp.Shared)
-                .GetAvailableUpdateAsync(AppInfo.Version, timeout.Token);
-            if (update is null || !IsLoaded) return;
-
-            _availableAppUpdate = update;
-            _appUpdateReleaseUri = update.ReleaseUri;
-            AppUpdateText.Text = UiLocalization.FormatKey(
-                "AppUpdate_Available", update.Version);
-            if (update.CanSelfUpdate)
-                AppUpdateDownloadButton.Content = UiLocalization.TranslateKey("AppUpdate_InstallNow");
-            AppUpdatePanel.Visibility = Visibility.Visible;
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write("PieStrap güncelleme bilgisi alınamadı.", ex);
-        }
-    }
-
-    private void AppUpdateReleaseNotes_Click(object sender, RoutedEventArgs e)
-    {
-        if (_appUpdateReleaseUri is null) return;
-        try
-        {
-            Process.Start(new ProcessStartInfo(_appUpdateReleaseUri.AbsoluteUri) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            AppLog.Write("PieStrap sürüm sayfası açılamadı.", ex);
-        }
-    }
-
-    private async void AppUpdateDownload_Click(object sender, RoutedEventArgs e)
-    {
-        if (_appUpdateDownloading) return;
-
-        if (_availableAppUpdate is { CanSelfUpdate: true } update)
-        {
-            _appUpdateDownloading = true;
-            AppUpdateDownloadButton.IsEnabled = false;
-            try
-            {
-                var updatesDir = Path.Combine(AppPaths.BaseDir, "updates");
-                var progress = new Progress<double>(pct =>
-                {
-                    AppUpdateDownloadButton.Content = UiLocalization.FormatKey("AppUpdate_DownloadingPct", (int)Math.Round(pct));
-                });
-                var setupPath = await new AppUpdateService(AppHttp.Shared)
-                    .DownloadVerifiedSetupAsync(update, updatesDir, progress);
-
-                Process.Start(new ProcessStartInfo(setupPath) { UseShellExecute = true });
-                Close();
-                return;
-            }
-            catch (Exception ex)
-            {
-                AppLog.Write("PieStrap otomatik güncellemesi başarısız oldu.", ex);
-                SetStatusKey("Status_AppUpdateFailed");
-                AppUpdateDownloadButton.Content = UiLocalization.TranslateKey("AppUpdate_InstallNow");
-                AppUpdateDownloadButton.IsEnabled = true;
-            }
-            finally
-            {
-                _appUpdateDownloading = false;
-            }
-            return;
-        }
-
-        AppUpdateReleaseNotes_Click(sender, e);
-    }
-
     /// <summary>Çağıranların beklemesi gerekmeyen yerlerde kullanılır; hata içeride yakalanır, yutulmaz.</summary>
     private void RefreshInstalledVersion() => _ = RefreshInstalledVersionAsync();
 
@@ -1045,18 +927,7 @@ public partial class MainWindow : Window
     private void MultiInstanceCheck_Changed(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
-        var enabled = sender is System.Windows.Controls.CheckBox cb && cb.IsChecked == true;
-        _loading = true;
-        try
-        {
-            MultiInstanceCheck.IsChecked = enabled;
-            MultiInstanceAccountsCheck.IsChecked = enabled;
-        }
-        finally
-        {
-            _loading = false;
-        }
-        _settings.AllowMultipleInstances = enabled;
+        _settings.AllowMultipleInstances = MultiInstanceCheck.IsChecked == true;
         SaveSettingsNow();
         ApplyMultiInstanceSetting(showWarningIfBlocked: true);
     }
@@ -1272,6 +1143,7 @@ public partial class MainWindow : Window
         if (_loading) return;
         _settings.LookupServerLocation = LookupLocationCheck.IsChecked == true;
         SaveSettingsNow();
+        _fillServersPing?.Invoke();
     }
 
     private async void ShowServer_Click(object sender, RoutedEventArgs e)

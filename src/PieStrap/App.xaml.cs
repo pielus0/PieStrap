@@ -7,7 +7,33 @@ namespace PieStrap;
 public partial class App : Application
 {
     private AppSingleInstanceService? _singleInstance;
-    public static void ApplyAppearance(string theme, string accent)
+    private static (string Id, ThemeDesign Design)? _lastDesign;
+
+    /// <summary>Seçili tema dosyasındaki sorunlar; Görünüm sayfasında satırlarıyla gösterilir.</summary>
+    internal static IReadOnlyList<ThemeProblem> ThemeProblems { get; set; } = [];
+
+    /// <summary>Seçili renk teması; tasarımın kendi renkleri üstüne gelmeden önceki hali.</summary>
+    internal static ResourceDictionary BaseColors { get; private set; } = new();
+
+    /// <summary>Şu an uygulanan tasarım.</summary>
+    internal static ThemeDesign Design { get; private set; } = new();
+
+    /// <summary>Önce renk temasını, sonra tasarımı uygular. Bozuk dosyada son çalışan hali korunur.</summary>
+    internal static void ApplyAppearance(PieStrap.Models.AppSettings settings)
+    {
+        BaseColors = new ResourceDictionary();
+        ApplyColors(settings.Theme, settings.AccentColor);
+        foreach (var key in BaseColors.Keys) Current.Resources[key] = BaseColors[key];
+        var id = settings.Design ?? ThemeService.DefaultId;
+        var (design, problems) = ThemeService.Load(id);
+        if (design is not null) _lastDesign = (id, design);
+        design ??= _lastDesign is { } last && last.Id == id ? last.Design : new ThemeDesign();
+        ThemeService.Apply(Current.Resources, design);
+        ThemeProblems = problems;
+        Design = design;
+    }
+
+    private static void ApplyColors(string theme, string accent)
     {
         var (bg, card, subCard, inputBg, border, primary, muted, button, buttonHover, buttonBorder, tabSelected, tabHover, rowHover, rowSelected, rowAlt, tag) = theme switch
         {
@@ -44,7 +70,7 @@ public partial class App : Application
         SetBrush("TextPrimary", primary); SetBrush("TextMuted", muted); SetBrush("AccentBrush", color);
     }
 
-    private static void SetBrush(string key, string hex) { Current.Resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
+    private static void SetBrush(string key, string hex) { BaseColors[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
 
     
 
@@ -76,7 +102,11 @@ public partial class App : Application
         {
             try
             {
-                if (arg == "--register") ProtocolRegistrar.Register(exePath);
+                if (arg == "--register")
+                {
+                    ProtocolRegistrar.Register(exePath);
+                    SetupChoices.Save(e.Args);
+                }
                 else ProtocolRegistrar.Unregister();
                 Shutdown(0);
             }
@@ -115,7 +145,7 @@ public partial class App : Application
         _ = AccountSessions.DeletePendingAsync();
 
         var startupSettings = new SettingsService().Load();
-        ApplyAppearance(startupSettings.Theme, startupSettings.AccentColor);
+        ApplyAppearance(startupSettings);
         var splash = new StartupSplashWindow();
         MainWindow = splash;
         splash.Show();

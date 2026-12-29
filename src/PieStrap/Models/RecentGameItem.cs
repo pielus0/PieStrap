@@ -33,7 +33,7 @@ public sealed class RecentGameItem : INotifyPropertyChanged
                 : age.TotalHours < 24 && played.Date == DateTime.Now.Date ? UiLocalization.Translate("bugün")
                 : played.Date == DateTime.Now.Date.AddDays(-1) ? UiLocalization.Translate("dün")
                 : age.TotalDays < 7 ? UiLocalization.FormatKey("Time_DaysAgo", Math.Max(2, (int)age.TotalDays))
-                : played.ToString("d MMM yyyy");
+                : played.ToString("d MMM yyyy", UiLocalization.Culture);
             return IsPinned ? UiLocalization.FormatKey("Status_PinnedTime", timeText) : timeText;
         }
     }

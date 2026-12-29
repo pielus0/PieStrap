@@ -177,7 +177,7 @@ public sealed class AccountBrowserWindow : Window
                 {
                     _forceRequested = false;
                     _hint.Text = UiLocalization.Translate("Hesap bulunamadı. Bu PieStrap penceresinde Roblox'a giriş yap; normal tarayıcıdaki oturum aktarılmaz. Sonra tekrar dene.") +
-                        "\nTanı: " + detection.Diagnostic;
+                        "\n" + UiLocalization.FormatKey("Account_Details", detection.Diagnostic);
                     _hint.Foreground = System.Windows.Media.Brushes.OrangeRed;
                 }
                 return;

@@ -30,7 +30,7 @@ public partial class BootstrapWindow : Window
             : settingsService.LoadWarningBackupFailed
                 ? UiLocalization.Translate("Ayar dosyası okunamadı. Özgün dosyanın üzerine yazılmadı; yedek oluşturulamadı.")
                 : UiLocalization.FormatKey("Status_SettingsBackupCreated", settingsService.LoadWarningBackupPath ?? string.Empty);
-        App.ApplyAppearance(_settings.Theme, _settings.AccentColor);
+        App.ApplyAppearance(_settings);
         InitializeComponent();
         _uri = uri;
         if (_settingsWarning is not null) { ErrorText.Text = _settingsWarning; ErrorText.Visibility = Visibility.Visible; }

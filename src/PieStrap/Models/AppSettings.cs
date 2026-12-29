@@ -18,6 +18,11 @@ public class AppSettings
 
     public string Theme { get; set; } = "Gece";
     public string AccentColor { get; set; } = "Mor";
+    /// <summary>Hazır tasarımın adı veya "user:" + tema klasörü.</summary>
+    public string Design { get; set; } = "Classic";
+
+    /// <summary>Hareketli arka plan Roblox açıkken de oynasın mı.</summary>
+    public bool WallpaperWhilePlaying { get; set; }
     public string Language { get; set; } = "tr";
 
     /// <summary>İlk açılış karşılama ekranı tamamlandı mı?</summary>

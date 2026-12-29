@@ -4,7 +4,7 @@
         Width="500" Height="164" WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
         ShowActivated="True" WindowStartupLocation="CenterScreen" Topmost="True">
-    <Border Margin="10" Padding="20" Background="{DynamicResource CardBrush}"
+    <Border Margin="10" Padding="20" Background="{DynamicResource CardSolidBrush}"
             BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="22">
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="8" Opacity="0.42" />

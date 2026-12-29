@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -18,6 +19,12 @@ public static class UiLocalization
     private static bool _english;
 
     public static bool IsEnglish => _english;
+
+    /// <summary>Tarih, gün adı ve sayılar Windows'un değil uygulamanın diliyle yazılır.</summary>
+    public static CultureInfo Culture => CultureInfo.GetCultureInfo(_english ? "en-US" : "tr-TR");
+
+    /// <summary>İlk profilin kayıtlı adı hep "Varsayılan"dır; ekranda seçili dilde görünür.</summary>
+    public static string ProfileName(string name) => name == "Varsayılan" ? Translate(name) : name;
 
     public static void SetLanguage(string? language)
     {
@@ -45,7 +52,7 @@ public static class UiLocalization
     {
         if (!Strings.TryGetValue(key, out var text)) return key;
         var template = _english ? text.En : text.Tr;
-        return string.Format(System.Globalization.CultureInfo.CurrentCulture, template, values);
+        return string.Format(Culture, template, values.Select(v => v is string s ? ProfileName(s) : v).ToArray());
     }
 
     public static string ResourceKey(string source) =>
