@@ -2,6 +2,18 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.8.0] - 2026-12-29
+
+### Added
+
+- Anti-AFK: keeps you in the game when you take a break. Every 15 minutes without input it turns the camera slightly and back, then returns to the window you were using. It waits while you are typing or in another full-screen app, stops after 1, 2 or 4 hours, and can be turned off per game. It is off by default; Roblox's rules don't mention it directly and some games forbid it, so use it at your own risk.
+- Auto mute: Roblox goes silent when you switch to another window and its sound comes back when you return. Your music and other apps aren't affected. It is off by default. You'll find it with Anti-AFK on the new While away page.
+- If you save accounts, the launch button on Home shows which account Roblox will open with.
+
+### Changed
+
+- Questions and error messages open in a window that matches your design instead of the old Windows box. Buttons say what they do, in the language you chose for PieStrap.
+
 ## [0.7.2] - 2026-12-29
 
 ### Fixed

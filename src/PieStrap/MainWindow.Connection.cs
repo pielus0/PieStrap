@@ -39,8 +39,8 @@ public partial class MainWindow
         Style? primary, bool warpDnsOnly, Action<bool> saveWarpMode)
     {
         static string T(string key) => UiLocalization.TranslateKey(key);
-        static bool Confirm(string text, string title) => System.Windows.MessageBox.Show(
-            text, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        static bool Confirm(string text, string title, string yes) => MessageBox.Show(
+            text, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, yes) == MessageBoxResult.Yes;
 
         var dpi = new ConnectionCard("GoodbyeDPI", UiLocalization.TranslateKey("Conn_DpiAbout"),
             GoodbyeDpiService.Presets.Select(p => T(p.NameKey)), primary);
@@ -143,7 +143,7 @@ public partial class MainWindow
             var preset = dpi.Options.SelectedIndex;
             if (dpiState == ToolState.NotInstalled)
             {
-                if (Confirm(UiLocalization.TranslateKey("Conn_Confirm"), "GoodbyeDPI"))
+                if (Confirm(UiLocalization.TranslateKey("Conn_Confirm"), "GoodbyeDPI", "Dlg_Install"))
                     await Run(dpi, () => GoodbyeDpiService.InstallAsync(preset, Progress(dpi)));
             }
             else await Run(dpi, () => GoodbyeDpiService.StartAsync(dpiOurs && preset >= 0 && preset != dpiPreset ? preset : null));
@@ -156,7 +156,7 @@ public partial class MainWindow
             if (busy || OtherIsRunning(warp)) return;
             var dnsOnly = warp.Options.SelectedIndex == 1;
             var accept = !await WarpService.IsRegisteredAsync();
-            if (accept && !Confirm(UiLocalization.TranslateKey("Conn_WarpConfirm"), "Cloudflare WARP")) return;
+            if (accept && !Confirm(UiLocalization.TranslateKey("Conn_WarpConfirm"), "Cloudflare WARP", "Dlg_Accept")) return;
             await Run(warp, async () =>
             {
                 if (!WarpService.IsInstalled && !await WarpService.InstallAsync(Progress(warp))) return false;

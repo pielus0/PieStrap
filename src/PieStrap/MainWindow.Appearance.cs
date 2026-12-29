@@ -31,12 +31,14 @@ public partial class MainWindow
     }
 
     private DispatcherTimer? _newYearTimer;
+    private string? _launchMessage;
 
     private void InitNewYear()
     {
         _newYearTimer = new DispatcherTimer();
         _newYearTimer.Tick += (_, _) => RefreshNewYear();
         Closed += (_, _) => _newYearTimer.Stop();
+        Activated += (_, _) => ShowLaunchAccount();
         RefreshNewYear();
         _newYearTimer.Start();
     }
@@ -45,8 +47,8 @@ public partial class MainWindow
     private void RefreshNewYear()
     {
         var message = NewYear.Message(NewYear.Now());
-        if (message is null) LaunchSubtitle.SetResourceReference(W.TextBlock.TextProperty, "UiText_6F2791E2FAFD");
-        else LaunchSubtitle.Text = message;
+        _launchMessage = message;
+        ShowLaunchAccount();
         // Uygulama günlerce açık kalabilir: sıradan günde dakikada bir bakmak yeter.
         _newYearTimer!.Interval = message is null ? TimeSpan.FromMinutes(1) : TimeSpan.FromSeconds(1);
     }

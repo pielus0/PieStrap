@@ -44,6 +44,17 @@ public class AppSettings
     public bool ShowPingOverlay { get; set; }
     public string PingOverlayPosition { get; set; } = "BottomLeft";
 
+    /// <summary>Kullanıcı uzaktayken 15 dakikada bir kamera tuşuna basar. Varsayılan: kapalı.</summary>
+    public bool AntiAfkEnabled { get; set; }
+    /// <summary>Kullanıcı dönmeden en fazla kaç saat oyunda tutulur (1, 2 veya 4).</summary>
+    public int AntiAfkHours { get; set; } = 2;
+    public List<string> AntiAfkOffPlaceIds { get; set; } = new();
+
+    /// <summary>Başka pencereye geçince Roblox'un sesini kapatır. Varsayılan: kapalı.</summary>
+    public bool AutoMuteEnabled { get; set; }
+    /// <summary>PieStrap'in kapattığı bir ses henüz geri açılmadı.</summary>
+    public bool AutoMutePending { get; set; }
+
     public bool ShowSpotifySongToast { get; set; }
     public bool ShowSpotifyOverlay { get; set; }
     public string MusicSourceApp { get; set; } = "Spotify";

@@ -123,6 +123,8 @@ public partial class MainWindow : Window
         BreakReminderIntervalBox.IsEnabled = _settings.BreakReminderEnabled;
         SaveAccountNamesCheck.IsChecked = _settings.SaveAccountNames;
         RefreshAccountProfilesUi();
+        InitAntiAfk();
+        InitAutoMute();
         InitFlagsUi();
         InitModsUi();
         RefreshSessionStatsUi();
@@ -260,7 +262,7 @@ public partial class MainWindow : Window
         var enableSaving = SaveAccountNamesCheck.IsChecked == true;
         if (!enableSaving && _settings.SavedAccountNames.Count > 0 &&
                 MessageBox.Show(this, UiLocalization.Translate("Kaydedilmiş kullanıcı adları ve oturumlar bu cihazdan silinsin mi?"), UiLocalization.Translate("Kayıtlı hesap adları"),
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, "Dlg_Delete") != MessageBoxResult.Yes)
         {
             _loading = true;
             SaveAccountNamesCheck.IsChecked = true;
@@ -284,13 +286,14 @@ public partial class MainWindow : Window
     {
         AccountProfilesPanel.Visibility = _settings.SaveAccountNames ? Visibility.Visible : Visibility.Collapsed;
         BuildAccountCards();
+        ShowLaunchAccount();
         if (PageAccounts.IsSelected) _ = RefreshAvatarsAsync();
     }
 
     private async Task RemoveAccountAsync(string name)
     {
         if (MessageBox.Show(this, UiLocalization.FormatKey("Acc_RemoveAsk", name), UiLocalization.TranslateKey("Nav_Accounts"),
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, "Conn_Remove") != MessageBoxResult.Yes) return;
         _settings.SavedAccountNames.RemoveAll(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase));
         if (string.Equals(_settings.SelectedAccountName, name, StringComparison.OrdinalIgnoreCase)) _settings.SelectedAccountName = null;
         _avatarTried.Remove(name);
@@ -332,6 +335,7 @@ public partial class MainWindow : Window
         UiLocalization.SetLanguage(_settings.Language);
         RefreshLanguageQuickButton();
         BuildAccountCards();
+        ShowAntiAfkStatus();
         BuildConnectionPage();
         RefreshServersPage();
         RefreshNewYear();
@@ -390,7 +394,7 @@ public partial class MainWindow : Window
             ? "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu PieStrap.exe silinecek; kişisel ayarların korunacak."
             : "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.";
         if (MessageBox.Show(this, UiLocalization.Translate(prompt),
-                UiLocalization.Translate("PieStrap'i kaldır"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                UiLocalization.Translate("PieStrap'i kaldır"), MessageBoxButton.YesNo, MessageBoxImage.Warning, "Dlg_Uninstall") != MessageBoxResult.Yes)
             return;
 
         try
@@ -934,7 +938,7 @@ public partial class MainWindow : Window
     {
         if (MessageBox.Show(this,
                 UiLocalization.Translate("Kurulu Roblox istemcisi silinip resmi sunuculardan baştan indirilecek. Ayarların ve FastFlag'lerin korunur.\n\nDevam edilsin mi?"),
-                UiLocalization.Translate("Onar / yeniden kur"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                UiLocalization.Translate("Onar / yeniden kur"), MessageBoxButton.YesNo, MessageBoxImage.Question, "Dlg_Reinstall") != MessageBoxResult.Yes) return;
 
         await _operationGate.WaitAsync();
         _operationCts = new CancellationTokenSource();

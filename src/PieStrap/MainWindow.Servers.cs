@@ -153,9 +153,9 @@ public partial class MainWindow
     {
         try
         {
-            if (System.Windows.MessageBox.Show(this, UiLocalization.TranslateKey("ServerPing_SwitchConfirm"),
+            if (MessageBox.Show(this, UiLocalization.TranslateKey("ServerPing_SwitchConfirm"),
                     UiLocalization.TranslateKey("Servers_Switching"), System.Windows.MessageBoxButton.YesNo,
-                    System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
+                    System.Windows.MessageBoxImage.Question, "Dlg_Switch") != System.Windows.MessageBoxResult.Yes) return;
             var current = _settings.ServerHistory.Where(s => s.PlaceId == placeId).MaxBy(s => s.LastJoinedUtc)?.JobId;
             await LeaveServerAsync(placeId, "ServerPing_Leaving", current);
         }
@@ -177,13 +177,13 @@ public partial class MainWindow
         try
         {
             var title = UiLocalization.TranslateKey("ProfileFps_ApplyNow");
-            if (System.Windows.MessageBox.Show(this, UiLocalization.TranslateKey("ProfileFps_ApplyConfirm"), title,
-                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, UiLocalization.TranslateKey("ProfileFps_ApplyConfirm"), title,
+                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question, "Dlg_Rejoin") != System.Windows.MessageBoxResult.Yes) return;
 
             var processes = Process.GetProcessesByName("RobloxPlayerBeta");
             if (processes.Length > 1)
             {
-                System.Windows.MessageBox.Show(this, UiLocalization.TranslateKey("ProfileFps_ManyClients"), title);
+                MessageBox.Show(this, UiLocalization.TranslateKey("ProfileFps_ManyClients"), title);
                 return;
             }
             var jobId = _settings.ServerHistory.Where(s => s.PlaceId == placeId && !s.Blocked)

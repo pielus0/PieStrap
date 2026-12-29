@@ -6,5 +6,5 @@ global using Clipboard = System.Windows.Clipboard;
 global using Color = System.Windows.Media.Color;
 global using ColorConverter = System.Windows.Media.ColorConverter;
 global using KeyEventArgs = System.Windows.Input.KeyEventArgs;
-global using MessageBox = System.Windows.MessageBox;
+global using MessageBox = PieStrap.AppDialog;
 global using TextBox = System.Windows.Controls.TextBox;

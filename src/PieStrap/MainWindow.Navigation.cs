@@ -34,6 +34,7 @@ public partial class MainWindow
                 new(PageAccounts, "Nav_Accounts", "\uE77B", "alt hesap login giriş")],
             [new(PageFlags, "UiText_AF4A1944ED59", "\uE7C1", "fflag fps profil profile grafik graphics"), new(PageMods, "Nav_Mods", "\uE74C", "ses sound imleç cursor font yazı tipi")],
             [new(PageOverlay, "Nav_Overlay", "\uE7F4", "fps ping gösterge"), new(PageMusic, "Nav_Music", "\uE8D6", "spotify youtube şarkı song"),
+                new(PageAntiAfk, "Nav_AntiAfk", "\uE708", "anti-afk antiafk idle kick atılma hareketsiz uzakta away ses sessiz mute sound audio"),
                 new(PageDiscord, "UiText_053BC65874AD", "\uE8BD", "rich presence rpc")],
             [new(PageStats, "Nav_Stats", "\uE9D2", "süre playtime fps mola break"), new(PageAppearance, "UiText_E1B0AF0C144D", "\uE790", "tema theme renk color duvar kağıdı wallpaper gif video anime"),
                 new(PageConnection, "Conn_Nav", "\uE701", "goodbyedpi warp zapret dpi dns vpn engel"), new(PageSettings, "UiText_80AD54AD05FA", "\uE713", "dil language kaldır uninstall güncelleme update")],
@@ -221,8 +222,10 @@ public partial class MainWindow
         SelectNav(page);
 
         _pageTimer!.IsEnabled = page.Tab == PageServers;
+        if (home) ShowLaunchAccount();
         if (page.Tab == PageServers) RefreshServersPage();
         else if (page.Tab == PageAccounts) _ = RefreshAvatarsAsync();
+        else if (page.Tab == PageAntiAfk) FillAntiAfkGames();
         else if (page.Tab == PageAppearance) RefreshDesigns();
         else if (page.Tab == PageConnection) _ = _refreshConnection?.Invoke();
     }

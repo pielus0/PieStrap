@@ -544,7 +544,7 @@ public partial class MainWindow
     {
         if (FlagProfileBox.SelectedItem is not string name || _settings.FastFlagProfiles.Count <= 1) return;
         if (MessageBox.Show(this, UiLocalization.FormatKey("Prompt_DeleteProfile", name), UiLocalization.Translate("Profili sil"),
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, "Dlg_Delete") != MessageBoxResult.Yes) return;
         RenameProfilePanel.Visibility = Visibility.Collapsed;
         PersistFlags();
         _settings.FastFlagProfiles.Remove(name);
@@ -682,7 +682,7 @@ public partial class MainWindow
     {
         if (_settings.FastFlags.Count == 0) return;
         if (MessageBox.Show(this, UiLocalization.FormatKey("Prompt_DeleteAllFlags", _settings.FastFlags.Count),
-                UiLocalization.Translate("Tümünü sil"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                UiLocalization.Translate("Tümünü sil"), MessageBoxButton.YesNo, MessageBoxImage.Warning, "Dlg_Delete") != MessageBoxResult.Yes) return;
         _settings.FastFlags.Clear();
         GetActiveDisabledFlags().Clear();
         PersistFlags();
@@ -729,7 +729,7 @@ public partial class MainWindow
             var importedDisabled = importedProfile.DisabledFlags.ToHashSet(StringComparer.Ordinal);
             var choice = MessageBox.Show(this,
                 UiLocalization.FormatKey("UiText_ProfileImportPrompt", _settings.ActiveFastFlagProfile),
-                UiLocalization.Translate("Seçili profile içe aktar"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                UiLocalization.Translate("Seçili profile içe aktar"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question, "Dlg_Add", "Dlg_Replace");
             if (choice == MessageBoxResult.Cancel) return;
             if (choice == MessageBoxResult.No)
             {

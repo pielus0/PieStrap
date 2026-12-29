@@ -233,7 +233,13 @@
                 <Button x:Name="LaunchButton" Grid.Row="0" Grid.Column="0" Height="84" Margin="0,0,5,0" Style="{StaticResource PrimaryButton}" Click="Launch_Click">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock x:Name="LaunchButtonText" Text="{DynamicResource UiText_A1C2A81CEFF5}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock x:Name="LaunchSubtitle" Text="{DynamicResource UiText_6F2791E2FAFD}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" Opacity="0.85" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                            <Grid x:Name="LaunchAvatar" Width="20" Height="20" Margin="0,0,7,0" Visibility="Collapsed">
+                                <Ellipse Fill="{DynamicResource AccentTextBrush}" Opacity="0.22" />
+                                <Ellipse RenderOptions.BitmapScalingMode="HighQuality"><Ellipse.Fill><ImageBrush x:Name="LaunchAvatarImage" Stretch="UniformToFill" /></Ellipse.Fill></Ellipse>
+                            </Grid>
+                            <TextBlock x:Name="LaunchSubtitle" Text="{DynamicResource UiText_6F2791E2FAFD}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" Opacity="0.85" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </Button>
                 <Button x:Name="LaunchOptionsButton" Grid.Row="0" Grid.Column="1" Width="46" Height="84" Margin="0,0,10,0"
@@ -1045,6 +1051,45 @@
                                         <ComboBoxItem Tag="BottomLeft" Content="{DynamicResource UiText_F5A57B969150}" />
                                         <ComboBoxItem Tag="BottomRight" Content="{DynamicResource UiText_B4B7CB63BC9B}" />
                                     </ComboBox>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem x:Name="PageAntiAfk">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Text="{DynamicResource Nav_AntiAfk}" Style="{StaticResource PageTitle}" />
+                            <TextBlock Text="{DynamicResource Page_AntiAfk}" Style="{StaticResource PageHint}" />
+                            <Border Style="{StaticResource SettingCard}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Mute_Title}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
+                                    <CheckBox x:Name="AutoMuteCheck" Content="{DynamicResource Mute_Enable}" Checked="AutoMuteCheck_Changed" Unchecked="AutoMuteCheck_Changed" />
+                                    <TextBlock Text="{DynamicResource Mute_How}" Style="{StaticResource CheckHint}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SettingCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Anti-AFK" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
+                                    <CheckBox x:Name="AntiAfkCheck" Content="{DynamicResource Afk_Enable}" Checked="AntiAfkCheck_Changed" Unchecked="AntiAfkCheck_Changed" />
+                                    <TextBlock Text="{DynamicResource Afk_How}" Style="{StaticResource CheckHint}" />
+                                    <StackPanel Orientation="Horizontal" Margin="26,2,0,4">
+                                        <TextBlock Text="{DynamicResource Afk_Limit}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <ComboBox x:Name="AntiAfkHoursBox" Width="130" SelectedValuePath="Tag" SelectionChanged="AntiAfkHours_Changed">
+                                            <ComboBoxItem Tag="1" Content="{DynamicResource Afk_1h}" />
+                                            <ComboBoxItem Tag="2" Content="{DynamicResource Afk_2h}" />
+                                            <ComboBoxItem Tag="4" Content="{DynamicResource Afk_4h}" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <TextBlock x:Name="AntiAfkStatus" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="26,8,0,4" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SettingCard}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Afk_GamesTitle}" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Text="{DynamicResource Afk_GamesHint}" Style="{StaticResource CardHint}" Margin="0,4,0,10" />
+                                    <StackPanel x:Name="AntiAfkGames" />
+                                    <TextBlock x:Name="AntiAfkNoGames" Text="{DynamicResource Afk_NoGames}" Style="{StaticResource CardHint}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>

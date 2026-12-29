@@ -46,6 +46,18 @@
 - Test whether Roblox is reachable from your network and see what kind of error you get.
 - Optionally start [GoodbyeDPI, Cloudflare WARP, SplitWire-Turkey or Zapret](#connection-tools-optional) from the Connection page.
 
+### Step away without worrying
+
+- Roblox goes silent when you switch to another window and gets its sound back when you return. Your music keeps playing.
+- Anti-AFK turns the camera slightly every 15 minutes so a short break doesn't get you removed from the game. You set a limit of 1, 2 or 4 hours and can turn it off per game.
+
+Both are off by default. Anti-AFK only sends a normal key press, but some games forbid it, so use it at your own risk.
+
+### Switch accounts
+
+- Save up to five accounts and open Roblox signed in to the one you pick.
+- The launch button shows which account Roblox will open with.
+
 ### Know how your games run
 
 - Give each game its own FastFlag profile.
@@ -65,7 +77,7 @@
 - Downloads and verifies the official Roblox client, with a shortcut to Roblox Studio.
 - FastFlag settings cards and an advanced editor with JSON import and export.
 - Cursor, death sound, font and content pack mods.
-- Saved accounts, recent games, favorites and desktop shortcuts.
+- Recent games, favorites and desktop shortcuts.
 - Discord Rich Presence, break reminders and a tray menu.
 - Optional multiple clients. Roblox does not officially support this, so use it at your own risk.
 - Search for any setting with Ctrl+F.
@@ -73,7 +85,7 @@
 
 ## Install
 
-1. Run [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe). You need Windows 10 (build 19041) or later, x64.
+1. Run [PieStrap-Setup.exe](https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe). You need Windows 10 (build 19041) or later, x64. The setup isn't code-signed, so Windows may show a warning first.
 2. To verify it, compare `Get-FileHash .\PieStrap-Setup.exe -Algorithm SHA256` with `SHA256SUMS.txt` from the [release](https://github.com/pielus0/PieStrap/releases/latest).
 3. Press **Play**, or launch a game from the Roblox website.
 
@@ -83,7 +95,12 @@
 
 ## Good to know
 
-**Server features** need PieStrap running with activity tracking on. Roblox can still place you on a blocked server; PieStrap switches after you connect, at most 3 times in 2 minutes. It does not switch with several clients open, and Roblox may ignore the requested server. Region filtering also needs server location lookup. History resets when PieStrap starts, but blocked servers are kept.
+### Server features
+
+- PieStrap has to be running with activity tracking on. Region filtering also needs server location lookup.
+- Roblox can still place you on a blocked server. PieStrap switches after you connect, at most 3 times in 2 minutes, and Roblox may ignore the server it asks for.
+- PieStrap does not switch servers while several clients are open.
+- Server history resets when PieStrap starts. Blocked servers are kept.
 
 ### Connection tools (optional)
 
@@ -110,6 +127,7 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 
 - At startup it asks GitHub whether a newer version exists.
 - Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. To open the app with that account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to Roblox. The ticket is not saved.
+- If you save accounts, PieStrap reads the username from the Roblox app's local settings file to show which account the launch button opens. PieStrap doesn't send it anywhere for this.
 - Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings.
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
 - Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.
@@ -132,5 +150,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, and report security issues
 ## License
 
 PieStrap is licensed under [GPL-3.0-only](LICENSE). The bundled PresentMon keeps its [MIT license](src/PieStrap/Assets/PresentMon/LICENSE.txt) and Intel copyright notice. Roblox and its logos belong to their owners.
-
-Built with help from Claude.

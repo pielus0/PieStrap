@@ -135,6 +135,8 @@ public partial class MainWindow
     {
         _livePollTimer.Stop();
         _spotifyPollTimer.Stop();
+        _afkTimer.Stop();
+        StopAutoMute();
         FinishServerPing();
         ClosePingOverlay();
         CloseSpotifyOverlay();
@@ -714,7 +716,7 @@ public partial class MainWindow
             UiLocalization.Translate("Roblox Player ve başlatıcı işlemleri zorla kapatılacak. Devam eden oyundaki ilerlemen kaybolabilir. Devam edilsin mi?"),
             UiLocalization.Translate("Roblox'u tamamen kapat"),
             MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
+            MessageBoxImage.Warning, "Dlg_CloseRoblox");
         if (answer != MessageBoxResult.Yes) return;
 
         foreach (var process in Process.GetProcessesByName("RobloxPlayerBeta"))

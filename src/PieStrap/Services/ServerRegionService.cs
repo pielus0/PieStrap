@@ -119,6 +119,34 @@ public static partial class ServerRegionService
         return result;
     }
 
+    /// <summary>Açık istemcilerden biri şu an bir oyunun içinde mi: son katılımdan sonra ana ekrana dönülmemişse evet.</summary>
+    public static bool IsInGame(DateTime minLogLastWriteUtc)
+    {
+        foreach (var file in PlayerLogs().TakeWhile(f => f.LastWriteTimeUtc >= minLogLastWriteUtc))
+        {
+            try
+            {
+                using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var reader = new StreamReader(stream);
+                if (EndsInGame(reader)) return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; } // okunamıyorsa oyunda sayılır
+        }
+        return false;
+    }
+
+    internal static bool EndsInGame(TextReader log)
+    {
+        var inGame = false;
+        while (log.ReadLine() is { } line)
+        {
+            if (line.Length > 4000) continue;
+            if (line.Contains("! Joining game", StringComparison.Ordinal)) inGame = true;
+            else if (line.Contains("] returnToLuaApp:", StringComparison.Ordinal)) inGame = false;
+        }
+        return inGame;
+    }
+
     private static IEnumerable<FileInfo> PlayerLogs() => !Directory.Exists(AppPaths.RobloxLogsDir)
         ? Array.Empty<FileInfo>()
         : new DirectoryInfo(AppPaths.RobloxLogsDir).GetFiles("*_Player_*.log").OrderByDescending(f => f.LastWriteTimeUtc);
