@@ -37,10 +37,18 @@ internal sealed class AutoMuter(bool pending)
         }
     }
 
+    /// <summary>Windows ses karıştırıcısında yeri olan işlemler.</summary>
+    internal static HashSet<int> ProcessesWithSound()
+    {
+        var sessions = FindSessions(null);
+        foreach (var volume in sessions.Values.SelectMany(v => v)) Marshal.ReleaseComObject(volume);
+        return sessions.Keys.ToHashSet();
+    }
+
     private static bool IsMuted(ISimpleAudioVolume volume) => volume.GetMute(out var muted) == 0 && muted;
 
     /// <summary>Roblox varsayılan dışındaki bir hoparlöre de çalabilir; bütün etkin çıkışlara bakılır.</summary>
-    private static Dictionary<int, List<ISimpleAudioVolume>> FindSessions(HashSet<int> processes)
+    private static Dictionary<int, List<ISimpleAudioVolume>> FindSessions(HashSet<int>? processes)
     {
         var found = new Dictionary<int, List<ISimpleAudioVolume>>();
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
@@ -62,7 +70,7 @@ internal sealed class AutoMuter(bool pending)
                     {
                         if (list.GetSession(s, out var session) != 0) continue;
                         if (session is IAudioSessionControl2 control && control.GetProcessId(out var process) == 0 &&
-                            processes.Contains((int)process) && session is ISimpleAudioVolume volume)
+                            (processes is null || processes.Contains((int)process)) && session is ISimpleAudioVolume volume)
                         {
                             if (!found.TryGetValue((int)process, out var volumes)) found[(int)process] = volumes = new();
                             volumes.Add(volume);

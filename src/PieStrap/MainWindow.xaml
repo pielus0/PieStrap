@@ -1161,6 +1161,23 @@
                                                         ValueChanged="ClipVolume_Changed" AutomationProperties.Name="{DynamicResource Clips_GameVolume}" />
                                                 <TextBlock x:Name="ClipGameVolumeText" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" />
                                             </Grid>
+                                            <StackPanel Margin="0,4,0,12">
+                                                <DockPanel Margin="0,0,0,10">
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource TileButton}" Padding="12,6" Content="{DynamicResource Clips_AppsRefresh}" Click="ClipAppsRefresh_Click" VerticalAlignment="Top" />
+                                                    <StackPanel Margin="0,0,16,0">
+                                                        <TextBlock Text="{DynamicResource Clips_Apps}" />
+                                                        <TextBlock x:Name="ClipAppsHint" Style="{StaticResource CardHint}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <WrapPanel x:Name="ClipAppList" />
+                                                <Grid x:Name="ClipAppsVolumeRow" Margin="0,4,0,0" Visibility="Collapsed">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition /><ColumnDefinition Width="54" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{DynamicResource Clips_AppsVolume}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                    <Slider x:Name="ClipAppsVolume" Grid.Column="1" Minimum="0" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="20" Value="100" VerticalAlignment="Center"
+                                                            ValueChanged="ClipVolume_Changed" AutomationProperties.Name="{DynamicResource Clips_AppsVolume}" />
+                                                    <TextBlock x:Name="ClipAppsVolumeText" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </StackPanel>
                                             <CheckBox x:Name="ClipMicCheck" Content="{DynamicResource Clips_Mic}" Checked="ClipOption_Changed" Unchecked="ClipOption_Changed" />
                                             <StackPanel x:Name="ClipMicPanel" Margin="0,8,0,0" Visibility="Collapsed">
                                                 <Grid Margin="0,0,0,12">

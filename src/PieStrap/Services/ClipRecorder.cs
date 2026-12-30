@@ -39,6 +39,7 @@ internal sealed unsafe class ClipRecorder : IDisposable
     private GraphicsCaptureItem? _item;
     private Windows.Graphics.SizeInt32 _size;
     private ClipAudio? _gameSound, _microphone;
+    private readonly Dictionary<int, ClipAudio> _apps = new();
     private long _nextFrame, _resizedAt;
     private int _surface;
     private bool _started;
@@ -66,8 +67,8 @@ internal sealed unsafe class ClipRecorder : IDisposable
         try
         {
             Start();
-            _gameSound = new ClipAudio(processId, s => _buffer.Add(s, 0));
-            if (microphone) _microphone = new ClipAudio(null, s => _buffer.Add(s, 1), microphoneId);
+            _gameSound = new ClipAudio(processId, s => _buffer.Add(s, ClipBuffer.Game));
+            if (microphone) _microphone = new ClipAudio(null, s => _buffer.Add(s, ClipBuffer.Microphone), microphoneId);
         }
         catch { Dispose(); throw; }
     }
@@ -331,9 +332,9 @@ internal sealed unsafe class ClipRecorder : IDisposable
 
     /// <summary>Bellekteki son saniyeleri MP4 olarak yazar. Görüntü yeniden kodlanmaz, bu yüzden kısa sürer.</summary>
     /// <returns>Klibin süresi; henüz kaydedilecek bir şey yoksa null.</returns>
-    public TimeSpan? Save(string file, double gameVolume = 1, double microphoneVolume = 1)
+    public TimeSpan? Save(string file, double gameVolume = 1, double microphoneVolume = 1, double appVolume = 1)
     {
-        var (frames, sound) = _buffer.Snapshot(gameVolume, microphoneVolume);
+        var (frames, sound) = _buffer.Snapshot(gameVolume, microphoneVolume, appVolume);
         if (frames.Count == 0) return null;
         var partial = Path.ChangeExtension(file, ".part.mp4");
         try
@@ -416,6 +417,18 @@ internal sealed unsafe class ClipRecorder : IDisposable
         writer.WriteSample(stream, sample);
     }
 
+    /// <summary>Dinlenen uygulamaları günceller; kaydı baştan başlatmaz. <see cref="Dispose"/> ile aynı anda çağrılmamalı.</summary>
+    public void SetApps(IReadOnlySet<int> processes)
+    {
+        foreach (var id in _apps.Keys.Where(id => !processes.Contains(id)).ToList())
+        {
+            _apps[id].Dispose();
+            _apps.Remove(id);
+        }
+        foreach (var id in processes)
+            if (!_apps.ContainsKey(id)) _apps[id] = new ClipAudio(id, s => _buffer.Add(s, id));
+    }
+
     /// <summary><see cref="Save"/> sürerken çağrılmamalı.</summary>
     public void Dispose()
     {
@@ -426,6 +439,8 @@ internal sealed unsafe class ClipRecorder : IDisposable
         }
         _gameSound?.Dispose();
         _microphone?.Dispose();
+        foreach (var app in _apps.Values) app.Dispose();
+        _apps.Clear();
         _session?.Dispose();
         _pool?.Dispose();
         _activate?.ShutdownObject(); // bekleyen kodlayıcı iş parçacığını da uyandırır

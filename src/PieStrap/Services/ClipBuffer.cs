@@ -14,7 +14,10 @@ internal sealed class ClipBuffer(TimeSpan length)
 
     private readonly object _gate = new();
     private readonly Queue<ClipFrame> _frames = new();
-    private readonly Queue<ClipSound>[] _sounds = [new(), new()];
+    private readonly Dictionary<int, Queue<ClipSound>> _sounds = new();
+
+    /// <summary>Ses izleri; bunların dışındaki numaralar seçilen uygulamaların işlem kimlikleridir.</summary>
+    public const int Game = 0, Microphone = 1;
 
     public void Add(ClipFrame frame)
     {
@@ -27,26 +30,31 @@ internal sealed class ClipBuffer(TimeSpan length)
         }
     }
 
-    /// <param name="track">0: oyun, 1: mikrofon.</param>
     public void Add(ClipSound sound, int track)
     {
         lock (_gate)
         {
-            var queue = _sounds[track];
+            if (!_sounds.TryGetValue(track, out var queue)) _sounds[track] = queue = new();
             queue.Enqueue(sound);
-            while (sound.Time - queue.Peek().Time > length.Ticks + 4 * Second) queue.Dequeue();
+            // Kapanan uygulamanın sesi de zamanı geçince atılır.
+            foreach (var (id, old) in _sounds)
+            {
+                while (old.Count > 0 && sound.Time - old.Peek().Time > length.Ticks + 4 * Second) old.Dequeue();
+                if (old.Count == 0) _sounds.Remove(id);
+            }
         }
     }
 
     /// <summary>Anahtar kareyle başlayan görüntüyü ve ona denk gelen, karıştırılmış sesi verir.</summary>
     /// <param name="gameVolume">1 sesi olduğu gibi bırakır.</param>
-    public (IReadOnlyList<ClipFrame> Frames, short[]? Sound) Snapshot(double gameVolume = 1, double microphoneVolume = 1)
+    public (IReadOnlyList<ClipFrame> Frames, short[]? Sound) Snapshot(double gameVolume = 1, double microphoneVolume = 1, double appVolume = 1)
     {
         lock (_gate)
         {
             var frames = _frames.SkipWhile(f => !f.Key).ToList();
             if (frames.Count < 2) return ([], null);
-            return (frames, _sounds.All(s => s.Count == 0) ? null : Mix(_sounds, frames[0].Time, frames[^1].Time, gameVolume, microphoneVolume));
+            return (frames, _sounds.Count == 0 ? null : Mix(_sounds.Values, frames[0].Time, frames[^1].Time,
+                _sounds.Keys.Select(id => id switch { Game => gameVolume, Microphone => microphoneVolume, _ => appVolume }).ToArray()));
         }
     }
 

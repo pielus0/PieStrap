@@ -72,6 +72,9 @@ public class AppSettings
     /// <summary>Klipteki ses düzeyleri, yüzde (0-200).</summary>
     public int ClipMicrophoneVolume { get; set; } = 100;
     public int ClipGameVolume { get; set; } = 100;
+    public int ClipAppsVolume { get; set; } = 100;
+    /// <summary>Sesi klibe eklenen öteki uygulamaların program adları, ör. "Discord".</summary>
+    public List<string> ClipApps { get; set; } = new();
     public string ClipHotkey { get; set; } = "Ctrl+F8";
 
     public bool ShowSpotifySongToast { get; set; }

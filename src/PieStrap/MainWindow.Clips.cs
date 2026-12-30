@@ -58,7 +58,7 @@ public partial class MainWindow
                          windows.FirstOrDefault(w => w.ProcessId == _clip?.ProcessId) ?? windows.FirstOrDefault();
             if (_clip is { } current)
             {
-                if (target is not null && target.Handle == current.Window && !current.NeedsRestart) { ShowClipState(); return; }
+                if (target is not null && target.Handle == current.Window && !current.NeedsRestart) { await UpdateClipAppsAsync(current); ShowClipState(); return; }
                 _clip = null;
                 ReleaseClipHotkey();
                 await Task.Run(current.Dispose);
@@ -70,6 +70,8 @@ public partial class MainWindow
                 {
                     _clip = await Task.Run(() => new ClipRecorder(target.Handle, target.ProcessId, fps, length, microphone, microphoneId));
                     _clipUnsupported = false;
+                    _clipAppsUtc = default;
+                    await UpdateClipAppsAsync(_clip);
                     if (!_clipPickingKey) RegisterClipHotkey();
                 }
                 catch (Exception ex)
@@ -131,8 +133,8 @@ public partial class MainWindow
             if (_clip is not { } recorder) return;
             var game = _activePlaceId is null ? null : _lastResolvedGameTitle;
             var file = ClipLibrary.NewFile(ClipLibrary.Folder, game, DateTime.Now);
-            var (gameVolume, microphoneVolume) = (_settings.ClipGameVolume / 100d, _settings.ClipMicrophoneVolume / 100d);
-            var length = await Task.Run(() => { Directory.CreateDirectory(ClipLibrary.Folder); return recorder.Save(file, gameVolume, microphoneVolume); });
+            var (gameVolume, microphoneVolume, appVolume) = (_settings.ClipGameVolume / 100d, _settings.ClipMicrophoneVolume / 100d, _settings.ClipAppsVolume / 100d);
+            var length = await Task.Run(() => { Directory.CreateDirectory(ClipLibrary.Folder); return recorder.Save(file, gameVolume, microphoneVolume, appVolume); });
             if (length is not { } saved) return;
             // Oyun tam ekranken bildirim görünmeyebilir; ses her zaman duyulur ve klibe girmez.
             ClipChime.PlaySaved();

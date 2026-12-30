@@ -176,6 +176,51 @@ public class ClipTests
         }
     }
 
+    private static readonly RunningProcess[] Running =
+    [
+        new(10, 0, "explorer"), new(20, 10, "Discord"), new(21, 20, "Discord"), new(22, 20, "Discord"),
+        new(30, 10, "firefox"), new(40, 30, "PieStrap"), new(50, 40, "RobloxPlayerBeta"), new(60, 10, "Spotify"),
+    ];
+
+    [Fact]
+    public void Only_chosen_apps_that_make_sound_are_recorded()
+    {
+        var (processes, blocked) = ClipApps.Choose(["discord", "RobloxPlayerBeta"], Running, new HashSet<int> { 21, 50, 60 }, 50);
+        Assert.Equal([21], processes);
+        Assert.Empty(blocked);
+        Assert.Empty(ClipApps.Choose([], Running, new HashSet<int> { 21, 60 }, 50).Processes);
+    }
+
+    [Fact]
+    public void App_is_not_recorded_twice_through_its_own_child() =>
+        Assert.Equal([20], ClipApps.Choose(["Discord"], Running, new HashSet<int> { 20, 21, 22 }, 50).Processes);
+
+    [Fact]
+    public void App_that_opened_Roblox_is_left_out_and_reported()
+    {
+        var (processes, blocked) = ClipApps.Choose(["firefox", "Spotify"], Running, new HashSet<int> { 30, 60 }, 50);
+        Assert.Equal([60], processes);
+        Assert.Equal(["firefox"], blocked);
+    }
+
+    [Fact]
+    public void Parent_loop_does_not_hang() =>
+        Assert.NotNull(ClipApps.Choose(["a"], [new(1, 2, "a"), new(2, 1, "a")], new HashSet<int> { 1, 2 }, 9).Processes);
+
+    [Fact]
+    public void Apps_have_their_own_volume_and_old_sound_is_dropped()
+    {
+        var buffer = Filled(3, 30);
+        var part = Enumerable.Repeat((short)100, 9600).ToArray();
+        buffer.Add(new ClipSound(part, 0), 1234);
+        buffer.Add(new ClipSound(part, Second), ClipBuffer.Game);
+        var sound = buffer.Snapshot(1, 1, 2).Sound!;
+        Assert.Equal(200, sound[0]);
+        Assert.Equal(100, sound[96000]);
+        buffer.Add(new ClipSound(part, 60 * Second), ClipBuffer.Game);
+        Assert.Equal(0, buffer.Snapshot(1, 1, 2).Sound![0]);
+    }
+
     [Fact]
     public void Library_names_and_lists_clips()
     {

@@ -2,6 +2,12 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.1] - 2026-12-30
+
+### Added
+
+- Clips can include sound from other apps, such as your friends on Discord. Pick the apps on the Clips page and set how loud they are. Only Roblox is recorded unless you pick something.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added

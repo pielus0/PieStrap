@@ -231,7 +231,7 @@ public partial class MainWindow
         if (page.Tab == PageServers) { RefreshServersPage(); _ = LookUpFinderCountriesAsync(); }
         else if (page.Tab == PageAccounts) _ = RefreshAvatarsAsync();
         else if (page.Tab == PageAntiAfk) FillAntiAfkGames();
-        else if (page.Tab == PageClips) { RefreshClips(); _ = FillMicrophonesAsync(); }
+        else if (page.Tab == PageClips) { RefreshClips(); _ = FillMicrophonesAsync(); _ = FillClipAppsAsync(); }
         else if (page.Tab == PageAppearance) RefreshDesigns();
         else if (page.Tab == PageConnection) _ = _refreshConnection?.Invoke();
         UpdateMicMeter();

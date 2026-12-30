@@ -1,6 +1,9 @@
 <p align="center">
   <img src="src/PieStrap/Assets/PieStrap-Logo.svg" alt="PieStrap app icon" width="128">
 </p>
+<p align="center">
+  <img src="assets/screenshots/logos.png" alt="The PieStrap logo in the Soft, Terminal, Dock, Glass, Karasu, Torii, Sakura, New Year and Puzzle designs" width="440">
+</p>
 
 <h1 align="center">PieStrap</h1>
 
@@ -13,9 +16,9 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/demo.gif" alt="PieStrap switching between designs, searching for a setting and comparing ping per country" width="80%">
+  <img src="assets/screenshots/demo.gif" alt="PieStrap switching between designs, showing saved clips, searching for a setting and comparing ping per country" width="80%">
 </p>
-<p align="center"><sub>Switch designs, press Ctrl+F to find a setting, see your closest region. All images show sample data.</sub></p>
+<p align="center"><sub>Switch designs, save clips, press Ctrl+F to find a setting, see your closest region. All images show sample data.</sub></p>
 
 ## Why PieStrap
 
@@ -51,6 +54,7 @@
 ### Save the good moments
 
 - Press a shortcut after something good happens and the last 15, 30 or 60 seconds are saved as a video with Roblox's sound.
+- Add your friends on Discord or any other app to the sound, and set how loud each part is.
 - Add your microphone if you want, and test it and set its volume before you play.
 - Watch and delete your clips inside PieStrap.
 
@@ -143,7 +147,7 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
 - Showing a server's country before you join is off by default. When on, PieStrap asks Roblox for the server's address through your saved account's session, using a request Roblox doesn't document and identifying it as the Roblox app, then looks up the address on ipinfo.io. Requests are spaced out, but Roblox could still limit an account that uses it a lot.
 - Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.
-- Clips record only the Roblox window and its sound, plus your microphone if you turn it on. The last seconds stay in memory until you press the shortcut, then the clip is saved in `Videos\PieStrap`. Clips are not uploaded anywhere.
+- Clips record only the Roblox window and its sound, plus the apps you pick and your microphone if you turn it on. The last seconds stay in memory until you press the shortcut, then the clip is saved in `Videos\PieStrap`. Clips are not uploaded anywhere.
 - FPS is read from Windows frame events through the bundled PresentMon.
 - Settings, history and logs stay in `%LOCALAPPDATA%\PieStrap`.
 - Diagnostic ZIPs are saved in `Documents\PieStrap Reports`. A Roblox log is included only if you select it, and may contain a user ID or server IP.

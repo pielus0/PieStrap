@@ -28,6 +28,9 @@ public partial class MainWindow
     {
         _settings.ClipGameVolume = Math.Clamp(_settings.ClipGameVolume, 0, 200);
         _settings.ClipMicrophoneVolume = Math.Clamp(_settings.ClipMicrophoneVolume, 0, 200);
+        _settings.ClipAppsVolume = Math.Clamp(_settings.ClipAppsVolume, 0, 200);
+        _settings.ClipApps ??= new();
+        ClipAppsVolume.Value = _settings.ClipAppsVolume;
         ClipGameVolume.Value = _settings.ClipGameVolume;
         ClipMicVolume.Value = _settings.ClipMicrophoneVolume;
         ShowClipVolumes();
@@ -69,6 +72,71 @@ public partial class MainWindow
         _ = RestartClipsAsync();
     }
 
+    // ---------- Öteki uygulamalar ----------
+
+    private DateTime _clipAppsUtc;
+    private string _clipAppsBlocked = "";
+
+    /// <summary>Seçilen uygulama sonradan açılırsa veya ses çıkarmaya başlarsa birkaç saniye içinde kayda katılır.</summary>
+    private async Task UpdateClipAppsAsync(ClipRecorder recorder)
+    {
+        var names = _settings.ClipApps.ToArray();
+        if (DateTime.UtcNow - _clipAppsUtc < TimeSpan.FromSeconds(2)) return;
+        _clipAppsUtc = DateTime.UtcNow;
+        try
+        {
+            var blocked = await Task.Run(() =>
+            {
+                var (processes, stuck) = names.Length == 0 ? (new HashSet<int>(), new List<string>())
+                    : ClipApps.Choose(names, ClipApps.Running(), AutoMuter.ProcessesWithSound(), recorder.ProcessId);
+                recorder.SetApps(processes);
+                return string.Join(", ", stuck.Distinct());
+            });
+            if (blocked == _clipAppsBlocked) return;
+            _clipAppsBlocked = blocked;
+            ShowClipAppsHint();
+        }
+        catch (Exception ex) { AppLog.Write("Klip için uygulama sesleri güncellenemedi.", ex); }
+    }
+
+    private async Task FillClipAppsAsync()
+    {
+        var selected = _settings.ClipApps.ToArray();
+        List<ClipApp> apps;
+        try { apps = await Task.Run(() => ClipApps.List(selected)); }
+        catch (Exception ex) { AppLog.Write("Açık uygulamalar listelenemedi.", ex); apps = new(); }
+        ClipAppList.Children.Clear();
+        foreach (var app in apps)
+        {
+            var row = new W.StackPanel { Orientation = W.Orientation.Horizontal };
+            if (app.Icon is not null) row.Children.Add(new W.Image { Source = app.Icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 8, 0) });
+            row.Children.Add(new W.TextBlock { Text = app.Title, MaxWidth = 160, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            var box = new W.CheckBox
+            {
+                Content = row, Width = 232, Margin = new Thickness(0, 0, 0, 8), ToolTip = app.Title,
+                IsChecked = _settings.ClipApps.Contains(app.Name, StringComparer.OrdinalIgnoreCase),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(box, app.Title);
+            box.Click += (_, _) =>
+            {
+                _settings.ClipApps.RemoveAll(n => n.Equals(app.Name, StringComparison.OrdinalIgnoreCase));
+                if (box.IsChecked == true) _settings.ClipApps.Add(app.Name);
+                SaveSettingsNow();
+                _clipAppsUtc = default;
+                ShowClipVolumes();
+                ShowClipAppsHint();
+            };
+            ClipAppList.Children.Add(box);
+        }
+        ShowClipAppsHint();
+    }
+
+    private void ShowClipAppsHint() => ClipAppsHint.Text = _settings.ClipApps.Count > 0 && _clipAppsBlocked.Length > 0
+        ? UiLocalization.FormatKey("Clips_AppsBlocked", _clipAppsBlocked)
+        : UiLocalization.TranslateKey(_settings.ClipApps.Count == 0 ? "Clips_AppsNone" : "Clips_AppsChosen");
+
+    private void ClipAppsRefresh_Click(object sender, RoutedEventArgs e) => _ = FillClipAppsAsync();
+
     // ---------- Ses düzeyi ----------
 
     /// <summary>Düzeyler klip kaydedilirken uygulanır; kaydı baştan başlatmak gerekmez.</summary>
@@ -77,6 +145,7 @@ public partial class MainWindow
         if (_loading) return;
         _settings.ClipGameVolume = (int)ClipGameVolume.Value;
         _settings.ClipMicrophoneVolume = (int)ClipMicVolume.Value;
+        _settings.ClipAppsVolume = (int)ClipAppsVolume.Value;
         ShowClipVolumes();
         _clipVolumeSave.Stop();
         _clipVolumeSave.Start();
@@ -84,6 +153,8 @@ public partial class MainWindow
 
     private void ShowClipVolumes()
     {
+        ClipAppsVolumeRow.Visibility = _settings.ClipApps.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ClipAppsVolumeText.Text = UiLocalization.FormatKey("Clips_Percent", _settings.ClipAppsVolume);
         ClipGameVolumeText.Text = UiLocalization.FormatKey("Clips_Percent", _settings.ClipGameVolume);
         ClipMicVolumeText.Text = UiLocalization.FormatKey("Clips_Percent", _settings.ClipMicrophoneVolume);
     }
