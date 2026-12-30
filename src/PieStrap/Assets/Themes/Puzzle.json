@@ -10,15 +10,23 @@
   // Scales the space inside cards and buttons. 0.6 (tight) to 1.6 (airy).
   "spacing": 1.05,
 
+  // The logo in PieStrap's windows: "classic", "soft", "terminal", "dock", "glass", "karasu", "torii", "sakura", "newyear" or "puzzle".
+  "logo": "puzzle",
+
   // radius: 0 (sharp) to 32 (round). border: 0 (none) to 4. opacity: 0.2 to 1.
   "card":   { "radius": 0, "border": 3, "opacity": 0.94 },
-  // pieces: true breaks the end of the launch button into puzzle pieces. Point at it to put them back.
-  "button": { "radius": 3, "border": 2, "pieces": true },
+  "button": { "radius": 3, "border": 2 },
   "input":  { "radius": 0, "border": 2 },
 
   // position: "left", "right", "top" or "bottom". labels: false shows only icons.
   // floating: true lifts the menu off the window edge.
   "menu": { "position": "top", "labels": true, "floating": true },
+
+  // The launch button on the home page. effect: "none", "puzzle", "shine", "glow", "petals", "snow" or "stars".
+  // strength: 0.2 to 2. speed: 0.2 to 3. text: your own words, or "" for "Launch Roblox". textSize: 12 to 30. height: 64 to 140.
+  // image: a picture, GIF or video in this folder. dim: 0 to 1 covers it with the button's color. account: false hides the line below the text.
+  // Add "radius": 0 to 70 to give it its own corners, and "launch" and "launchText" under colors to give it its own colors.
+  "launch": { "effect": "puzzle", "strength": 1, "speed": 1, "text": "", "textSize": 20, "height": 84, "image": "", "dim": 0.35, "account": true },
 
   // image: a picture, GIF or video (.mp4) in the same folder as this file, for example "wallpaper.mp4".
   // scene: a moving background drawn by PieStrap: "karasu", "torii", "sakura", "rain", "newyear" or "puzzle". An image replaces it.

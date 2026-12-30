@@ -92,7 +92,7 @@ public sealed class ShareTests : IDisposable
 
     private static AppSettings Mine() => new()
     {
-        SaveAccountNames = true, SavedAccountNames = new() { "SecretUser" }, SelectedAccountName = "SecretUser", LastRobloxAccount = "SecretUser",
+        SaveAccountNames = true, SavedAccountNames = new() { "SecretUser" }, SelectedAccountName = "SecretUser", GameAccounts = new() { ["1818"] = "SecretUser" }, LastRobloxAccount = "SecretUser",
         InstallDir = @"D:\Games", ShowCountryBeforeJoin = true, Design = "user:Night", FavoritePlaceIds = new() { "1", "2" }, TotalTrackedSeconds = 77,
         FastFlagProfiles = new() { ["Varsayılan"] = new() { ["FFlagX"] = true } },
         ServerHistory = new() { new() { JobId = "keep", Blocked = true }, new() { JobId = "drop" } },

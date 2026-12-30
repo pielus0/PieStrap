@@ -31,7 +31,7 @@ internal sealed class SetupDesign
     public double CardBorder => Number("card", "border");
     public double CardOpacity => Number("card", "opacity");
     public double ButtonRadius => Number("button", "radius");
-    public bool LaunchPieces => Section("button").TryGetValue("pieces", out var on) && (bool)on;
+    public bool LaunchPieces => (string)Section("launch")["effect"] == "puzzle";
     public string MenuPosition => (string)Section("menu")["position"];
     public bool MenuLabels => (bool)Section("menu")["labels"];
     public bool MenuFloating => (bool)Section("menu")["floating"];
@@ -74,6 +74,7 @@ internal sealed class SetupDesign
         resources["MutedText"] = Brush("textMuted");
         resources["Accent"] = Brush("accent");
         resources["AccentText"] = Brush("accentText");
+        resources["LogoImage"] = PieStrap.Scenes.Logo.Image((string)_values["logo"], Color("accent"));
         resources["CardCorner"] = new CornerRadius(Math.Min(CardRadius, 18));
         resources["ButtonCorner"] = new CornerRadius(Math.Min(ButtonRadius, 18));
         resources["UiFont"] = new FontFamily(Font + ", Segoe UI");

@@ -131,9 +131,20 @@ public class FastFlagService
     public Dictionary<string, object> Normalize(IDictionary<string, object> flags)
     {
         var result = new Dictionary<string, object>();
-        foreach (var (key, value) in flags) result[key] = NormalizeValue(value);
+        foreach (var (key, value) in flags) result[key] = Typed(key, NormalizeValue(value));
         return result;
     }
+
+    /// <summary>Başka başlatıcıların dosyalarında değerler yazıdır ("True", "0"). Çevrilmezse ayar kartları onları kapalı gösterir.</summary>
+    private static object Typed(string name, object value)
+    {
+        if (value is not string text) return value;
+        var kind = name.TrimStart('D', 'S');
+        var parsed = ParseValue(text);
+        return kind.StartsWith("FFlag", StringComparison.Ordinal) && parsed is bool ||
+               (kind.StartsWith("FInt", StringComparison.Ordinal) || kind.StartsWith("FLog", StringComparison.Ordinal)) && parsed is long ? parsed : value;
+    }
+
 
     private static object NormalizeValue(object value)
     {
@@ -375,14 +386,14 @@ public class FastFlagService
         var result = new Dictionary<string, object>();
         foreach (var prop in root.EnumerateObject())
         {
-            result[prop.Name] = prop.Value.ValueKind switch
+            result[prop.Name] = Typed(prop.Name, prop.Value.ValueKind switch
             {
                 JsonValueKind.True => true,
                 JsonValueKind.False => false,
                 JsonValueKind.Number when prop.Value.TryGetInt64(out var l) => l,
                 JsonValueKind.Number => prop.Value.GetDouble(),
                 _ => prop.Value.ToString()
-            };
+            });
         }
         return result;
     }
@@ -445,6 +456,8 @@ public class FastFlagService
             settings.DisabledFastFlagProfiles ??= new();
             if (settings.DisabledFastFlagProfiles.Remove(oldName, out var disabled))
                 settings.DisabledFastFlagProfiles[trimmed] = disabled;
+            if (settings.FlagsBeforePreset?.Remove(oldName, out var before) == true)
+                settings.FlagsBeforePreset[trimmed] = before;
             if (string.Equals(settings.ActiveFastFlagProfile, oldName, StringComparison.Ordinal))
                 settings.ActiveFastFlagProfile = trimmed;
             settings.GameFastFlagProfiles ??= new();
@@ -553,6 +566,19 @@ public class FastFlagService
             : new Dictionary<string, object>(StringComparer.Ordinal);
         var disabled = settings.DisabledFastFlagProfiles.GetValueOrDefault(profileName, new()).ToHashSet(StringComparer.Ordinal);
 
+        // Önceki paketten kalan değerler yenisine karışmasın: onların yerine kullanıcının kendi değerleri gelir.
+        if (AppliedPreset(settings, profileName) is { } last && settings.FlagsBeforePreset?.GetValueOrDefault(profileName) is { } own)
+        {
+            var ownFlags = Normalize(own.Flags ?? new());
+            foreach (var key in last.Id == "roblox-defaults" ? last.Flags.Keys.Union(ownFlags.Keys) : last.Flags.Keys)
+            {
+                disabled.Remove(key);
+                if (!ownFlags.TryGetValue(key, out var value)) { target.Remove(key); continue; }
+                target[key] = value;
+                if (own.Disabled?.Contains(key) == true) disabled.Add(key);
+            }
+        }
+
         if (string.Equals(preset.Id, "roblox-defaults", StringComparison.OrdinalIgnoreCase))
         {
             target.Clear();
@@ -565,12 +591,42 @@ public class FastFlagService
             disabled.Remove(key);
         }
 
-        settings.FastFlagProfiles[profileName] = target;
-        settings.DisabledFastFlagProfiles[profileName] = disabled.ToList();
-        if (string.Equals(settings.ActiveFastFlagProfile, profileName, StringComparison.Ordinal))
-            settings.FastFlags = new Dictionary<string, object>(target, StringComparer.Ordinal);
+        // Paketler art arda denenirse geri dönülecek yer yine kullanıcının kendi ayarıdır, önceki paket değil.
+        settings.FlagsBeforePreset ??= new();
+        if (!settings.FlagsBeforePreset.ContainsKey(profileName) || AppliedPreset(settings, profileName) is null)
+            settings.FlagsBeforePreset[profileName] = new FlagSnapshot
+            {
+                Flags = new(settings.FastFlagProfiles.GetValueOrDefault(profileName) ?? new()),
+                Disabled = new(settings.DisabledFastFlagProfiles.GetValueOrDefault(profileName) ?? new()),
+            };
 
+        SetProfile(settings, profileName, target, disabled.ToList());
         return true;
+    }
+
+    /// <summary>Profili hazır paketten önceki haline döndürür; geri dönülecek bir şey yoksa false.</summary>
+    public bool UndoPreset(AppSettings settings, string profileName)
+    {
+        if (settings.FlagsBeforePreset is null || !settings.FastFlagProfiles.ContainsKey(profileName) ||
+            !settings.FlagsBeforePreset.Remove(profileName, out var before)) return false;
+        SetProfile(settings, profileName, Normalize(before.Flags ?? new()), before.Disabled ?? new());
+        return true;
+    }
+
+    /// <summary>Profilin değerleri hangi hazır paketle birebir aynı? Sonradan elle değiştirildiyse null.</summary>
+    public FastFlagPreset? AppliedPreset(AppSettings settings, string profileName)
+    {
+        var flags = GetProfileFlags(settings, profileName, out var disabled);
+        return Presets.FirstOrDefault(p => p.Flags.All(f =>
+            flags.TryGetValue(f.Key, out var value) && !disabled.Contains(f.Key) && FormatValue(value) == FormatValue(f.Value)));
+    }
+
+    private static void SetProfile(AppSettings settings, string name, Dictionary<string, object> flags, List<string> disabled)
+    {
+        settings.FastFlagProfiles[name] = flags;
+        settings.DisabledFastFlagProfiles[name] = disabled;
+        if (string.Equals(settings.ActiveFastFlagProfile, name, StringComparison.Ordinal))
+            settings.FastFlags = new Dictionary<string, object>(flags, StringComparer.Ordinal);
     }
 
     /// <summary>Compares two FastFlag profiles and returns all differing keys.</summary>

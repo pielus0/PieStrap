@@ -38,10 +38,10 @@ internal sealed class PuzzleScene : Scene
     }
 
     /// <summary>Dönen parça her karede yeniden hesaplanmasın diye bir kez resme çevrilir; ekran kartı yalnızca yerini değiştirir.</summary>
-    private DrawingVisual Cached(Action<DrawingContext> draw)
+    private ContainerVisual Cached(Action<DrawingContext> draw)
     {
         var visual = Moving(draw);
-        visual.CacheMode = new BitmapCache(1.5);
+        visual.CacheMode = Cache;
         return visual;
     }
 

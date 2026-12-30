@@ -124,6 +124,14 @@ if ((Test-Path -LiteralPath $legacyExePath) -and $runningAppPaths -notcontains [
 $size = [math]::Round((Get-Item (Join-Path $publishOutput "PieStrap.exe")).Length / 1MB, 1)
 Write-Host "    PieStrap.exe: $size MB"
 
+# Kurulan kopya klasör halindedir: tek büyük exe'yi Windows her açılışta baştan tarar ve açılış yaklaşık bir saniye gecikir.
+Write-Host "==> Kurulacak dosyalar hazırlanıyor..."
+$appDir = Join-Path $root "dist\app"
+Remove-Item -LiteralPath $appDir -Recurse -Force -ErrorAction SilentlyContinue
+dotnet publish $csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o $appDir
+if ($LASTEXITCODE -ne 0) { throw "Kurulacak dosyalar hazırlanamadı." }
+Get-ChildItem -LiteralPath $appDir -Recurse -File -Include "*.pdb", "Microsoft.Web.WebView2.*.xml" | Remove-Item -Force
+
 $wixToolDir = Join-Path $env:TEMP "fstrap-wix5"
 $wixExe = Join-Path $wixToolDir "wix.exe"
 if (-not (Test-Path -LiteralPath $wixExe)) {
@@ -135,7 +143,7 @@ if (-not (Test-Path -LiteralPath $wixExe)) {
 Write-Host "==> WiX MSI hazırlanıyor..."
 $msiPath = Join-Path $root "dist\PieStrap-Product.msi"
 $wxsPath = Join-Path $root "installer\PieStrap.Product.wxs"
-& $wixExe build -arch x64 -d "AppVersion=$version" -d "AppExePath=$publishExePath" -o $msiPath $wxsPath
+& $wixExe build -arch x64 -d "AppVersion=$version" -d "AppDir=$appDir" -o $msiPath $wxsPath
 if ($LASTEXITCODE -ne 0) { throw "WiX MSI derlemesi başarısız oldu." }
 
 Write-Host "==> WPF kurulum arayüzü hazırlanıyor..."
@@ -153,7 +161,7 @@ $checksumPath = Join-Path $root "dist\SHA256SUMS.txt"
 "$setupHash  PieStrap-Setup.exe" | Set-Content -LiteralPath $checksumPath -Encoding ascii
 
 # MSI and WPF publish output are embedded in the final setup EXE; don't keep duplicate ~150 MB artifacts.
-Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\PieStrap-Product.wixpdb"), $setupPublish -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\PieStrap-Product.wixpdb"), $setupPublish, $appDir -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath (Join-Path $root "dist\FStrap-Setup.exe"), (Join-Path $root "dist\FStrap-Product.msi"), (Join-Path $root "dist\FStrap-Product.wixpdb") -Force -ErrorAction SilentlyContinue
 
 Write-Host ""

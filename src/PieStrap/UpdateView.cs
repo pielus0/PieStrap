@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
 using PieStrap.Services;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using W = System.Windows.Controls;
@@ -36,8 +35,8 @@ internal sealed class UpdateView : W.Grid
         };
         Children.Add(_glow = glow);
 
-        _logo = new W.Image { Source = new BitmapImage(new Uri("pack://application:,,,/Assets/PieStrap-Logo.png")), Width = 104, Height = 104, Margin = new Thickness(0, 0, 0, 20), RenderTransformOrigin = new(0.5, 0.5) };
-        RenderOptions.SetBitmapScalingMode(_logo, BitmapScalingMode.HighQuality);
+        _logo = new W.Image { Width = 104, Height = 104, Margin = new Thickness(0, 0, 0, 20), RenderTransformOrigin = new(0.5, 0.5) };
+        _logo.SetResourceReference(W.Image.SourceProperty, "LogoImage");
         _status = new W.TextBlock { FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) };
         System.Windows.Automation.AutomationProperties.SetLiveSetting(_status, System.Windows.Automation.AutomationLiveSetting.Polite);
         _below = new W.StackPanel { Children = { _ring, _status } };

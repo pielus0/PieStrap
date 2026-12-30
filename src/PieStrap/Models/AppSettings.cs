@@ -33,6 +33,8 @@ public class AppSettings
     public List<string> SavedAccountNames { get; set; } = new();
     /// <summary>Hesaplar sayfasında en son seçilen hesap.</summary>
     public string? SelectedAccountName { get; set; }
+    /// <summary>Oyuna (place numarası) atanan hesap; olmayanlar seçili hesapla açılır.</summary>
+    public Dictionary<string, string> GameAccounts { get; set; } = new();
     /// <summary>Roblox'ta oturumu açık olduğu en son görülen hesap; Roblox içinden yapılan değişikliği anlamak için.</summary>
     public string? LastRobloxAccount { get; set; }
 
@@ -75,6 +77,8 @@ public class AppSettings
     public Dictionary<string, Dictionary<string, object>> FastFlagProfiles { get; set; } = new();
     /// <summary>FastFlags that remain in a profile but are not written to Roblox.</summary>
     public Dictionary<string, List<string>> DisabledFastFlagProfiles { get; set; } = new();
+    /// <summary>Hazır paket uygulanmadan önceki kendi ayarları (profil adı → değerler).</summary>
+    public Dictionary<string, FlagSnapshot> FlagsBeforePreset { get; set; } = new();
     /// <summary>Place ID to FastFlag profile name; absent entries use the currently selected profile.</summary>
     /// <summary>"" (fark etmez), "europe", "asia" veya "america".</summary>
     public string PreferredRegion { get; set; } = "";
@@ -137,6 +141,12 @@ public sealed class ServerEntry
     /// <summary>Kullanıcının bu sunucuda ölçülen pingi (ortanca).</summary>
     public int? PingMs { get; set; }
     public bool Blocked { get; set; }
+}
+
+public sealed class FlagSnapshot
+{
+    public Dictionary<string, object> Flags { get; set; } = new();
+    public List<string> Disabled { get; set; } = new();
 }
 
 public sealed class ServerPingRecord

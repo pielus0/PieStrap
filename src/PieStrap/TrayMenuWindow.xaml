@@ -40,7 +40,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource TagBrush}">
-                    <Image Source="pack://application:,,,/Assets/PieStrap.ico" Width="24" Height="24" />
+                    <Image Source="{DynamicResource LogoImage}" Width="24" Height="24" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
                     <TextBlock Text="PieStrap" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />

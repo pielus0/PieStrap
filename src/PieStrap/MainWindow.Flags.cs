@@ -93,19 +93,26 @@ public partial class MainWindow
         RefreshProfileDiff();
     }
 
-    private sealed record FlagPresetItem(string Id, string Title, string Description, string FlagCountText);
+    private sealed record FlagPresetItem(string Id, string Title, string Description, string FlagCountText, bool Applied);
 
     private sealed record FlagDiffRowItem(string Key, string LeftDisplay, string RightDisplay, string KindLabel, System.Windows.Media.Brush KindBrush);
+
+    private (string? Applied, string Language) _shownPreset;
 
     private void RefreshFlagPresetsList()
     {
         if (FlagPresetsList is null) return;
+        var applied = _fastFlagService.AppliedPreset(_settings, _settings.ActiveFastFlagProfile)?.Id;
+        UndoPresetButton.Visibility = _settings.FlagsBeforePreset?.ContainsKey(_settings.ActiveFastFlagProfile) == true ? Visibility.Visible : Visibility.Collapsed;
+        var shown = (applied, UiLocalization.Culture.Name);
+        if (FlagPresetsList.ItemsSource is not null && shown == _shownPreset) return; // kaydırıcı sürüklenirken liste boşuna yenilenmesin
+        _shownPreset = shown;
         FlagPresetsList.ItemsSource = FastFlagService.Presets
             .Select(p => new FlagPresetItem(
                 p.Id,
                 UiLocalization.TranslateKey(p.TitleKey),
                 UiLocalization.TranslateKey(p.DescriptionKey),
-                UiLocalization.FormatKey("FlagPreset_Count", p.Flags.Count)))
+                UiLocalization.FormatKey("FlagPreset_Count", p.Flags.Count), p.Id == applied))
             .ToList();
     }
 
@@ -113,14 +120,41 @@ public partial class MainWindow
     {
         if (sender is not System.Windows.Controls.Button { Tag: string presetId }) return;
         var profile = _settings.ActiveFastFlagProfile;
+        var before = new Dictionary<string, object>(_settings.FastFlags);
         if (!_fastFlagService.ApplyPreset(_settings, profile, presetId)) return;
+        ShowChangedFlags();
+        var titleKey = FastFlagService.Presets.FirstOrDefault(p => p.Id == presetId)?.TitleKey ?? presetId;
+        SetStatusKey("Status_PresetApplied", UiLocalization.TranslateKey(titleKey), UiLocalization.ProfileName(profile), ChangedFlags(before));
+        ShowPresetResult();
+    }
 
+    private void UndoFlagPreset_Click(object sender, RoutedEventArgs e)
+    {
+        var profile = _settings.ActiveFastFlagProfile;
+        var before = new Dictionary<string, object>(_settings.FastFlags);
+        if (!_fastFlagService.UndoPreset(_settings, profile)) return;
+        ShowChangedFlags();
+        SetStatusKey("Status_PresetUndone", UiLocalization.ProfileName(profile), ChangedFlags(before));
+        ShowPresetResult();
+    }
+
+    private int ChangedFlags(Dictionary<string, object> before) => before.Keys.Union(_settings.FastFlags.Keys).Count(key =>
+        !before.TryGetValue(key, out var was) || !_settings.FastFlags.TryGetValue(key, out var now) ||
+        FastFlagService.FormatValue(was) != FastFlagService.FormatValue(now));
+
+    /// <summary>Alttaki durum satırı kolay kaçırılır; sonuç düğmelerin yanında da yazar.</summary>
+    private void ShowPresetResult()
+    {
+        FlagPresetResult.Text = StatusText.Text;
+        FlagPresetResult.Visibility = Visibility.Visible;
+    }
+
+    private void ShowChangedFlags()
+    {
         SaveSettingsNow();
         RefreshFlagRows();
         SyncFlagControls();
         RefreshProfileDiff();
-        var titleKey = FastFlagService.Presets.FirstOrDefault(p => p.Id == presetId)?.TitleKey ?? presetId;
-        SetStatusKey("Status_PresetApplied", UiLocalization.TranslateKey(titleKey), profile);
     }
 
     private void CompareProfiles_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -166,6 +200,7 @@ public partial class MainWindow
         foreach (var column in FlagsGrid.Columns.Concat(FlagDiffGrid.Columns))
             if (column.Header is string { Length: > 0 } header) column.Header = UiLocalization.Translate(header);
         RenameProfilePanel.Visibility = Visibility.Collapsed;
+        FlagPresetResult.Visibility = Visibility.Collapsed;
         RefreshFlagProfileList();
         RefreshFlagPresetsList();
         RefreshFlagRows();
@@ -197,6 +232,7 @@ public partial class MainWindow
         var effective = _settings.FastFlags.Keys.Count(k => FastFlagService.AllowedFlags.Contains(k));
         FlagCountText.Text = UiLocalization.FormatKey("Status_FlagCount", total, effective);
         ClearIgnoredFlagsButton.IsEnabled = total > effective;
+        RefreshFlagPresetsList();
     }
 
     private void OnFlagRowEdited(FlagRow row)
@@ -253,8 +289,8 @@ public partial class MainWindow
             else ModelDetailSlider.Value = 100;
 
             var frm = AsLong(f, FrmKey);
-            FrmCheck.IsChecked = frm is not null;
-            FrmSlider.Value = Math.Clamp(frm ?? 10, 1, 21);
+            FrmCheck.IsChecked = frm > 0; // 0: Roblox kendisi seçer
+            FrmSlider.Value = frm > 0 ? Math.Min(frm.Value, 21) : 10;
 
             GraphicsApiBox.SelectedIndex =
                 AsBool(f, D3D11Key) == true ? 1 : AsBool(f, VulkanKey) == true ? 2 : AsBool(f, OpenGlKey) == true ? 3 : 0;
@@ -460,6 +496,7 @@ public partial class MainWindow
         RenameProfilePanel.Visibility = Visibility.Collapsed;
         PersistFlags();
         _settings.ActiveFastFlagProfile = name;
+        FlagPresetResult.Visibility = Visibility.Collapsed;
         _settings.FastFlags = new(_settings.FastFlagProfiles[name]);
         _ = GetActiveDisabledFlags();
         SaveSettingsNow();
@@ -548,6 +585,7 @@ public partial class MainWindow
         PersistFlags();
         _settings.FastFlagProfiles.Remove(name);
         _settings.DisabledFastFlagProfiles.Remove(name);
+        _settings.FlagsBeforePreset?.Remove(name);
         _settings.GameFastFlagProfiles = (_settings.GameFastFlagProfiles ?? new())
             .Where(pair => !string.Equals(pair.Value, name, StringComparison.Ordinal))
             .ToDictionary(pair => pair.Key, pair => pair.Value);

@@ -116,7 +116,9 @@ public partial class MainWindow
     private static UIElement MenuHeader()
     {
         var header = new W.StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 0, 0, 14) };
-        header.Children.Add(new W.Image { Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/PieStrap;component/Assets/PieStrap-Logo.png")), Width = 27, Height = 27 });
+        var logo = new W.Image { Width = 27, Height = 27 };
+        logo.SetResourceReference(W.Image.SourceProperty, "LogoImage");
+        header.Children.Add(logo);
         header.Children.Add(new W.TextBlock { Text = "PieStrap", FontSize = 18, FontWeight = FontWeights.Bold, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         return header;
     }
@@ -256,6 +258,7 @@ public partial class MainWindow
 
     private void OpenSearch()
     {
+        if (DesignTiles.Children.Count == 0) RefreshDesigns(); // tasarım adları da aransın
         _searchIndex = BuildSearchIndex();
         SearchOverlay.Visibility = Visibility.Visible;
         SearchBox.Text = "";

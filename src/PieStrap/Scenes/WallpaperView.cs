@@ -31,6 +31,9 @@ internal sealed class WallpaperView : W.Grid
     public event Action<double>? SceneAdvanced;
 
     public bool HasScene => _scene is not null;
+    /// <summary>Gösterilen resim veya GIF; videoda ve sahnede null.</summary>
+    public ImageSource? StillImage => Children.Count > 0 ? (Children[0] as W.Image)?.Source : null;
+    public bool Animated => _scene is not null || _gif is not null || _video is not null;
 
     public WallpaperView()
     {

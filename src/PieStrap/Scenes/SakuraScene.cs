@@ -48,7 +48,7 @@ internal sealed class SakuraScene : Scene
         var sway = new RotateTransform(0, 0, 0);
         tree.Transform = sway;
         Root.Children.Add(tree);
-        Moving(DrawCherry, tree).CacheMode = new BitmapCache(1.25);
+        Moving(DrawCherry, tree).CacheMode = Cache;
         Animate(t => sway.Angle = Math.Sin(t * 0.5) * 0.45 + Math.Sin(t * 1.3) * 0.15);
         Lantern(tree, 236, 214, 118, 1, 0);
         Lantern(tree, 408, 176, 92, 0.82, 1.4);

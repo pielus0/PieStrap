@@ -305,13 +305,12 @@ public partial class MainWindow
         return block;
     }
 
-    /// <summary>Kullanıcının kendi seçtiği sunucuya seçili hesapla girer; bölge filtresi onu oradan çıkarmaz.</summary>
+    /// <summary>Kullanıcının kendi seçtiği sunucuya oyunun hesabıyla girer; bölge filtresi onu oradan çıkarmaz.</summary>
     private Task JoinChosenServerAsync(string placeId, string jobId)
     {
         StopCountryLookup();
         _manualJobId = jobId;
-        ShowLaunchAccount();
-        return AccountToSwitchTo(RobloxAccount.ReadName(RobloxAccount.DefaultFile)) is { } name
+        return SwitchForGame(placeId) is { } name
             ? OpenAccountAsync(name, placeId, jobId)
             : JoinServerAsync(placeId, jobId);
     }

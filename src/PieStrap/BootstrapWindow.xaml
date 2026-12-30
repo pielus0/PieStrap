@@ -3,14 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:PieStrap" xmlns:scenes="clr-namespace:PieStrap.Scenes"
         Title="{DynamicResource UiText_C15979DA05F6}" Width="520" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize"
-        Icon="pack://application:,,,/Assets/PieStrap.ico" FontFamily="{DynamicResource UiFont}" UseLayoutRounding="True"
+        Icon="{DynamicResource LogoImage}" FontFamily="{DynamicResource UiFont}" UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimary}" MouseLeftButtonDown="Window_MouseLeftButtonDown" Loaded="Window_Loaded">
     <Grid>
         <scenes:WallpaperView x:Name="Wallpaper" />
         <Border Background="{DynamicResource WallpaperShade}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" />
         <StackPanel Margin="22,26,22,22">
-            <Image Source="pack://application:,,,/Assets/PieStrap-Logo.png" Width="60" Height="60" Margin="0,0,0,22" RenderOptions.BitmapScalingMode="HighQuality" />
+            <Image Source="{DynamicResource LogoImage}" Width="60" Height="60" Margin="0,0,0,22" RenderOptions.BitmapScalingMode="HighQuality" />
             <TextBlock x:Name="ErrorText" Visibility="Collapsed" Foreground="#FF7777" TextWrapping="Wrap" Margin="0,0,0,12" />
             <local:RobloxProgressView x:Name="Progress" />
         </StackPanel>

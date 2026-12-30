@@ -18,6 +18,9 @@ public partial class MainWindow
 {
     private const int MaxUndo = 50;
     private static readonly string[] EditorColors = { "accent", "background", "card", "button", "text" };
+    private static readonly string[] LaunchColors = { "launch", "launchText" };
+    private readonly List<ColorPicker> _designPickers = new();
+    private LaunchFace? _previewFace;
     private readonly List<byte[]> _designUndo = new();
     private readonly List<Action<ThemeDesign>> _designSync = new();
     private bool _designEditorOpen, _designSyncing;
@@ -141,6 +144,8 @@ public partial class MainWindow
     private void BuildDesignEditor()
     {
         _designSync.Clear();
+        _designPickers.Clear();
+        _previewFace?.Close();
         _pickedColor = null;
         DesignEditorPanel.Children.Clear();
 
@@ -157,7 +162,7 @@ public partial class MainWindow
         });
 
         EditorTitle("Edit_Colors");
-        BuildColorEditor();
+        BuildColorEditor(EditorColors);
 
         EditorTitle("Edit_Shape");
         EditorSlider("Edit_CardRadius", 0, 32, 1, d => d.CardRadius, v => [("card", "radius", v)]);
@@ -169,7 +174,11 @@ public partial class MainWindow
         EditorChoice("Edit_Font", Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).Select(f => (f, f)),
             d => d.Font, v => [(null, "font", JsonSerializer.Serialize(v))]);
 
-        EditorCheck("Edit_LaunchPieces", d => d.LaunchPieces, v => ("button", "pieces", v));
+        EditorTitle("Edit_Logo");
+        BuildLogoEditor();
+
+        EditorTitle("Edit_Launch");
+        BuildLaunchEditor();
 
         EditorTitle("Edit_Menu");
         EditorChoice("Edit_MenuPosition", new[] { "left", "right", "top", "bottom" }.Select(p => (p, UiLocalization.TranslateKey(p switch
@@ -201,16 +210,110 @@ public partial class MainWindow
         });
     }
 
-    private void BuildColorEditor()
+    private void BuildLogoEditor()
     {
+        var logos = new W.WrapPanel();
+        foreach (var name in Logo.Names)
+        {
+            var picture = new W.Image { Width = 44, Height = 44 };
+            var button = new W.Button { Style = (Style)FindResource("TileButton"), Padding = new Thickness(6), Margin = new Thickness(0, 0, 8, 8), Content = picture };
+            var label = name == "newyear" ? "New Year" : char.ToUpperInvariant(name[0]) + name[1..]; // hazır tasarımların adları
+            button.ToolTip = label;
+            AutomationProperties.SetName(button, label);
+            button.Click += (_, _) => EditDesign("logo", (null, "logo", $"\"{name}\""));
+            _designSync.Add(d =>
+            {
+                picture.Source = Logo.Image(name, CurrentDesignColor("accent"));
+                button.SetResourceReference(BorderBrushProperty, d.LogoName == name ? "AccentBrush" : "BorderBrushColor");
+            });
+            logos.Children.Add(button);
+        }
+        DesignEditorPanel.Children.Add(logos);
+    }
+
+    /// <summary>Düğme ana sayfada olduğu için değişiklikler burada küçük bir örnekte görünür.</summary>
+    private void BuildLaunchEditor()
+    {
+        var title = new W.TextBlock { FontWeight = FontWeights.SemiBold, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        var account = new W.TextBlock { FontSize = 12, Opacity = 0.85, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
+        var button = new W.Button
+        {
+            Style = (Style)FindResource("PrimaryButton"), Focusable = false, Margin = new Thickness(0, 0, 0, 12),
+            Content = new W.StackPanel { Margin = new Thickness(16, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center, Children = { title, account } },
+        };
+        button.SetResourceReference(BackgroundProperty, "LaunchBrush");
+        button.SetResourceReference(ForegroundProperty, "LaunchTextBrush");
+        AutomationProperties.SetName(button, UiLocalization.TranslateKey("Edit_LaunchPreview"));
+        DesignEditorPanel.Children.Add(new W.Grid { Children = { button } });
+        var face = _previewFace = new LaunchFace(button, title, account) { Playing = Wallpaper.Playing };
+        _designSync.Add(d =>
+        {
+            title.Text = d.LaunchText.Length > 0 ? d.LaunchText : UiLocalization.Translate("Roblox'u başlat");
+            account.Text = LaunchSubtitle.Text;
+            face.Show(d, ThemeService.UserFolder(_settings.Design));
+        });
+
+        BuildColorEditor(LaunchColors);
+        EditorTextBox("Edit_LaunchText", ThemeService.MaxLaunchText, d => d.LaunchText, v => ("launch", "text", v));
+        EditorSlider("Edit_LaunchTextSize", 12, 30, 1, d => d.LaunchTextSize, v => [("launch", "textSize", v)]);
+        EditorSlider("Edit_LaunchHeight", 64, 140, 2, d => d.LaunchHeight, v => [("launch", "height", v)], onRelease: true);
+        EditorSlider("Edit_LaunchRadius", 0, 70, 1, d => d.LaunchRadius ?? d.ButtonRadius, v => [("launch", "radius", v)]);
+        EditorCheck("Edit_LaunchAccount", d => d.LaunchAccount, v => ("launch", "account", v));
+
+        EditorChoice("Edit_LaunchEffect", ButtonEffect.Names.Select(n => (n, UiLocalization.TranslateKey(n switch
+        {
+            "puzzle" => "Edit_EffectPuzzle", "shine" => "Edit_EffectShine", "glow" => "Edit_EffectGlow",
+            "petals" => "Edit_EffectPetals", "snow" => "Edit_EffectSnow", "stars" => "Edit_EffectStars", _ => "Edit_NoScene",
+        }))), d => d.LaunchEffect, v => [("launch", "effect", $"\"{v}\"")]);
+        var moving = new[]
+        {
+            EditorSlider("Edit_LaunchStrength", 0.2, 2, 0.1, d => d.LaunchStrength, v => [("launch", "strength", v)], percent: true),
+            EditorSlider("Edit_LaunchSpeed", 0.2, 3, 0.1, d => d.LaunchSpeed, v => [("launch", "speed", v)], percent: true),
+        };
+
+        var choose = new W.Button { Content = UiLocalization.TranslateKey("Edit_LaunchPicture"), Margin = new Thickness(0, 0, 8, 0) };
+        var remove = new W.Button { Content = UiLocalization.TranslateKey("Edit_LaunchPictureRemove") };
+        choose.Click += async (_, _) => await ChooseLaunchPictureAsync(choose);
+        remove.Click += (_, _) => EditDesign("launch.image", ("launch", "image", "\"\""));
+        DesignEditorPanel.Children.Add(new W.WrapPanel { Margin = new Thickness(0, 10, 0, 4), Children = { choose, remove } });
+        var dim = EditorSlider("Edit_Dim", 0, 1, 0.02, d => d.LaunchDim, v => [("launch", "dim", v)], percent: true);
+        _designSync.Add(d =>
+        {
+            foreach (var row in moving) row.Visibility = d.LaunchEffect == ButtonEffect.None ? Visibility.Collapsed : Visibility.Visible;
+            remove.Visibility = dim.Visibility = d.LaunchImage.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        });
+    }
+
+    private async Task ChooseLaunchPictureAsync(W.Button button)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = UiLocalization.TranslateKey("Edit_LaunchPicture"), Filter = $"{UiLocalization.TranslateKey("Wallpaper_Files")}|{WallpaperView.FileTypes}",
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var id = _settings.Design;
+        button.IsEnabled = false;
+        try
+        {
+            var name = await Task.Run(() => ThemeService.AddMedia(id, dialog.FileName)); // video büyük olabilir
+            if (_settings.Design == id) EditDesign("launch.image", ("launch", "image", JsonSerializer.Serialize(name)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError("Tema düzenlenemedi", "Tema açılamadı", ex); }
+        finally { button.IsEnabled = true; }
+    }
+
+    private void BuildColorEditor(string[] names)
+    {
+        var main = names == EditorColors;
         var swatches = new W.WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
         var picker = new ColorPicker { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 4, 0, 10) };
         picker.Changed += color => { if (_pickedColor is { } name) EditDesignColor(name, color); };
-        foreach (var name in EditorColors)
+        _designPickers.Add(picker);
+        foreach (var name in names)
         {
             var label = UiLocalization.TranslateKey(name switch
             {
-                "accent" => "Edit_ColorAccent", "background" => "Edit_ColorBackground", "card" => "Edit_ColorCard", "button" => "Edit_ColorButton", _ => "Edit_ColorText",
+                "accent" => "Edit_ColorAccent", "background" => "Edit_ColorBackground", "card" => "Edit_ColorCard", "button" => "Edit_ColorButton", "launch" => "Edit_ColorLaunch", _ => "Edit_ColorText",
             });
             var circle = new W.Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(17), BorderThickness = new Thickness(2), HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
             var button = new W.Button
@@ -221,7 +324,7 @@ public partial class MainWindow
             AutomationProperties.SetName(button, label);
             button.Click += (_, _) =>
             {
-                picker.Flush();
+                foreach (var other in _designPickers) other.Flush();
                 _pickedColor = _pickedColor == name ? null : name;
                 SyncDesignEditor();
             };
@@ -234,7 +337,7 @@ public partial class MainWindow
             swatches.Children.Add(button);
         }
 
-        var warning = EditorText(UiLocalization.TranslateKey("Edit_LowContrast"), "CardHint");
+        var warning = EditorText(UiLocalization.TranslateKey(main ? "Edit_LowContrast" : "Edit_LowContrastLaunch"), "CardHint");
         warning.Margin = new Thickness(0, 0, 0, 8);
         warning.Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xC2, 0x5A));
         var reset = new W.Button { Content = UiLocalization.TranslateKey("Edit_ResetColors"), HorizontalAlignment = System.Windows.HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
@@ -242,13 +345,16 @@ public partial class MainWindow
         DesignEditorPanel.Children.Add(swatches);
         DesignEditorPanel.Children.Add(picker);
         DesignEditorPanel.Children.Add(warning);
-        DesignEditorPanel.Children.Add(reset);
+        if (main) DesignEditorPanel.Children.Add(reset);
         _designSync.Add(d =>
         {
-            picker.Visibility = _pickedColor is null ? Visibility.Collapsed : Visibility.Visible;
-            if (_pickedColor is { } name && !picker.IsMouseCaptureWithin && !picker.IsKeyboardFocusWithin) picker.Show(CurrentDesignColor(name));
-            var text = CurrentDesignColor("text");
-            warning.Visibility = Math.Min(ThemeService.Contrast(text, CurrentDesignColor("card")), ThemeService.Contrast(text, CurrentDesignColor("background"))) < 4.5
+            var open = names.Contains(_pickedColor);
+            picker.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            if (open && _pickedColor is { } name && !picker.IsMouseCaptureWithin && !picker.IsKeyboardFocusWithin) picker.Show(CurrentDesignColor(name));
+            var contrast = main
+                ? Math.Min(ThemeService.Contrast(CurrentDesignColor("text"), CurrentDesignColor("card")), ThemeService.Contrast(CurrentDesignColor("text"), CurrentDesignColor("background")))
+                : ThemeService.Contrast(CurrentDesignColor("launchText"), CurrentDesignColor("launch")) * 1.5; // büyük yazıda 3 yeter
+            warning.Visibility = contrast < 4.5
                 ? Visibility.Visible : Visibility.Collapsed;
             reset.Visibility = d.Colors.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         });
@@ -315,6 +421,15 @@ public partial class MainWindow
         _designSync.Add(d => box.SelectedItem = box.Items.Cast<W.ComboBoxItem>().FirstOrDefault(i => string.Equals((string)i.Tag, read(d), StringComparison.OrdinalIgnoreCase)));
         EditorRow(key, box);
         return box;
+    }
+
+    private void EditorTextBox(string key, int maxLength, Func<ThemeDesign, string> read, Func<string, (string? Section, string Name, string Json)> write)
+    {
+        var box = new TextBox { MaxLength = maxLength };
+        box.TextChanged += (_, _) => { if (!_designSyncing) EditDesign(key, write(JsonSerializer.Serialize(box.Text))); };
+        // Yazarken imleç başa dönmesin; geri alınca kutu da eski yazıyı gösterir.
+        _designSync.Add(d => { if (!box.IsKeyboardFocused && box.Text != read(d)) box.Text = read(d); });
+        EditorRow(key, box);
     }
 
     private void EditorCheck(string key, Func<ThemeDesign, bool> read, Func<string, (string? Section, string Name, string Json)> write)

@@ -158,17 +158,52 @@ public partial class MainWindow
         SaveSettingsNow();
     }
 
-    private string? AccountToSwitchTo(string? signedIn) =>
-        _settings.SaveAccountNames ? RobloxAccount.NeedsSwitch(_settings.SelectedAccountName, _settings.SavedAccountNames ?? new(), _openedAccount is null ? signedIn : null) : null;
+    private string? AccountToSwitchTo(string? signedIn, string? placeId = null)
+    {
+        if (!_settings.SaveAccountNames) return null;
+        var saved = _settings.SavedAccountNames ?? new();
+        var wanted = RobloxAccount.ForGame(_settings.GameAccounts, placeId, saved, _settings.SelectedAccountName);
+        return RobloxAccount.NeedsSwitch(wanted, saved, _openedAccount is null ? signedIn : null);
+    }
 
-    /// <summary>Roblox'u veya oyunu seçili hesapla açar; Roblox'ta zaten o hesap açıksa doğrudan başlatır.</summary>
-    private Task LaunchAsSelectedAsync(string? placeId = null)
+    /// <summary>Oyun için geçilmesi gereken hesap. Hiç hesap seçilmemişse şu anki hesap seçili olur; öteki oyunlar yine onunla açılsın.</summary>
+    private string? SwitchForGame(string? placeId)
     {
         ShowLaunchAccount(); // düğmede eski bir ad kaldıysa önce o düzelsin
-        return AccountToSwitchTo(RobloxAccount.ReadName(RobloxAccount.DefaultFile)) is { } name
+        var signedIn = RobloxAccount.ReadName(RobloxAccount.DefaultFile);
+        var name = AccountToSwitchTo(signedIn, placeId);
+        if (name is not null && _settings.SelectedAccountName is null && _settings.SavedAccountNames.Find(n => RobloxAccount.Same(n, signedIn)) is { } current)
+            SelectAccount(current);
+        return name;
+    }
+
+    private void GameAccountBox_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not W.ComboBox { Tag: string placeId } box) return;
+        box.SelectionChanged -= GameAccountBox_SelectionChanged;
+        box.Items.Clear();
+        box.Visibility = _settings.SaveAccountNames && _settings.SavedAccountNames.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        box.Items.Add(new W.ComboBoxItem { Content = UiLocalization.TranslateKey("Acc_GameDefault") });
+        var assigned = RobloxAccount.ForGame(_settings.GameAccounts, placeId, _settings.SavedAccountNames, null);
+        foreach (var name in _settings.SavedAccountNames)
+            box.Items.Add(new W.ComboBoxItem { Content = UiLocalization.FormatKey("Acc_GameAs", name), Tag = name });
+        box.SelectedIndex = assigned is null ? 0 : _settings.SavedAccountNames.IndexOf(assigned) + 1;
+        box.SelectionChanged += GameAccountBox_SelectionChanged;
+    }
+
+    private void GameAccountBox_SelectionChanged(object sender, W.SelectionChangedEventArgs e)
+    {
+        if (sender is not W.ComboBox { Tag: string placeId, SelectedItem: W.ComboBoxItem item }) return;
+        if (item.Tag is string name) _settings.GameAccounts[placeId] = name;
+        else _settings.GameAccounts.Remove(placeId);
+        SaveSettingsNow();
+    }
+
+    /// <summary>Roblox'u seçili hesapla, oyunu ona atanan (yoksa seçili) hesapla açar; Roblox'ta zaten o hesap açıksa doğrudan başlatır.</summary>
+    private Task LaunchAsSelectedAsync(string? placeId = null) =>
+        SwitchForGame(placeId) is { } name
             ? OpenAccountAsync(name, placeId)
             : LaunchAsync(placeId is null ? RobloxLauncher.DesktopAppUri : $"roblox://experiences/start?placeId={placeId}", placeId);
-    }
 
     /// <summary>Sayfa açılınca eksik veya eski avatarları yeniler.</summary>
     private async Task RefreshAvatarsAsync()

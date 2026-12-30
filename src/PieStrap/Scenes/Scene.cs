@@ -16,6 +16,16 @@ internal abstract class Scene
     public static readonly string[] Names = { "karasu", "torii", "sakura", "rain", "newyear", "puzzle" };
 
     public ContainerVisual Root { get; } = new();
+    /// <summary>Sahnedeki bütün önbellekli parçalar bunu paylaşır; çözünürlüğü sahnenin ekrandaki boyutuna uyar.</summary>
+    protected BitmapCache Cache { get; } = new(1.25);
+
+    /// <param name="scale">Sahnenin bir biriminin ekranda kapladığı piksel. Küçük pencerede tam boy resim tutmak belleği boşuna doldurur.</param>
+    public void FitCache(double scale)
+    {
+        var fit = Math.Max(0.25, Math.Min(1.5, Math.Ceiling(scale * 4) / 4)); // boyutlandırırken her pikselde yeniden çizilmesin
+        if (Cache.RenderAtScale != fit) Cache.RenderAtScale = fit;
+    }
+
     protected Random Rng { get; } = new(7); // aynı sahne her açılışta aynı görünür
     private readonly List<Action<double>> _updates = new();
 
@@ -35,17 +45,21 @@ internal abstract class Scene
 
     protected void Animate(Action<double> update) => _updates.Add(update);
 
-    protected DrawingVisual Still(Action<DrawingContext> draw, bool cached = true)
+    protected ContainerVisual Still(Action<DrawingContext> draw, bool cached = true)
     {
         var visual = Moving(draw);
-        if (cached) visual.CacheMode = new BitmapCache(1.25);
+        if (cached) visual.CacheMode = Cache;
         return visual;
     }
 
-    protected DrawingVisual Moving(Action<DrawingContext> draw, ContainerVisual? parent = null)
+    /// <summary>
+    /// Çizim, yeri değişen kabın içinde durur. Yeri doğrudan çizimin kendisinde değişseydi WPF her karede bütün şeklin sınırlarını yeniden hesaplardı.
+    /// </summary>
+    protected ContainerVisual Moving(Action<DrawingContext> draw, ContainerVisual? parent = null)
     {
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen()) draw(dc);
+        var drawing = new DrawingVisual();
+        using (var dc = drawing.RenderOpen()) draw(dc);
+        var visual = new ContainerVisual { Children = { drawing } };
         (parent ?? Root).Children.Add(visual);
         return visual;
     }

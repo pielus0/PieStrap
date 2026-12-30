@@ -111,6 +111,7 @@ public partial class MainWindow : Window
         _settings.SavedAccountNames ??= new();
         _settings.FavoritePlaceIds ??= new();
         _settings.GameFastFlagProfiles ??= new();
+        _settings.GameAccounts ??= new();
         _settings.GameSessions ??= new();
         _settings.ServerHistory ??= new();
         RegionBox.SelectedIndex = Math.Max(0, Array.IndexOf(Regions, _settings.PreferredRegion ?? ""));
@@ -277,6 +278,7 @@ public partial class MainWindow : Window
         {
             _settings.SavedAccountNames.Clear();
             _settings.SelectedAccountName = null;
+            _settings.GameAccounts.Clear();
             _avatarTried.Clear();
         }
         RefreshAccountProfilesUi();
@@ -298,6 +300,7 @@ public partial class MainWindow : Window
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, "Conn_Remove") != MessageBoxResult.Yes) return;
         _settings.SavedAccountNames.RemoveAll(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase));
         if (string.Equals(_settings.SelectedAccountName, name, StringComparison.OrdinalIgnoreCase)) _settings.SelectedAccountName = null;
+        foreach (var game in _settings.GameAccounts.Where(g => RobloxAccount.Same(g.Value, name)).ToList()) _settings.GameAccounts.Remove(game.Key);
         _avatarTried.Remove(name);
         AvatarService.Delete(name);
         RefreshAccountProfilesUi();
@@ -940,7 +943,8 @@ public partial class MainWindow : Window
             var v = service.GetInstalledVersion();
             InstalledVersionText.Content = v is null ? UiLocalization.Translate("Roblox kurulmamış") : UiLocalization.TranslateKey("Status_InstalledVersion");
             InstalledVersionText.ToolTip = v; // sürüm numarası üzerine gelince görünür
-            LaunchButtonText.Text = UiLocalization.Translate(v is null ? "Kur ve başlat" : "Roblox'u başlat");
+            _robloxInstalled = v is not null;
+            ShowLaunchText();
             UpdateButton.Visibility = Visibility.Collapsed;
             if (v is null) return;
 

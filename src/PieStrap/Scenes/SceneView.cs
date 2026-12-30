@@ -31,6 +31,7 @@ internal sealed class SceneView : FrameworkElement
     protected override System.Windows.Size ArrangeOverride(System.Windows.Size size)
     {
         var scale = Math.Max(size.Width / Scene.Width, size.Height / Scene.Height);
+        _scene.FitCache(scale * VisualTreeHelper.GetDpi(this).DpiScaleX);
         // Konu sağda durduğu için dar alanda önce soldan kırpılır.
         _scene.Root.Transform = new MatrixTransform(scale, 0, 0, scale,
             (size.Width - Scene.Width * scale) * 0.7, (size.Height - Scene.Height * scale) * 0.6);

@@ -717,6 +717,77 @@ public sealed class CoreBehaviorTests
     }
 
     [Fact]
+    public void FastFlagsWrittenAsTextAreReadAsTheirRealType()
+    {
+        const string json = """{ "FFlagDebugSkyGray": "True", "DFFlagDebugPauseVoxelizer": "False", "DFIntDebugFRMQualityLevelOverride": "1", "FStringSomething": "12", "FIntOdd": "abc", "FFlagOdd": "1" }""";
+        var service = new PieStrap.Services.FastFlagService();
+        var imported = service.ParseProfileJson(json).Flags;
+        var saved = service.Normalize(System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(json)!); // eski sürümde içe aktarılmış profil
+        foreach (var flags in new[] { imported, saved })
+            Assert.Equal(new object[] { true, false, 1L, "12", "abc", "1" }, flags.Values);
+    }
+
+    [Theory]
+    [InlineData("fps-max")]
+    [InlineData("visual-quality")]
+    [InlineData("roblox-defaults")]
+    public void FastFlagPresets_DoNotMixWithTheOneTriedBefore(string first)
+    {
+        static Dictionary<string, string> Apply(params string[] presets)
+        {
+            var settings = new PieStrap.Models.AppSettings { ActiveFastFlagProfile = "Own" };
+            settings.FastFlags = new() { ["DFIntCSGLevelOfDetailSwitchingDistance"] = 7L, ["FFlagMine"] = true, ["FIntOff"] = 3L };
+            settings.FastFlagProfiles["Own"] = new(settings.FastFlags);
+            settings.DisabledFastFlagProfiles["Own"] = new() { "FIntOff" };
+            var service = new PieStrap.Services.FastFlagService();
+            foreach (var preset in presets) Assert.True(service.ApplyPreset(settings, "Own", preset));
+            Assert.Equal(presets[^1], service.AppliedPreset(settings, "Own")?.Id);
+            return settings.FastFlags.OrderBy(f => f.Key, StringComparer.Ordinal).ToDictionary(f => f.Key,
+                f => PieStrap.Services.FastFlagService.FormatValue(f.Value) + (settings.DisabledFastFlagProfiles["Own"].Contains(f.Key) ? " off" : ""));
+        }
+        Assert.Equal(Apply("balanced"), Apply(first, "balanced"));
+    }
+
+    [Fact]
+    public void FastFlagPresets_ShowWhichIsAppliedAndGoBackToOwnSettings()
+    {
+        const string quality = "DFIntDebugFRMQualityLevelOverride", scale = "DFFlagDisableDPIScale";
+        var service = new PieStrap.Services.FastFlagService();
+        var settings = new PieStrap.Models.AppSettings
+        {
+            ActiveFastFlagProfile = "Own", FastFlags = new() { [quality] = 9L, [scale] = true },
+            FastFlagProfiles = new() { ["Own"] = new() { [quality] = 9L, [scale] = true }, ["Other"] = new() },
+            DisabledFastFlagProfiles = new() { ["Own"] = new() { scale } },
+        };
+        Assert.Null(service.AppliedPreset(settings, "Own"));
+        Assert.False(service.UndoPreset(settings, "Own"));
+
+        foreach (var preset in PieStrap.Services.FastFlagService.Presets)
+        {
+            Assert.True(service.ApplyPreset(settings, "Own", preset.Id));
+            Assert.Equal(preset.Id, service.AppliedPreset(settings, "Own")?.Id);
+        }
+        Assert.Null(service.AppliedPreset(settings, "Other"));
+
+        // Ayarlar kaydedilip yeniden okunsa ve profilin adı değişse de paketlerden önceki kendi ayarına dönülür.
+        settings = System.Text.Json.JsonSerializer.Deserialize<PieStrap.Models.AppSettings>(System.Text.Json.JsonSerializer.Serialize(settings))!;
+        Assert.Equal("roblox-defaults", service.AppliedPreset(settings, "Own")?.Id);
+        Assert.True(service.UndoPreset(settings, "Own"));
+        Assert.Equal(9L, settings.FastFlags[quality]);
+        Assert.Equal(2, settings.FastFlagProfiles["Own"].Count);
+        Assert.Equal(new[] { scale }, settings.DisabledFastFlagProfiles["Own"]);
+        Assert.False(service.UndoPreset(settings, "Own"));
+
+        // Paketten sonra elle değiştirilen profil yeni "kendi ayarı" olur.
+        service.ApplyPreset(settings, "Own", "balanced");
+        settings.FastFlagProfiles["Own"][quality] = 12L;
+        Assert.Null(service.AppliedPreset(settings, "Own"));
+        service.ApplyPreset(settings, "Own", "fps-max");
+        service.UndoPreset(settings, "Own");
+        Assert.Equal(12L, settings.FastFlags[quality]);
+    }
+
+    [Fact]
     public void FastFlagCompareProfiles_DetectsAddedRemovedAndChangedFlags()
     {
         var service = new PieStrap.Services.FastFlagService();
@@ -1329,7 +1400,7 @@ public sealed class CoreBehaviorTests
 
             var file = ThemeService.UserFile(first, root)!;
             File.WriteAllText(file, File.ReadAllText(file).Replace("\"image\": \"\"", "\"image\": \"a.png\""));
-            Assert.Equal(ThemeProblemKind.ImageMissing, Assert.Single(ThemeService.Load(first, root).Problems).Kind);
+            Assert.Equal(new[] { "window.image", "launch.image" }, ThemeService.Load(first, root).Problems.Where(p => p.Kind == ThemeProblemKind.ImageMissing).Select(p => p.Setting));
             File.WriteAllBytes(Path.Combine(root, "My Soft", "a.png"), [1]);
             Assert.Empty(ThemeService.Load(first, root).Problems);
             var copy = ThemeService.Copy(first, root);

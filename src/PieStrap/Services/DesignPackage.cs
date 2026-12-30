@@ -15,7 +15,7 @@ internal sealed class PackageException(PackageProblem problem) : Exception(probl
 internal sealed record UnpackedDesign(string Folder, string Name, ThemeDesign Design, IReadOnlyList<ThemeProblem> Problems);
 
 /// <summary>
-/// Tek dosyada tasarım: ZIP içinde theme.json ve varsa arka planı. Dosya internetten gelmiş olabilir: yalnızca bu iki dosya,
+/// Tek dosyada tasarım: ZIP içinde theme.json ve varsa arka planı ile başlat düğmesinin resmi. Dosya internetten gelmiş olabilir: yalnızca bunlar,
 /// boyutu ve türü denetlenerek çıkarılır; arşivdeki klasör yolları hiç kullanılmaz.
 /// </summary>
 internal static class DesignPackage
@@ -38,8 +38,9 @@ internal static class DesignPackage
             {
                 var json = File.ReadAllBytes(Path.Combine(folder, ThemeFile));
                 using (var stream = zip.CreateEntry(ThemeFile).Open()) stream.Write(json);
-                if (ThemeService.Parse(json).Design?.Image is { Length: > 0 } image && IsMedia(image) && File.Exists(Path.Combine(folder, image)))
-                    zip.CreateEntryFromFile(Path.Combine(folder, image), image, CompressionLevel.NoCompression); // resim ve video zaten sıkıştırılmıştır
+                foreach (var media in ThemeService.Parse(json).Design?.MediaFiles ?? [])
+                    if (IsMedia(media) && File.Exists(Path.Combine(folder, media)))
+                        zip.CreateEntryFromFile(Path.Combine(folder, media), media, CompressionLevel.NoCompression); // resim ve video zaten sıkıştırılmıştır
             }
             File.Move(temp, target, overwrite: true);
         }
@@ -61,16 +62,20 @@ internal static class DesignPackage
             var (design, problems) = ThemeService.Parse(json);
             if (design is null) throw new PackageException(PackageProblem.NotAPackage);
             // Parse, içinde klasör yolu olan resim adını kabul etmez.
-            if (design.Image.Length > 0)
+            var missing = design.MediaFiles.Where(name =>
             {
-                if (IsMedia(design.Image) && zip.GetEntry(design.Image) is { } media) Extract(media, Path.Combine(folder, design.Image), MaxMediaBytes);
-                else
-                {
-                    problems = [.. problems, new ThemeProblem(ThemeProblemKind.ImageMissing, Setting: "window.image", Detail: design.Image)];
-                    File.WriteAllBytes(path, ThemeService.WithText(json, "window", "image", ""));
-                    design.Image = "";
-                }
+                if (!IsMedia(name) || zip.GetEntry(name) is not { } media) return true;
+                Extract(media, Path.Combine(folder, name), MaxMediaBytes);
+                return false;
+            }).ToList();
+            void Forget(string section, string image)
+            {
+                problems = [.. problems, new ThemeProblem(ThemeProblemKind.ImageMissing, Setting: section + ".image", Detail: image)];
+                json = ThemeService.WithText(json, section, "image", "");
+                File.WriteAllBytes(path, json);
             }
+            if (missing.Contains(design.Image, StringComparer.OrdinalIgnoreCase)) { Forget("window", design.Image); design.Image = ""; }
+            if (missing.Contains(design.LaunchImage, StringComparer.OrdinalIgnoreCase)) { Forget("launch", design.LaunchImage); design.LaunchImage = ""; }
             return new UnpackedDesign(folder, SafeName(design.Name, Path.GetFileNameWithoutExtension(file)), design, problems);
         }
         catch (Exception ex)

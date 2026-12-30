@@ -14,6 +14,7 @@ public partial class MainWindow
     private FileSystemWatcher? _themeWatcher;
     private DispatcherTimer? _themeReload;
     private bool _robloxRunning;
+    private readonly DispatcherTimer _coverTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
     private void InitAppearance()
     {
@@ -22,29 +23,39 @@ public partial class MainWindow
         Closed += (_, _) => { _themeReload.Stop(); _themeWatcher?.Dispose(); Wallpaper.Clear(); };
         Wallpaper.VideoFailed += problem => { App.ThemeProblems = [.. App.ThemeProblems, problem]; ShowThemeProblems(); };
         IsVisibleChanged += (_, _) => UpdateWallpaperPlayback();
+        Activated += (_, _) => UpdateWallpaperPlayback();
+        Deactivated += (_, _) => UpdateWallpaperPlayback();
+        _coverTimer.Tick += (_, _) => UpdateWallpaperPlayback();
+        Closed += (_, _) => _coverTimer.Stop();
         StateChanged += (_, _) => UpdateWallpaperPlayback();
         WallpaperWhilePlayingCheck.IsChecked = _settings.WallpaperWhilePlaying;
         WatchThemes();
-        // Başlat düğmesinin üstünde, onunla aynı boşlukla durur.
-        _launchPieces = new Scenes.PuzzleEdge(LaunchButton) { Margin = LaunchButton.Margin, Height = LaunchButton.Height };
-        _launchPieces.SetResourceReference(Scenes.PuzzleEdge.FillProperty, "AccentBrush");
-        _launchPieces.SetResourceReference(Scenes.PuzzleEdge.SeamProperty, "AccentTextBrush");
-        W.Panel.SetZIndex(_launchPieces, 1);
-        ((W.Grid)LaunchButton.Parent).Children.Add(_launchPieces);
-        Wallpaper.SceneAdvanced += _launchPieces.Advance;
-        LaunchButton.IsVisibleChanged += (_, _) => ShowLaunchPieces();
+        _launchFace = new LaunchFace(LaunchButton, LaunchButtonText, LaunchAccountRow);
+        _launchFace.VideoFailed += problem => { App.ThemeProblems = [.. App.ThemeProblems, problem]; ShowThemeProblems(); };
+        Closed += (_, _) => _launchFace.Close();
+        Wallpaper.SceneAdvanced += _launchFace.Advance;
         ShowWallpaper();
-        RefreshDesigns();
         ShowThemeProblems();
     }
 
-    private Scenes.PuzzleEdge? _launchPieces;
+    private LaunchFace? _launchFace;
+    private bool _robloxInstalled;
 
-    private void ShowLaunchPieces()
+    private void ShowLaunchFace()
     {
-        // Sayfa değişince düğme de görünmez olur; o zaman yalnızca hareket durur.
-        if (_launchPieces is not null) _launchPieces.Shown = App.Design.LaunchPieces && LaunchButton.Visibility == Visibility.Visible;
+        if (_launchFace is null) return;
+        var design = App.Design;
+        if (_launchFace.Show(design, ThemeService.UserFolder(_settings.Design)) is { } problem) App.ThemeProblems = [.. App.ThemeProblems, problem];
+        LaunchOptionsButton.Height = design.LaunchHeight;
+        // Dar düğme büyük köşeyle elips olur.
+        LaunchOptionsButton.Resources["ButtonRadius"] = new CornerRadius(Math.Min(design.LaunchRadius ?? design.ButtonRadius, 16));
+        OperationPanel.MinHeight = design.LaunchHeight; // indirme başlayınca sayfa kaymasın
+        ShowLaunchText();
     }
+
+    /// <summary>Roblox kurulu değilken düğme kurulumu başlatır; o zaman kullanıcının yazısı değil, ne olacağı yazar.</summary>
+    private void ShowLaunchText() => LaunchButtonText.Text = !_robloxInstalled ? UiLocalization.Translate("Kur ve başlat")
+        : App.Design.LaunchText is { Length: > 0 } own ? own : UiLocalization.Translate("Roblox'u başlat");
 
     private DispatcherTimer? _newYearTimer;
     private string? _launchMessage;
@@ -73,21 +84,26 @@ public partial class MainWindow
     {
         if (Wallpaper.Show(App.Design, ThemeService.UserFolder(_settings.Design)) is { } problem)
             App.ThemeProblems = [.. App.ThemeProblems, problem];
-        ShowLaunchPieces();
+        ShowLaunchFace();
         UpdateWallpaperPlayback();
     }
 
     /// <summary>
-    /// Görünmeyen pencerede ve, kullanıcı aksini seçmedikçe, oyun açıkken arka plan durur; oyundan FPS çalmaz. Windows'ta animasyonları kapatanlar ve
+    /// Görünmeyen veya üstü tamamen kapalı pencerede ve, kullanıcı aksini seçmedikçe, oyun açıkken arka plan durur; oyundan FPS çalmaz. Windows'ta animasyonları kapatanlar ve
     /// ekran kartı hızlandırması olmayan bilgisayarlar sahnenin duran halini görür.
     /// </summary>
     private void UpdateWallpaperPlayback()
     {
-        Wallpaper.Playing = IsVisible && !AppUpdateScreen.IsVisible && WindowState != WindowState.Minimized && (!_robloxRunning || _settings.WallpaperWhilePlaying) &&
+        var wanted = IsVisible && !AppUpdateScreen.IsVisible && WindowState != WindowState.Minimized && (!_robloxRunning || _settings.WallpaperWhilePlaying) &&
             SystemParameters.ClientAreaAnimation && RenderCapability.Tier >> 16 > 0;
-        if (_launchPieces is null) return;
-        _launchPieces.FollowsScene = Wallpaper.HasScene;
-        _launchPieces.Playing = Wallpaper.Playing;
+        // Başka pencereler yer değiştirince haber gelmez; öndeki pencere PieStrap değilken ara sıra bakılır.
+        _coverTimer.IsEnabled = wanted && !IsActive && (Wallpaper.Animated || _launchFace?.Animated == true);
+        var playing = wanted && !(_coverTimer.IsEnabled && WindowCover.IsCovered(new System.Windows.Interop.WindowInteropHelper(this).Handle));
+        if (Wallpaper.Playing != playing) Wallpaper.Playing = playing;
+        if (_previewFace is not null && _previewFace.Playing != playing) _previewFace.Playing = playing;
+        if (_launchFace is null) return;
+        _launchFace.FollowsScene = Wallpaper.HasScene;
+        if (_launchFace.Playing != playing) _launchFace.Playing = playing;
     }
 
     /// <summary>Klasör henüz yoksa ilk tema oluşturulduğunda yeniden çağrılır.</summary>

@@ -5,7 +5,7 @@
         xmlns:scenes="clr-namespace:PieStrap.Scenes"
         Title="{DynamicResource UiText_C15979DA05F6}" Height="700" Width="1040"
         MinHeight="660" MinWidth="900"
-        Icon="pack://application:,,,/Assets/PieStrap.ico"
+        Icon="{DynamicResource LogoImage}"
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimary}"
         WindowStartupLocation="CenterScreen">
@@ -246,20 +246,20 @@
             <Grid Grid.Row="2" Margin="0,0,0,24">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <Button x:Name="LaunchButton" Grid.Row="0" Grid.Column="0" Height="84" Margin="0,0,5,0" Style="{StaticResource PrimaryButton}" Click="Launch_Click">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock x:Name="LaunchButtonText" Text="{DynamicResource UiText_A1C2A81CEFF5}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                <Button x:Name="LaunchButton" Grid.Row="0" Grid.Column="0" Height="84" Margin="0,0,5,0" Style="{StaticResource PrimaryButton}" Background="{DynamicResource LaunchBrush}" Foreground="{DynamicResource LaunchTextBrush}" Click="Launch_Click">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,0">
+                        <TextBlock x:Name="LaunchButtonText" Text="{DynamicResource UiText_A1C2A81CEFF5}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <StackPanel x:Name="LaunchAccountRow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
                             <Grid x:Name="LaunchAvatar" Width="20" Height="20" Margin="0,0,7,0" Visibility="Collapsed">
-                                <Ellipse Fill="{DynamicResource AccentTextBrush}" Opacity="0.22" />
+                                <Ellipse Fill="{DynamicResource LaunchTextBrush}" Opacity="0.22" />
                                 <Ellipse RenderOptions.BitmapScalingMode="HighQuality"><Ellipse.Fill><ImageBrush x:Name="LaunchAvatarImage" Stretch="UniformToFill" /></Ellipse.Fill></Ellipse>
                             </Grid>
-                            <TextBlock x:Name="LaunchSubtitle" Text="{DynamicResource UiText_6F2791E2FAFD}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" Opacity="0.85" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LaunchSubtitle" Text="{DynamicResource UiText_6F2791E2FAFD}" FontSize="12" Foreground="{DynamicResource LaunchTextBrush}" Opacity="0.85" VerticalAlignment="Center" />
                         </StackPanel>
                     </StackPanel>
                 </Button>
                 <Button x:Name="LaunchOptionsButton" Grid.Row="0" Grid.Column="1" Width="46" Height="84" Margin="0,0,10,0"
-                        Padding="0" FontSize="20" Style="{StaticResource PrimaryButton}" Click="LaunchOptions_Click"
+                        Padding="0" FontSize="20" Style="{StaticResource PrimaryButton}" Background="{DynamicResource LaunchBrush}" Foreground="{DynamicResource LaunchTextBrush}" Click="LaunchOptions_Click"
                         ToolTip="{DynamicResource LaunchMenu_Hint}" AutomationProperties.Name="{DynamicResource LaunchMenu_Hint}">
                     <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" FontWeight="Normal" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                         <TextBlock.RenderTransform><RotateTransform x:Name="LaunchArrowTurn" /></TextBlock.RenderTransform>
@@ -367,6 +367,7 @@
                                             </TextBlock>
                                             <ComboBox Tag="{Binding PlaceId}" Loaded="GameProfileBox_Loaded" SelectionChanged="GameProfileBox_SelectionChanged"
                                                       Margin="0,0,0,8" ToolTip="{DynamicResource UiText_GameProfile}" />
+                                            <ComboBox Tag="{Binding PlaceId}" Loaded="GameAccountBox_Loaded" Margin="0,0,0,8" ToolTip="{DynamicResource Acc_GameHint}" />
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                 <Button Content="{DynamicResource UiText_18BB8686781F}" Tag="{Binding PlaceId}" Click="JoinPlace_Click" Padding="16,8"
@@ -865,8 +866,16 @@
                         <TabItem Header="{DynamicResource FlagTab_PresetsCompare}">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <StackPanel Margin="12">
-                                    <TextBlock Text="{DynamicResource FlagPresets_Title}" FontSize="15" FontWeight="SemiBold" />
-                                    <TextBlock Text="{DynamicResource FlagPresets_Subtitle}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                    <DockPanel Margin="0,0,8,10">
+                                        <Button x:Name="UndoPresetButton" DockPanel.Dock="Right" Content="{DynamicResource FlagPreset_Undo}" ToolTip="{DynamicResource FlagPreset_UndoHint}"
+                                                Click="UndoFlagPreset_Click" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource FlagPresets_Title}" FontSize="15" FontWeight="SemiBold" />
+                                            <TextBlock Text="{DynamicResource FlagPresets_Subtitle}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock x:Name="FlagPresetResult" Visibility="Collapsed" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               AutomationProperties.LiveSetting="Polite" Margin="0,0,8,12" />
                                     <ItemsControl x:Name="FlagPresetsList" Margin="0,0,0,14">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -875,11 +884,13 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Style="{StaticResource FlagCard}" Margin="0,0,8,8">
+                                                <Border x:Name="PresetCard" Style="{StaticResource FlagCard}" BorderThickness="2" BorderBrush="Transparent" Margin="0,0,8,8">
                                                     <DockPanel>
-                                                        <Button DockPanel.Dock="Bottom" Content="{DynamicResource FlagPreset_Apply}"
+                                                        <Button x:Name="PresetApply" DockPanel.Dock="Bottom" Content="{DynamicResource FlagPreset_Apply}"
                                                                 Tag="{Binding Id}" Click="ApplyFlagPreset_Click"
                                                                 HorizontalAlignment="Left" Margin="0,10,0,0" />
+                                                        <TextBlock x:Name="PresetDone" DockPanel.Dock="Bottom" Text="{DynamicResource FlagPreset_Applied}" Visibility="Collapsed"
+                                                                   FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Bottom" Margin="0,20,0,10" />
                                                         <StackPanel>
                                                             <DockPanel>
                                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding FlagCountText}"
@@ -890,6 +901,13 @@
                                                         </StackPanel>
                                                     </DockPanel>
                                                 </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Applied}" Value="True">
+                                                        <Setter TargetName="PresetCard" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                        <Setter TargetName="PresetApply" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="PresetDone" Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -1439,7 +1457,7 @@
                             </Border>
                             <TextBlock Text="{DynamicResource UiText_21E8A8B67488}" Style="{StaticResource SectionHeading}" />
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                                <Image Source="/PieStrap;component/Assets/PieStrap-Logo.png" Width="72" Height="72" Margin="0,0,16,0"/>
+                                <Image Source="{DynamicResource LogoImage}" Width="72" Height="72" Margin="0,0,16,0"/>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="PieStrap" FontSize="28" FontWeight="SemiBold"/>
                                     <TextBlock Loaded="AboutVersion_Loaded" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>

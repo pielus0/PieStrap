@@ -2002,6 +2002,10 @@
     "tr": "Aktif Profile Uygula",
     "en": "Apply to Active Profile"
   },
+  "FlagPreset_Applied": {"tr": "✓ Bu profilde uygulandı", "en": "✓ Applied to this profile"},
+  "FlagPreset_Undo": {"tr": "Kendi ayarlarıma dön", "en": "Back to my settings"},
+  "FlagPreset_UndoHint": {"tr": "Bu profili hazır paket uygulamadan önceki haline döndürür. Sonradan yaptığın değişiklikler silinir.", "en": "Puts this profile back to how it was before you applied a preset. Changes you made after that are lost."},
+  "Status_PresetUndone": {"tr": "\"{0}\" profili önceki ayarlarına döndü, {1} FastFlag değişti. Roblox'u bir sonraki açışında geçerli olur.", "en": "\"{0}\" is back to its earlier settings. FastFlags changed: {1}. It takes effect the next time you open Roblox."},
   "FlagPreset_Count": {
     "tr": "{0} bayrak",
     "en": "{0} flags"
@@ -2039,8 +2043,8 @@
     "en": "Resets custom overrides in the active profile back to Roblox's default values."
   },
   "Status_PresetApplied": {
-    "tr": "\"{0}\" paketi \"{1}\" profiline uygulandı.",
-    "en": "Applied \"{0}\" preset to \"{1}\" profile."
+    "tr": "\"{0}\" paketi \"{1}\" profiline uygulandı, {2} FastFlag değişti. Roblox'u bir sonraki açışında geçerli olur.",
+    "en": "Applied \"{0}\" to the \"{1}\" profile. FastFlags changed: {2}. It takes effect the next time you open Roblox."
   },
   "FlagCompare_Title": {
     "tr": "Profil Karşılaştırma",
@@ -2428,7 +2432,27 @@
   "Edit_Top": {"tr": "Üstte", "en": "Top"},
   "Edit_Bottom": {"tr": "Altta", "en": "Bottom"},
   "Edit_MenuLabels": {"tr": "Simgelerin yanında yazı göster", "en": "Show labels next to the icons"},
-  "Edit_LaunchPieces": {"tr": "Başlat düğmesinin ucu yapboz gibi dağılsın", "en": "Break the end of the launch button into puzzle pieces"},
+  "Edit_Logo": {"tr": "Logo", "en": "Logo"},
+  "Edit_Launch": {"tr": "Başlat düğmesi", "en": "Launch button"},
+  "Edit_LaunchPreview": {"tr": "Başlat düğmesinin önizlemesi", "en": "Launch button preview"},
+  "Edit_ColorLaunch": {"tr": "Düğme", "en": "Button"},
+  "Edit_LowContrastLaunch": {"tr": "Yazı rengi düğmenin rengine çok yakın; okumak zor olabilir.", "en": "The text color is too close to the button color, so it may be hard to read."},
+  "Edit_LaunchText": {"tr": "Yazısı (boşsa Roblox'u başlat)", "en": "Text (empty for Launch Roblox)"},
+  "Edit_LaunchTextSize": {"tr": "Yazı boyutu", "en": "Text size"},
+  "Edit_LaunchHeight": {"tr": "Yükseklik", "en": "Height"},
+  "Edit_LaunchRadius": {"tr": "Köşeler", "en": "Corners"},
+  "Edit_LaunchAccount": {"tr": "Yazının altında hesabı göster", "en": "Show the account below the text"},
+  "Edit_LaunchEffect": {"tr": "Hareket", "en": "Effect"},
+  "Edit_EffectPuzzle": {"tr": "Yapboz", "en": "Puzzle"},
+  "Edit_EffectShine": {"tr": "Geçen ışık", "en": "Shine"},
+  "Edit_EffectGlow": {"tr": "Parlayan kenar", "en": "Glowing edge"},
+  "Edit_EffectPetals": {"tr": "Yapraklar", "en": "Petals"},
+  "Edit_EffectSnow": {"tr": "Kar", "en": "Snow"},
+  "Edit_EffectStars": {"tr": "Yıldızlar", "en": "Stars"},
+  "Edit_LaunchStrength": {"tr": "Miktar", "en": "Amount"},
+  "Edit_LaunchSpeed": {"tr": "Hız", "en": "Speed"},
+  "Edit_LaunchPicture": {"tr": "Düğmeye resim, GIF veya video koy", "en": "Put a picture, GIF or video on the button"},
+  "Edit_LaunchPictureRemove": {"tr": "Resmi kaldır", "en": "Remove the picture"},
   "Edit_MenuFloating": {"tr": "Menü kenardan ayrı dursun", "en": "Lift the menu off the window edge"},
   "Edit_Scene": {"tr": "Hareketli sahne", "en": "Moving scene"},
   "Edit_NoScene": {"tr": "Yok", "en": "None"},
@@ -2545,6 +2569,9 @@
   "Wallpaper_Choose": {"tr": "Resim, GIF veya video seç", "en": "Choose a picture, GIF or video"},
   "Wallpaper_Remove": {"tr": "Arka planı kaldır", "en": "Remove background"},
   "Wallpaper_Files": {"tr": "Resim, GIF ve videolar", "en": "Pictures, GIFs and videos"},
+  "Acc_GameDefault": {"tr": "Hesap: seçili olan", "en": "Account: selected one"},
+  "Acc_GameAs": {"tr": "Hesap: {0}", "en": "Account: {0}"},
+  "Acc_GameHint": {"tr": "Bu oyunu PieStrap'ten açınca kullanılacak hesap", "en": "The account used when you open this game from PieStrap"},
   "Acc_Select": {"tr": "Seç", "en": "Select"},
   "Acc_Opening": {"tr": "Roblox {0} hesabıyla açılıyor...", "en": "Opening Roblox as {0}..."},
   "Acc_SignedOut": {"tr": "{0} oturumu kapanmış. Açılan pencerede giriş yap; Roblox kendiliğinden açılır.", "en": "{0} is signed out. Sign in in the window that opened and Roblox will start by itself."},

@@ -93,28 +93,32 @@ public static partial class ServerRegionService
     internal static IEnumerable<string> MostRecentUniqueFirst(IEnumerable<string> placeIds) =>
         placeIds.Reverse().Distinct(StringComparer.Ordinal);
 
-    private static ((string Path, long Length) Stamp, List<(string JobId, string PlaceId, string Ip)> Joins) _joinCache;
+    private static readonly object JoinLock = new();
+    private static JoinLog? _joinLog;
 
     /// <summary>En son günlükteki son katılım. Genel IP henüz yazılmadıysa Ip özel adres olabilir.</summary>
     public static (string JobId, string PlaceId, string Ip, string Key)? ReadLatestJoin(DateTime minLogLastWriteUtc)
     {
         var file = PlayerLogs().FirstOrDefault();
         if (file is null || file.LastWriteTimeUtc < minLogLastWriteUtc) return null;
-        // Günlük büyümediyse yeniden okuma (her 2 saniyede tüm dosyayı taramamak için).
-        var stamp = (file.FullName, file.Length);
-        if (_joinCache.Stamp != stamp) _joinCache = (stamp, ReadJoins(file));
-        var joins = _joinCache.Joins;
-        if (joins.Count == 0) return null;
-        // Key her katılımda değişir: aynı sunucuya tekrar giriş de yakalanır.
-        var last = joins[^1];
-        return (last.JobId, last.PlaceId, last.Ip, $"{file.Name}:{joins.Count}");
+        lock (JoinLock)
+        {
+            // Oyun boyunca 2 saniyede bir bakılır; günlüğün yalnızca yeni satırları okunur.
+            if (_joinLog?.Path != file.FullName) _joinLog = new JoinLog(file.FullName);
+            _joinLog.ReadNew();
+            var joins = _joinLog.Joins;
+            if (joins.Count == 0) return null;
+            // Key her katılımda değişir: aynı sunucuya tekrar giriş de yakalanır.
+            var last = joins[^1];
+            return (last.JobId, last.PlaceId, last.Ip, $"{file.Name}:{joins.Count}");
+        }
     }
 
     /// <summary>Son 30 günlükten sunucu kimliği → genel IP eşlemesi (eski kayıtları tamamlamak için).</summary>
     public static Dictionary<string, string> ReadServerIps()
     {
         var result = new Dictionary<string, string>();
-        foreach (var join in PlayerLogs().Take(30).SelectMany(ReadJoins))
+        foreach (var join in PlayerLogs().Take(30).SelectMany(f => { var log = new JoinLog(f.FullName); log.ReadNew(); return log.Joins; }))
             if (IsPublic(join.Ip)) result.TryAdd(join.JobId, join.Ip);
         return result;
     }
@@ -151,32 +155,61 @@ public static partial class ServerRegionService
         ? Array.Empty<FileInfo>()
         : new DirectoryInfo(AppPaths.RobloxLogsDir).GetFiles("*_Player_*.log").OrderByDescending(f => f.LastWriteTimeUtc);
 
-    private static List<(string JobId, string PlaceId, string Ip)> ReadJoins(FileInfo file)
+    /// <summary>Bir günlükteki katılımlar. Her okuma, öncekinin kaldığı satırdan sürer.</summary>
+    internal sealed class JoinLog(string path)
     {
-        var joins = new List<(string JobId, string PlaceId, string Ip)>();
-        try
+        private long _offset;
+
+        public string Path { get; } = path;
+        public List<(string JobId, string PlaceId, string Ip)> Joins { get; } = new();
+
+        public void ReadNew()
         {
-            using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using var reader = new StreamReader(stream);
-            while (reader.ReadLine() is { } line)
+            try
             {
-                if (line.Length > 4000) continue;
-                var m = JoiningGame().Match(line);
-                if (m.Success)
+                using var stream = new FileStream(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                if (stream.Length < _offset) { _offset = 0; Joins.Clear(); } // dosya baştan yazılmış
+                if (stream.Length == _offset) return;
+                stream.Position = _offset;
+                var buffer = new byte[128 * 1024];
+                var kept = 0; // önceki okumadan kalan yarım satır
+                int read;
+                while ((read = stream.Read(buffer, kept, buffer.Length - kept)) > 0)
                 {
-                    joins.Add((m.Groups["job"].Value, m.Groups["place"].Value, m.Groups["ip"].Value));
-                    continue;
+                    var data = buffer.AsSpan(0, kept + read);
+                    int end, start = 0;
+                    while ((end = data[start..].IndexOf((byte)'\n')) >= 0)
+                    {
+                        ReadLine(data.Slice(start, end));
+                        start += end + 1;
+                    }
+                    _offset += start;
+                    kept = data.Length - start;
+                    if (kept == buffer.Length) { _offset += kept; kept = 0; } // satır olamayacak kadar uzun
+                    else data[start..].CopyTo(buffer);
                 }
-                // Genel sunucu adresi (UDMUX) katılım satırından sonra ayrı satırda gelir.
-                var udmux = UdmuxAddress().Match(line);
-                if (!udmux.Success) udmux = ConnectingUdmux().Match(line);
-                if (udmux.Success && joins.Count > 0 && IsPublic(udmux.Groups["ip"].Value))
-                    joins[^1] = (joins[^1].JobId, joins[^1].PlaceId, udmux.Groups["ip"].Value);
             }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
-        return joins;
+
+        private void ReadLine(ReadOnlySpan<byte> bytes)
+        {
+            // Satırların neredeyse hiçbiri bizi ilgilendirmez; onlar metne bile çevrilmez.
+            if (bytes.Length > 4000 || bytes.IndexOf("! Joining game"u8) < 0 && bytes.IndexOf("UDMUX"u8) < 0) return;
+            var line = Encoding.UTF8.GetString(bytes);
+            var m = JoiningGame().Match(line);
+            if (m.Success)
+            {
+                Joins.Add((m.Groups["job"].Value, m.Groups["place"].Value, m.Groups["ip"].Value));
+                return;
+            }
+            // Genel sunucu adresi (UDMUX) katılım satırından sonra ayrı satırda gelir.
+            var udmux = UdmuxAddress().Match(line);
+            if (!udmux.Success) udmux = ConnectingUdmux().Match(line);
+            if (udmux.Success && Joins.Count > 0 && IsPublic(udmux.Groups["ip"].Value))
+                Joins[^1] = (Joins[^1].JobId, Joins[^1].PlaceId, udmux.Groups["ip"].Value);
+        }
     }
 
     /// <summary>En son oyuncu günlüğündeki son sunucu bilgisini döndürür; yoksa null.</summary>

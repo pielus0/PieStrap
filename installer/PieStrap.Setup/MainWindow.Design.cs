@@ -86,6 +86,7 @@ public partial class MainWindow
         _chosen = id;
         ShowDesign(_designs[id]);
         UpdatePickTexts();
+        UpdatePageChrome(); // düğme "Benimki kalsın" demeyi bıraksın
         _tour.Stop();
         if (SystemParameters.ClientAreaAnimation) _tour.Start(); // yeni tasarımın ilk sayfası hemen geçmesin
     }

@@ -21,13 +21,32 @@ public sealed class ThemeDesign
     public string Author { get; set; } = "";
     public string Font { get; set; } = "Segoe UI";
     public double Spacing { get; set; } = 1;
+    internal string? OwnLogo { get; set; }
+    /// <summary><see cref="Logo.Names"/> içinden biri. Dosyada yazmıyorsa sahneye uyar.</summary>
+    public string LogoName => OwnLogo ?? Logo.ForScene(Image.Length > 0 ? "" : Scene);
     public double CardRadius { get; set; } = 10;
     public double CardBorder { get; set; } = 1;
     public double CardOpacity { get; set; } = 1;
     public double ButtonRadius { get; set; } = 7;
     public double ButtonBorder { get; set; } = 1;
-    /// <summary>Başlat düğmesinin ucu yapboz parçalarına ayrılır.</summary>
-    public bool LaunchPieces { get; set; }
+    /// <summary>0.8.3'te yapbozu açan ayar; eski dosyalar çalışmaya devam etsin.</summary>
+    internal bool LegacyPieces { get; set; }
+    internal string? OwnLaunchEffect { get; set; }
+    /// <summary>Başlat düğmesinin hareketi: <see cref="ButtonEffect.Names"/> içinden biri.</summary>
+    public string LaunchEffect => OwnLaunchEffect ?? (LegacyPieces ? ButtonEffect.Puzzle : ButtonEffect.None);
+    public double LaunchStrength { get; set; } = 1;
+    public double LaunchSpeed { get; set; } = 1;
+    /// <summary>Boşsa PieStrap'in kendi yazısı görünür.</summary>
+    public string LaunchText { get; set; } = "";
+    public double LaunchTextSize { get; set; } = 20;
+    public double LaunchHeight { get; set; } = 84;
+    /// <summary>Yazılmamışsa öteki düğmelerle aynıdır.</summary>
+    public double? LaunchRadius { get; set; }
+    /// <summary>Düğmenin içindeki resim, GIF veya video.</summary>
+    public string LaunchImage { get; set; } = "";
+    public double LaunchDim { get; set; } = 0.35;
+    /// <summary>Yazının altında Roblox'un hangi hesapla açılacağı görünür.</summary>
+    public bool LaunchAccount { get; set; } = true;
     public double InputRadius { get; set; } = 6;
     public double InputBorder { get; set; } = 1;
     /// <summary>Resim, GIF veya video dosyasının adı. Doluysa sahnenin yerine geçer.</summary>
@@ -39,6 +58,8 @@ public sealed class ThemeDesign
     public string MenuPosition { get; set; } = "left";
     public bool MenuLabels { get; set; } = true;
     public bool MenuFloating { get; set; }
+    /// <summary>Tasarımın klasöründe bulunması gereken dosyalar.</summary>
+    public IReadOnlyList<string> MediaFiles => new[] { Image, LaunchImage }.Where(i => i.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     public bool HasWallpaper => Image.Length > 0 || Scene.Length > 0;
     /// <summary>Uygulama fırçası adı → renk; yalnızca dosyada yazılı olanlar.</summary>
     public Dictionary<string, Color> Colors { get; } = new(StringComparer.Ordinal);
@@ -67,6 +88,7 @@ public static class ThemeService
         ["border"] = "BorderBrushColor", ["button"] = "ButtonBrush", ["buttonHover"] = "ButtonHoverBrush",
         ["buttonBorder"] = "ButtonBorderBrush", ["text"] = "TextPrimary", ["textMuted"] = "TextMuted",
         ["accent"] = "AccentBrush", ["accentText"] = "AccentTextBrush",
+        ["launch"] = "LaunchBrush", ["launchText"] = "LaunchTextBrush",
     };
 
     private static readonly Dictionary<string, (double Min, double Max, Action<ThemeDesign, double> Set)> Numbers = new(StringComparer.Ordinal)
@@ -81,27 +103,44 @@ public static class ThemeService
         ["input.border"] = (0, 4, (d, v) => d.InputBorder = v),
         ["window.dim"] = (0, 1, (d, v) => d.ImageDim = v),
         ["window.blur"] = (0, 60, (d, v) => d.ImageBlur = v),
+        ["launch.strength"] = (0.2, 2, (d, v) => d.LaunchStrength = v),
+        ["launch.speed"] = (0.2, 3, (d, v) => d.LaunchSpeed = v),
+        ["launch.textSize"] = (12, 30, (d, v) => d.LaunchTextSize = v),
+        ["launch.height"] = (64, 140, (d, v) => d.LaunchHeight = v),
+        ["launch.radius"] = (0, 70, (d, v) => d.LaunchRadius = v),
+        ["launch.dim"] = (0, 1, (d, v) => d.LaunchDim = v),
     };
 
     private static readonly Dictionary<string, Action<ThemeDesign, string>> Texts = new(StringComparer.Ordinal)
     {
         ["name"] = (d, v) => d.Name = v, ["author"] = (d, v) => d.Author = v,
         ["font"] = (d, v) => d.Font = v, ["window.image"] = (d, v) => d.Image = v,
+        ["launch.image"] = (d, v) => d.LaunchImage = v, ["launch.text"] = (d, v) => d.LaunchText = OneLine(v),
     };
 
     private static readonly Dictionary<string, (string[] Allowed, Action<ThemeDesign, string> Set)> Choices = new(StringComparer.Ordinal)
     {
+        ["logo"] = (Logo.Names, (d, v) => d.OwnLogo = v),
         ["menu.position"] = (["left", "right", "top", "bottom"], (d, v) => d.MenuPosition = v),
         ["window.scene"] = (["", .. Scene.Names], (d, v) => d.Scene = v),
+        ["launch.effect"] = (ButtonEffect.Names, (d, v) => d.OwnLaunchEffect = v),
     };
 
     private static readonly Dictionary<string, Action<ThemeDesign, bool>> Switches = new(StringComparer.Ordinal)
     {
         ["menu.labels"] = (d, v) => d.MenuLabels = v, ["menu.floating"] = (d, v) => d.MenuFloating = v,
-        ["button.pieces"] = (d, v) => d.LaunchPieces = v,
+        ["button.pieces"] = (d, v) => d.LegacyPieces = v, ["launch.account"] = (d, v) => d.LaunchAccount = v,
     };
 
-    private static readonly string[] Sections = { "card", "button", "input", "menu", "window", "colors" };
+    private static readonly string[] Sections = { "card", "button", "input", "menu", "launch", "window", "colors" };
+
+    public const int MaxLaunchText = 40;
+
+    private static string OneLine(string text)
+    {
+        text = Regex.Replace(text, @"[\s\p{Cc}]+", " ").Trim();
+        return text.Length > MaxLaunchText ? text[..MaxLaunchText].Trim() : text;
+    }
 
     public static bool IsBuiltIn(string? id) => BuiltIn.Contains(id);
 
@@ -148,9 +187,9 @@ public static class ThemeService
         var target = Directory.CreateDirectory(Path.Combine(root, name)).FullName;
         File.WriteAllText(Path.Combine(target, FileName),
             new Regex("(\"name\"\\s*:\\s*)\"[^\"]*\"").Replace(text, m => m.Groups[1].Value + JsonSerializer.Serialize(name), 1));
-        if (folder is not null && Parse(Encoding.UTF8.GetBytes(text)).Design?.Image is { Length: > 0 } image &&
-            File.Exists(Path.Combine(folder, image)))
-            File.Copy(Path.Combine(folder, image), Path.Combine(target, image));
+        if (folder is not null)
+            foreach (var media in Parse(Encoding.UTF8.GetBytes(text)).Design?.MediaFiles ?? [])
+                if (File.Exists(Path.Combine(folder, media))) File.Copy(Path.Combine(folder, media), Path.Combine(target, media));
         return UserPrefix + name;
     }
 
@@ -162,19 +201,21 @@ public static class ThemeService
     {
         var folder = UserFolder(id, themesDir) ?? throw new IOException("Hazır tasarım değiştirilemez.");
         var file = Path.Combine(folder, FileName);
-        var name = "";
-        if (source is not null)
-        {
-            var (stem, extension) = (Path.GetFileNameWithoutExtension(source), Path.GetExtension(source));
-            name = stem + extension;
-            if (!string.Equals(Path.GetFullPath(source), Path.Combine(folder, name), StringComparison.OrdinalIgnoreCase))
-            {
-                for (var i = 2; File.Exists(Path.Combine(folder, name)); i++) name = $"{stem} {i}{extension}";
-                File.Copy(source, Path.Combine(folder, name));
-            }
-        }
+        var name = source is null ? "" : AddMedia(id, source, themesDir);
         // Kopyalama uzun sürebilir; bu arada kaydedilen bir değişiklik kaybolmasın diye metin en son okunur.
         File.WriteAllBytes(file, WithText(File.ReadAllBytes(file), "window", "image", name));
+    }
+
+    /// <summary>Resim, GIF veya videoyu temanın klasörüne kopyalar ve oradaki adını döndürür. Aynı adlı eski dosyanın üstüne yazmaz.</summary>
+    public static string AddMedia(string id, string source, string? themesDir = null)
+    {
+        var folder = UserFolder(id, themesDir) ?? throw new IOException("Hazır tasarım değiştirilemez.");
+        var (stem, extension) = (Path.GetFileNameWithoutExtension(source), Path.GetExtension(source));
+        var name = stem + extension;
+        if (string.Equals(Path.GetFullPath(source), Path.Combine(folder, name), StringComparison.OrdinalIgnoreCase)) return name;
+        for (var i = 2; File.Exists(Path.Combine(folder, name)); i++) name = $"{stem} {i}{extension}";
+        File.Copy(source, Path.Combine(folder, name));
+        return name;
     }
 
     /// <summary>Tek bir metin değerini yerinde değiştirir; ayar veya bölüm yoksa ekler.</summary>
@@ -247,11 +288,20 @@ public static class ThemeService
             var file = new FileInfo(UserFile(id, themesDir) ?? throw new IOException("Geçersiz tema adı."));
             if (file.Length > MaxFileBytes) throw new IOException("Tema dosyası çok büyük.");
             var result = Parse(File.ReadAllBytes(file.FullName));
-            if (result.Design is not { Image.Length: > 0 } design || File.Exists(Path.Combine(file.DirectoryName!, design.Image)))
-                return result;
-            var problem = new ThemeProblem(ThemeProblemKind.ImageMissing, Setting: "window.image", Detail: design.Image);
-            design.Image = "";
-            return result with { Problems = [.. result.Problems, problem] };
+            if (result.Design is not { } design) return result;
+            bool Missing(string image) => image.Length > 0 && !File.Exists(Path.Combine(file.DirectoryName!, image));
+            var problems = result.Problems.ToList();
+            if (Missing(design.Image))
+            {
+                problems.Add(new ThemeProblem(ThemeProblemKind.ImageMissing, Setting: "window.image", Detail: design.Image));
+                design.Image = "";
+            }
+            if (Missing(design.LaunchImage))
+            {
+                problems.Add(new ThemeProblem(ThemeProblemKind.ImageMissing, Setting: "launch.image", Detail: design.LaunchImage));
+                design.LaunchImage = "";
+            }
+            return result with { Problems = problems };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -340,7 +390,7 @@ public static class ThemeService
         {
             if (key == "font" && !IsInstalledFont(text)) return new(ThemeProblemKind.FontMissing, line, key, text);
             // Yalnızca temanın kendi klasöründeki dosya: ağ adresi veya üst klasör olamaz.
-            if (key == "window.image" && text.Length > 0 && !IsPlainName(text)) return new(ThemeProblemKind.WrongValue, line, key);
+            if ((key is "window.image" or "launch.image") && text.Length > 0 && !IsPlainName(text)) return new(ThemeProblemKind.WrongValue, line, key);
             set(design, text);
             return null;
         }
@@ -371,6 +421,12 @@ public static class ThemeService
             resources["RowSelectedBrush"] = resources["TagBrush"] = Brush(Mix(card0, accent, 0.3));
             resources["RowAltBrush"] = Brush(Mix(card0, ColorOf(resources, "BgBrush"), 0.3));
         }
+
+        resources["LogoImage"] = Logo.Image(design.LogoName, ColorOf(resources, "AccentBrush"));
+
+        // Başlat düğmesinin ayrı rengi yoksa vurgu rengini kullanır.
+        if (!design.Colors.ContainsKey("LaunchBrush")) resources["LaunchBrush"] = Brush(ColorOf(resources, "AccentBrush"));
+        if (!design.Colors.ContainsKey("LaunchTextBrush")) resources["LaunchTextBrush"] = Brush(ColorOf(resources, "AccentTextBrush"));
 
         resources["WallpaperShade"] = Brush(ColorOf(resources, "BgBrush"), design.HasWallpaper ? design.ImageDim : 1);
         // Ayar sayfalarında yazı çoktur: orada arka plan daha da koyulaşır, ana sayfada açıkta kalır.
@@ -410,13 +466,17 @@ public static class ThemeService
     /// <summary>Düzenleyicide tek renk seçilir; ona bağlı ara tonlar da birlikte değişir ki eski renkten iz kalmasın.</summary>
     internal static IReadOnlyList<(string Name, Color Color)> WithRelatedColors(string name, Color color, Func<string, Color> current) => name switch
     {
-        "accent" => [(name, color), ("accentText", Contrast(color, System.Windows.Media.Colors.White) >= 3 ? System.Windows.Media.Colors.White : Color.FromRgb(0x14, 0x15, 0x1A))],
+        "accent" => [(name, color), ("accentText", TextOn(color))],
+        "launch" => [(name, color), ("launchText", TextOn(color))],
         "background" => [(name, color), ("input", Mix(color, System.Windows.Media.Colors.Black, 0.2))],
         "card" => [(name, color), ("panel", Mix(color, current("text"), 0.03)), ("border", Mix(color, current("text"), 0.12))],
         "button" => [(name, color), ("buttonHover", Mix(color, current("text"), 0.08)), ("buttonBorder", Mix(color, current("text"), 0.18))],
         "text" => [(name, color), ("textMuted", Mix(color, current("card"), 0.35))],
         _ => [(name, color)],
     };
+
+    private static Color TextOn(Color back) =>
+        Contrast(back, System.Windows.Media.Colors.White) >= 3 ? System.Windows.Media.Colors.White : Color.FromRgb(0x14, 0x15, 0x1A);
 
     /// <summary>WCAG karşıtlık oranı (1-21); normal yazı için 4,5 ve üstü rahat okunur.</summary>
     internal static double Contrast(Color a, Color b)

@@ -86,7 +86,7 @@ public partial class MainWindow
         var text = design.Design.Author.Length > 0 ? UiLocalization.FormatKey("Theme_ImportBy", design.Design.Author) : "";
         if (design.Problems.FirstOrDefault(p => p.Kind == ThemeProblemKind.FontMissing) is { } font) text += "\n" + UiLocalization.FormatKey("Theme_Font", font.Detail);
         if (design.Problems.FirstOrDefault(p => p.Kind == ThemeProblemKind.ImageMissing) is { } image) text += "\n" + UiLocalization.FormatKey("Theme_Image", image.Detail);
-        if (Scenes.WallpaperView.IsVideo(design.Design.Image)) text += "\n" + UiLocalization.TranslateKey("Theme_ImportVideo");
+        if (design.Design.MediaFiles.Any(Scenes.WallpaperView.IsVideo)) text += "\n" + UiLocalization.TranslateKey("Theme_ImportVideo");
         var preview = new System.Windows.Controls.Viewbox { Width = 312, Child = DesignPreview.Window(design.Design, design.Folder), HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
         return MessageBox.Show(this, text.Trim() + "\n\n" + UiLocalization.TranslateKey("Theme_ImportAsk"), design.Name, MessageBoxButton.YesNo, MessageBoxImage.Question, "Dlg_Add", content: preview) == MessageBoxResult.Yes;
     }

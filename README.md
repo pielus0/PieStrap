@@ -23,7 +23,7 @@
 
 - Pick one of ten designs. Six have moving backgrounds, such as crows under a red moon or a pagoda in falling blossoms.
 - Use your own picture, GIF or video as the background. It pauses while you play, so it doesn't cost you FPS.
-- Press Customize to change a design's colors, corners, font, spacing and menu, and see each change right away. You can also edit its file by hand.
+- Press Customize to change a design's colors, corners, font, spacing, menu, logo and launch button, and see each change right away. You can also edit its file by hand.
 - Share a design as a single file, or drag one onto PieStrap to preview and add it.
 - Try the designs in the setup before you install anything.
 

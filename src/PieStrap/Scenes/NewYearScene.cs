@@ -213,7 +213,8 @@ internal sealed class NewYearScene : Scene
 
     private void Firework(int slot, bool midnightOnly)
     {
-        var visual = Moving(_ => { });
+        var visual = new DrawingVisual(); // her karede yeniden çizilir
+        Root.Children.Add(visual);
         var cycle = 4.7 + slot % 5 * 0.7;
         var drawn = true;
         Animate(t =>

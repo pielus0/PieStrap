@@ -150,6 +150,12 @@ public partial class App : Application
         }
         _singleInstance = singleInstance;
         _ = AccountSessions.DeletePendingAsync();
+        // Açılışı yavaşlatmasın diye pencere geldikten sonra.
+        _ = Task.Delay(TimeSpan.FromSeconds(8)).ContinueWith(_ =>
+        {
+            try { StorageCleanup.Run(); }
+            catch (Exception ex) { AppLog.Write("Kullanılmayan dosyalar silinemedi.", ex); }
+        }, TaskScheduler.Default);
 
         var startupSettings = new SettingsService().Load();
         ApplyAppearance(startupSettings);

@@ -2,6 +2,28 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.8.4] - 2026-12-30
+
+### Added
+
+- FastFlag presets show which one is applied to the active profile. Back to my settings puts the profile back to how it was before you tried a preset.
+- Pinned games can have their own account. Opening the game from PieStrap uses that account, and your selected account stays as it is.
+- Customize has a Launch button section that works with every design. Change its text, colors, size and corners, put a picture, GIF or video on it, and pick one of six effects.
+- Every design has its own PieStrap logo. You can pick any of them for your own designs in Customize.
+
+### Changed
+
+- PieStrap opens faster, and so does Play in the browser. The installed app is now a small program with its files next to it instead of one large file.
+- Animated designs use less memory, and they pause while another window fully covers PieStrap.
+- While you play, PieStrap reads only the new lines of Roblox's log instead of the whole file every two seconds.
+- Old update installers and other leftover PieStrap files are deleted automatically.
+
+### Fixed
+
+- FastFlags imported from other launchers were applied, but the Settings tab on the FastFlags page showed them as off.
+- Trying one FastFlag preset after another mixed their values. The page now also says how many FastFlags changed.
+- If you use your own design and picked another one in Setup, the button still said Keep mine.
+
 ## [0.8.3] - 2026-12-30
 
 ### Added

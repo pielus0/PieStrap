@@ -14,6 +14,7 @@
 
     <Feature Id="PieStrapFeature" Title="PieStrap" Level="1">
       <ComponentRef Id="PieStrapExecutable" />
+      <ComponentGroupRef Id="PieStrapFiles" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />
     </Feature>
@@ -31,11 +32,18 @@
       <Directory Id="ProgramsFolder" Name="Programs">
         <Directory Id="INSTALLFOLDER" Name="PieStrap">
           <Component Id="PieStrapExecutable" Guid="3F64A1EC-96F4-44F0-B3D8-65F09A93EAB1">
-            <File Id="PieStrapExe" Source="$(var.AppExePath)" KeyPath="yes" />
+            <File Id="PieStrapExe" Source="$(var.AppDir)\PieStrap.exe" KeyPath="yes" />
           </Component>
         </Directory>
       </Directory>
     </StandardDirectory>
+
+    <!-- Tek büyük exe her açılışta baştan tarandığı için uygulama küçük bir exe ve yanındaki dosyalar olarak kurulur. -->
+    <ComponentGroup Id="PieStrapFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.AppDir)\**">
+        <Exclude Files="$(var.AppDir)\PieStrap.exe" />
+      </Files>
+    </ComponentGroup>
 
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="PieStrapProgramMenuFolder" Name="PieStrap">

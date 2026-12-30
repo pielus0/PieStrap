@@ -4,7 +4,7 @@
         Title="PieStrap Setup" Width="990" Height="645"
         ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource PrimaryText}" FontFamily="{DynamicResource UiFont}"
-        Icon="/Assets/PieStrap.ico" UseLayoutRounding="True">
+        Icon="{DynamicResource LogoImage}" UseLayoutRounding="True">
     <Grid x:Name="Root">
         <!-- Seçilen tasarım "İyi seçim!" anında buradan bütün pencereye yayılır. -->
         <Grid x:Name="Backdrop" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True">
@@ -21,7 +21,7 @@
 
             <Grid Margin="28,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="/Assets/PieStrap.ico" Width="24" Height="24" Margin="0,0,10,0" />
+                    <Image Source="{DynamicResource LogoImage}" Width="24" Height="24" Margin="0,0,10,0" />
                     <TextBlock Text="PieStrap" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
                 </StackPanel>
                 <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="{DynamicResource ButtonCorner}" Padding="18,7">

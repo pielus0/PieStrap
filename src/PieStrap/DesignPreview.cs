@@ -18,10 +18,15 @@ internal static class DesignPreview
         var design = ThemeService.Load(entry.Id).Design;
         var panel = new W.StackPanel();
         panel.Children.Add(design is null ? Broken() : Window(design, ThemeService.UserFolder(entry.Id)));
-        panel.Children.Add(new W.TextBlock
+        var name = new W.DockPanel { Margin = new Thickness(4, 7, 4, 3) };
+        if (design is not null)
         {
-            Text = entry.Name, Margin = new Thickness(4, 7, 4, 3), TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeights.SemiBold,
-        });
+            var logo = new W.Image { Source = Logo.Image(design.LogoName, ((SolidColorBrush)Color(design, "AccentBrush")).Color), Width = 18, Height = 18, Margin = new Thickness(0, 0, 6, 0) };
+            W.DockPanel.SetDock(logo, W.Dock.Left);
+            name.Children.Add(logo);
+        }
+        name.Children.Add(new W.TextBlock { Text = entry.Name, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(name);
         return panel;
     }
 
@@ -54,7 +59,8 @@ internal static class DesignPreview
 
         var page = new W.StackPanel { Margin = new Thickness(9, 9, 9, 6) };
         layout.Children.Add(page);
-        var play = Box(design, "AccentBrush", 1, design.ButtonRadius * 0.4);
+        var play = Box(design, design.Colors.ContainsKey("LaunchBrush") ? "LaunchBrush" : "AccentBrush", 1, (design.LaunchRadius ?? design.ButtonRadius) * 0.4);
+        if (LaunchPicture(design, folder) is { } picture) play.Background = new ImageBrush(picture) { Stretch = Stretch.UniformToFill };
         play.Height = 16;
         play.Margin = new Thickness(0, 0, 0, 5);
         page.Children.Add(play);
@@ -76,26 +82,57 @@ internal static class DesignPreview
         if (design.Image.Length > 0 && folder is not null)
         {
             if (WallpaperView.IsVideo(design.Image)) return null;
-            try { return new W.Image { Source = WallpaperView.LoadPicture(Path.Combine(folder, design.Image), 320), Stretch = Stretch.UniformToFill }; }
-            catch (Exception ex) when (ex is IOException or NotSupportedException or UnauthorizedAccessException or ArgumentException
-                                           or FormatException or InvalidOperationException or System.Runtime.InteropServices.COMException) { return null; }
+            return SmallPicture(Path.Combine(folder, design.Image)) is { } picture ? new W.Image { Source = picture, Stretch = Stretch.UniformToFill } : null;
         }
-        return design.Scene.Length > 0 ? new W.Image { Source = ScenePicture(design.Scene) } : null;
+        if (design.Scene.Length == 0) return null;
+        var image = new W.Image();
+        _ = ShowSceneAsync(image, design.Scene);
+        return image;
     }
 
-    private static readonly Dictionary<string, RenderTargetBitmap> Pictures = new();
+    private static BitmapSource? LaunchPicture(ThemeDesign design, string? folder) =>
+        folder is null || design.LaunchImage.Length == 0 || WallpaperView.IsVideo(design.LaunchImage) ? null : SmallPicture(Path.Combine(folder, design.LaunchImage));
 
-    /// <summary>Sahnenin küçük resmi bir kez çizilir; kutucuklar gerçek boyutta sahne taşımaz.</summary>
-    private static RenderTargetBitmap ScenePicture(string name)
+    private static BitmapSource? SmallPicture(string path)
+    {
+        try { return WallpaperView.LoadPicture(path, 320); }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or UnauthorizedAccessException or ArgumentException
+                                       or FormatException or InvalidOperationException or System.Runtime.InteropServices.COMException) { return null; }
+    }
+
+    private static readonly Dictionary<string, Task<BitmapSource>> Pictures = new();
+
+    private static async Task ShowSceneAsync(W.Image image, string name)
+    {
+        try { image.Source = await ScenePicture(name); }
+        catch (Exception ex) { AppLog.Write("Tasarım önizlemesi çizilemedi.", ex); } // zemin rengi görünür
+    }
+
+    /// <summary>Sahnenin küçük resmi bir kez, ayrı bir iş parçacığında çizilir; sayfa beklemeden açılır.</summary>
+    private static Task<BitmapSource> ScenePicture(string name)
     {
         if (Pictures.TryGetValue(name, out var picture)) return picture;
+        var done = new TaskCompletionSource<BitmapSource>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { done.SetResult(DrawScene(name)); }
+            catch (Exception ex) { done.SetException(ex); }
+            finally { System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+        }) { IsBackground = true, Name = "Preview", Priority = ThreadPriority.BelowNormal };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return Pictures[name] = done.Task;
+    }
+
+    internal static BitmapSource DrawScene(string name)
+    {
         var scene = new SceneView(name);
         scene.Measure(new System.Windows.Size(Width, Height));
         scene.Arrange(new Rect(0, 0, Width, Height));
-        picture = new RenderTargetBitmap((int)Width * 2, (int)Height * 2, 192, 192, PixelFormats.Pbgra32);
+        var picture = new RenderTargetBitmap((int)Width * 2, (int)Height * 2, 192, 192, PixelFormats.Pbgra32);
         picture.Render(scene);
         picture.Freeze();
-        return Pictures[name] = picture;
+        return picture;
     }
 
     private static Brush Color(ThemeDesign design, string key) =>
