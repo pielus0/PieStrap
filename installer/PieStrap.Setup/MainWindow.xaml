@@ -24,7 +24,7 @@
                     <Image Source="{DynamicResource LogoImage}" Width="24" Height="24" Margin="0,0,10,0" />
                     <TextBlock Text="PieStrap" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
                 </StackPanel>
-                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="{DynamicResource ButtonCorner}" Padding="18,7">
+                <Border x:Name="Steps" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource Card}" CornerRadius="{DynamicResource ButtonCorner}" Padding="18,7">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="PickStep" FontSize="13" />
                     <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="9" Margin="14,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedText}" />

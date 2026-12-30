@@ -29,6 +29,8 @@
                 <TextBlock Text="Pie" FontSize="31" FontWeight="Light" Foreground="{DynamicResource TextMuted}" />
                 <TextBlock Text="Strap" FontSize="31" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
             </StackPanel>
+            <TextBlock x:Name="UpdateText" Visibility="Collapsed" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="88,0,0,0" />
         </Grid>
     </Border>
 </Window>

@@ -397,20 +397,21 @@ public partial class MainWindow : Window
     {
         var productCode = FindInstalledProductCode();
         string prompt = productCode is null
-            ? "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu PieStrap.exe silinecek; kişisel ayarların korunacak."
-            : "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.";
+            ? "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp bu PieStrap.exe silinecek. Ayarların kalsın mı, sonraki adımda seçersin."
+            : "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Ayarların kalsın mı, sonraki adımda seçersin.";
         if (MessageBox.Show(this, UiLocalization.Translate(prompt),
                 UiLocalization.Translate("PieStrap'i kaldır"), MessageBoxButton.YesNo, MessageBoxImage.Warning, "Dlg_Uninstall") != MessageBoxResult.Yes)
             return;
+        var data = UserData.Ask(this) ? UserData.Delete : UserData.Keep;
 
         try
         {
             if (productCode is Guid installedProductCode)
-                Process.Start(new ProcessStartInfo("msiexec.exe", $"/x {{{installedProductCode:D}}}") { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo("msiexec.exe", $"/x {{{installedProductCode:D}}} USERDATA={data}") { UseShellExecute = true });
             else
             {
                 ProtocolRegistrar.Unregister();
-                SchedulePortableExecutableRemoval();
+                SchedulePortableExecutableRemoval(data);
             }
             Close();
         }
@@ -421,12 +422,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void SchedulePortableExecutableRemoval()
+    private static void SchedulePortableExecutableRemoval(string data)
     {
         string executablePath = Environment.ProcessPath
             ?? throw new InvalidOperationException("Could not locate the running PieStrap executable.");
         string escapedPath = executablePath.Replace("'", "''");
-        string script = $"$targetProcessId = {Environment.ProcessId}; while (Get-Process -Id $targetProcessId -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 400 }}; Remove-Item -LiteralPath '{escapedPath}' -Force -ErrorAction SilentlyContinue";
+        string script = $"$targetProcessId = {Environment.ProcessId}; while (Get-Process -Id $targetProcessId -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 400 }}; Start-Process -FilePath '{escapedPath}' -ArgumentList '{UserData.Argument} {data}' -Wait; Remove-Item -LiteralPath '{escapedPath}' -Force -ErrorAction SilentlyContinue";
         string encodedScript = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         string windowsPowerShell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),
             "System32", "WindowsPowerShell", "v1.0", "powershell.exe");

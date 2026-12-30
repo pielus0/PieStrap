@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         InstallPathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "PieStrap");
         InitDesigns();
+        InitUpdate();
         ApplyLanguage();
         // Dosyalar kopyalanırken pencere kapanırsa kurulum sahipsiz kalır.
         Closing += (_, e) => e.Cancel = _page == 2;
@@ -45,7 +46,7 @@ public partial class MainWindow : Window
         StartMenuShortcutText.Text = T("Start Menu icon", "Başlat menüsü kısayolu");
         StudioInstallTitle.Text = T("Roblox Studio (optional)", "Roblox Studio (isteğe bağlı)");
         StudioInstallDescription.Text = T("Open Roblox's official Studio download page after setup finishes.", "Kurulum bitince Roblox'un resmi Studio indirme sayfası açılır.");
-        ProgressTitle.Text = T("Installing PieStrap", "PieStrap kuruluyor");
+        ProgressTitle.Text = _updating is null ? T("Installing PieStrap", "PieStrap kuruluyor") : T("Updating PieStrap", "PieStrap güncelleniyor");
         CompletionTitle.Text = T("PieStrap is ready!", "PieStrap hazır!");
         UpdateCompletionText();
         ConfigureActionButton.Content = T("Open PieStrap", "PieStrap'i aç");
@@ -167,27 +168,36 @@ public partial class MainWindow : Window
 
     private async Task InstallAsync()
     {
-        if (string.IsNullOrWhiteSpace(InstallDirectory) || InstallDirectory.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || InstallDirectory.Contains('"') || !Path.IsPathRooted(InstallDirectory))
+        if (FolderProblem() is { } problem)
         {
-            SetFooter(_english ? "Choose a valid absolute folder path." : "Geçerli ve tam bir klasör yolu seç.", error: true);
-            return;
-        }
-
-        string installRoot;
-        try { installRoot = Path.GetPathRoot(Path.GetFullPath(InstallDirectory)) ?? string.Empty; }
-        catch
-        {
-            SetFooter(_english ? "Choose a valid folder path." : "Geçerli bir klasör yolu seç.", error: true);
-            return;
-        }
-        if (string.IsNullOrEmpty(installRoot) || !Directory.Exists(installRoot))
-        {
-            SetFooter(_english ? "The selected drive is unavailable." : "Seçilen sürücü kullanılamıyor.", error: true);
+            await TransitionToPageAsync(1);
+            SetFooter(problem, error: true);
             return;
         }
 
         await TransitionToPageAsync(2);
+        await RunInstallerAsync();
+        // Geçici dosyalar silindikten sonra: pencere kapanınca program da biter ve kalan adımlar çalışmaz.
+        if (_updating is null) return;
+        _page = 3; // kopyalama bitti, pencere kapanabilir
+        Close();
+    }
 
+    private string? FolderProblem()
+    {
+        if (string.IsNullOrWhiteSpace(InstallDirectory) || InstallDirectory.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || InstallDirectory.Contains('"') || !Path.IsPathRooted(InstallDirectory))
+            return _english ? "Choose a valid absolute folder path." : "Geçerli ve tam bir klasör yolu seç.";
+
+        string installRoot;
+        try { installRoot = Path.GetPathRoot(Path.GetFullPath(InstallDirectory)) ?? string.Empty; }
+        catch { return _english ? "Choose a valid folder path." : "Geçerli bir klasör yolu seç."; }
+        return string.IsNullOrEmpty(installRoot) || !Directory.Exists(installRoot)
+            ? _english ? "The selected drive is unavailable." : "Seçilen sürücü kullanılamıyor."
+            : null;
+    }
+
+    private async Task RunInstallerAsync()
+    {
         string tempRoot = Path.Combine(Path.GetTempPath(), "PieStrapSetup", Guid.NewGuid().ToString("N"));
         string msiPath = Path.Combine(tempRoot, "PieStrap.msi");
         string logPath = Path.Combine(tempRoot, "install.log");
@@ -201,6 +211,8 @@ public partial class MainWindow : Window
                 if (payload is null) throw new InvalidOperationException("Setup payload is missing.");
                 using (var output = File.Create(msiPath)) await payload.CopyToAsync(output);
             }
+
+            if (_updating is not null) await WaitUntilClosedAsync(_updating);
 
             var desktop = DesktopShortcutToggle.IsChecked == true ? "1" : "0";
             var startMenu = StartMenuShortcutToggle.IsChecked == true ? "1" : "0";
@@ -225,7 +237,7 @@ public partial class MainWindow : Window
                     ? $"Installation finished, but PieStrap.exe was not found at: {exePath}. Installer log: {logPath}"
                     : $"Kurulum tamamlandı ancak PieStrap.exe bulunamadı: {exePath}. Kurulum günlüğü: {logPath}");
 
-            if (File.Exists(exePath))
+            if (_updating is null) // güncellemede bağlantı kaydı olduğu gibi kalır
             {
                 using (var register = Process.Start(new ProcessStartInfo(exePath, RegisterArguments())
                 {
@@ -242,6 +254,12 @@ public partial class MainWindow : Window
                             : "PieStrap kuruldu ancak Roblox bağlantı kaydı yapılamadı.");
                     }
                 }
+            }
+
+            if (_updating is not null)
+            {
+                await OpenUpdatedAsync(exePath);
+                return;
             }
 
             if (StudioInstallToggle.IsChecked == true)
@@ -268,6 +286,10 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             keepInstallLog = true;
+            // Kullanıcı buradan normal kurulum gibi yeniden deneyebilir; Windows Installer eski sürümü geri getirmiştir.
+            _updating = null;
+            Steps.Visibility = Visibility.Visible;
+            ApplyLanguage();
             await TransitionToPageAsync(1);
             SetFooter(ex.Message, error: true);
         }

@@ -4,7 +4,7 @@ using PieStrap.Services;
 
 namespace PieStrap;
 
-/// <summary>PieStrap'in kendi güncellemesi: haber verme, indirme ekranı ve kurulumu açma.</summary>
+/// <summary>PieStrap'in kendi güncellemesi: haber verme, indirme ekranı ve yeni sürüme geçiş.</summary>
 public partial class MainWindow
 {
     private int _appUpdateCheckStarted;
@@ -58,11 +58,21 @@ public partial class MainWindow
     private async void AppUpdateDownload_Click(object sender, RoutedEventArgs e)
     {
         if (_availableAppUpdate is not { CanSelfUpdate: true } update) { AppUpdateReleaseNotes_Click(sender, e); return; }
+        var exe = Environment.ProcessPath;
+        var portable = update.PortableAssetUri is not null && PortableUpdate.CanReplace(exe);
         await RunAppUpdateAsync(
-            (progress, ct) => new AppUpdateService(AppHttp.Shared).DownloadVerifiedSetupAsync(update, Path.Combine(AppPaths.BaseDir, "updates"), progress, ct),
-            async setupPath =>
+            (progress, ct) => new AppUpdateService(AppHttp.Shared).DownloadVerifiedAsync(update, Path.Combine(AppPaths.BaseDir, "updates"), portable, progress, ct),
+            async path =>
             {
-                using var setup = Process.Start(new ProcessStartInfo(setupPath) { UseShellExecute = true });
+                if (portable)
+                {
+                    using var next = Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, ArgumentList = { PortableUpdate.Argument, exe! } });
+                    await WaitForWindowAsync(next);
+                    Close();
+                    return;
+                }
+                // Kurulum bu klasörden açıldığını görünce soru sormadan günceller ve yeni sürümü açar.
+                using var setup = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
                 await WaitForWindowAsync(setup);
                 Close();
             });
@@ -112,10 +122,10 @@ public partial class MainWindow
 
     private void CancelOnClose(object? sender, EventArgs e) => _appUpdateCts?.Cancel();
 
-    /// <summary>Kurulum penceresi görünene kadar bekler; arada boş masaüstü kalmaz.</summary>
-    private static async Task WaitForWindowAsync(Process? process)
+    /// <summary>Açılan programın penceresi görünene kadar bekler; arada boş masaüstü kalmaz.</summary>
+    internal static async Task WaitForWindowAsync(Process? process, int tries = 60)
     {
-        for (var i = 0; process is not null && i < 60; i++)
+        for (var i = 0; process is not null && i < tries; i++)
         {
             await Task.Delay(100);
             process.Refresh();

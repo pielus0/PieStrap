@@ -964,6 +964,34 @@ public sealed class CoreBehaviorTests
     }
 
     [Fact]
+    public async Task PortableUpdate_ReplacesTheAppOnceItCloses()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "PieStrapUpdateTest_" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            string source = Path.Combine(dir, "download.exe"), target = Path.Combine(dir, "PieStrap.exe");
+            File.WriteAllText(source, "new");
+            File.WriteAllText(target, "old");
+            Assert.True(PieStrap.Services.PortableUpdate.CanReplace(target));
+
+            var running = File.Open(target, FileMode.Open, FileAccess.Read, FileShare.Read);
+            await Assert.ThrowsAnyAsync<Exception>(() => PieStrap.Services.PortableUpdate.ReplaceAsync(source, target, TimeSpan.FromMilliseconds(200)));
+            Assert.Equal((2, 3L), (Directory.GetFiles(dir).Length, running.Length)); // eski sürüm yerinde, yarım dosya yok
+
+            var replacing = PieStrap.Services.PortableUpdate.ReplaceAsync(source, target, TimeSpan.FromSeconds(10));
+            await Task.Delay(300);
+            Assert.False(replacing.IsCompleted);
+            running.Dispose();
+            await replacing;
+            Assert.Equal("new", File.ReadAllText(target));
+
+            File.WriteAllText(Path.Combine(dir, "PieStrap.dll"), ""); // kurulu kopya
+            Assert.False(PieStrap.Services.PortableUpdate.CanReplace(target));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
+    [Fact]
     public async Task AppUpdateService_DownloadsAndVerifiesSetupAndRejectsCorruptedHash()
     {
         var payload = Encoding.UTF8.GetBytes("verified-setup-bytes");
@@ -984,9 +1012,20 @@ public sealed class CoreBehaviorTests
             });
             var service = new PieStrap.Services.AppUpdateService(new HttpClient(goodHandler));
             var update = new PieStrap.Services.AppUpdate("v0.4.0", releaseUri, setupUri, sumUri);
-            var downloaded = await service.DownloadVerifiedSetupAsync(update, tempDir);
+            var downloaded = await service.DownloadVerifiedAsync(update, tempDir);
             Assert.True(File.Exists(downloaded));
             Assert.Equal(payload, await File.ReadAllBytesAsync(downloaded));
+
+            var portableUri = new Uri("https://github.com/pielus0/PieStrap/releases/download/v0.4.0/PieStrap.exe");
+            var app = Encoding.UTF8.GetBytes("portable-app-bytes");
+            var bothHandler = new RouteHttpMessageHandler(new Dictionary<string, byte[]>
+            {
+                [sumUri.AbsoluteUri] = Encoding.UTF8.GetBytes($"{goodHash}  PieStrap-Setup.exe\r\n{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(app))}  PieStrap.exe"),
+                [portableUri.AbsoluteUri] = app
+            });
+            var portable = await new PieStrap.Services.AppUpdateService(new HttpClient(bothHandler))
+                .DownloadVerifiedAsync(update with { PortableAssetUri = portableUri }, tempDir, portable: true);
+            Assert.Equal(("PieStrap-Portable-v0.4.0.exe", "portable-app-bytes"), (Path.GetFileName(portable), await File.ReadAllTextAsync(portable)));
 
             var badHandler = new RouteHttpMessageHandler(new Dictionary<string, byte[]>
             {
@@ -994,7 +1033,7 @@ public sealed class CoreBehaviorTests
                 [setupUri.AbsoluteUri] = payload
             });
             var badService = new PieStrap.Services.AppUpdateService(new HttpClient(badHandler));
-            await Assert.ThrowsAsync<InvalidDataException>(() => badService.DownloadVerifiedSetupAsync(update, tempDir));
+            await Assert.ThrowsAsync<InvalidDataException>(() => badService.DownloadVerifiedAsync(update, tempDir));
         }
         finally
         {

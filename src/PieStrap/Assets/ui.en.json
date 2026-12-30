@@ -1580,12 +1580,12 @@
     "en": "Uninstall PieStrap from this PC"
   },
   "UiText_UninstallPrompt": {
-    "tr": "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Kişisel ayar dosyaların korunacak.",
-    "en": "Do you want to uninstall PieStrap from this PC?\n\nPieStrap and its shortcuts will be removed. Your personal settings will be kept."
+    "tr": "PieStrap'i bu bilgisayardan kaldırmak istiyor musun?\n\nPieStrap ve oluşturduğu kısayollar kaldırılacak. Ayarların kalsın mı, sonraki adımda seçersin.",
+    "en": "Do you want to uninstall PieStrap from this PC?\n\nPieStrap and its shortcuts will be removed. You choose whether to keep your settings in the next step."
   },
   "UiText_PortableUninstallPrompt": {
-    "tr": "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp yalnızca bu PieStrap.exe silinecek; kişisel ayarların korunacak.",
-    "en": "This portable copy of PieStrap is not installed through Windows Installer. If you continue, the app will close and only this PieStrap.exe will be deleted. Your personal settings will be kept."
+    "tr": "Bu taşınabilir PieStrap kopyası Windows'a kurulu değil. Devam edersen uygulama kapanıp bu PieStrap.exe silinecek. Ayarların kalsın mı, sonraki adımda seçersin.",
+    "en": "This portable copy of PieStrap is not installed through Windows Installer. If you continue, the app will close and this PieStrap.exe will be deleted. You choose whether to keep your settings in the next step."
   },
   "UiText_UninstallTitle": {
     "tr": "PieStrap'i kaldır",
@@ -2149,7 +2149,7 @@
   "RobloxProgress_SecondsLeft": {"tr": "yaklaşık {0} sn kaldı", "en": "about {0} sec left"},
   "RobloxProgress_AlmostDone": {"tr": "bitmek üzere", "en": "almost done"},
   "AppUpdate_Preparing": {"tr": "Güncelleme alınıyor", "en": "Getting the update"},
-  "AppUpdate_Opening": {"tr": "Kurulum açılıyor", "en": "Opening setup"},
+  "AppUpdate_Opening": {"tr": "Yeni sürüm açılıyor", "en": "Opening the new version"},
   "AppUpdate_Cancel": {"tr": "Vazgeç", "en": "Cancel"},
   "AppUpdate_InstallNow": {
     "tr": "Güncelle ve Kur",
@@ -2598,6 +2598,16 @@
   "Dlg_Install": {"tr": "Kur", "en": "Install"},
   "Dlg_Accept": {"tr": "Kabul et ve kur", "en": "Accept and install"},
   "Dlg_Delete": {"tr": "Sil", "en": "Delete"},
+  "Dlg_Keep": {"tr": "Kalsın", "en": "Keep"},
+  "Uninstall_DataTitle": {"tr": "Ayarların", "en": "Your settings"},
+  "Uninstall_DataPrompt": {
+    "tr": "PieStrap'i yeniden kurarsan ayarların, tasarımların ve eklediğin hesaplar kaldığı yerden devam eder. Silersen bunlar geri gelmez; PieStrap klasöründeki Roblox ve modlar da silinir.\n\nKliplerin her durumda kalır.\n\nBunlar silinsin mi?",
+    "en": "If you install PieStrap again, your settings, designs and added accounts will be there. If you delete them, they can't be restored, and Roblox and mods in PieStrap's folder are deleted too.\n\nYour clips stay either way.\n\nDelete them?"
+  },
+  "Uninstall_DataLeft": {
+    "tr": "Bazı dosyalar kullanımda olduğu için silinemedi. Roblox'u kapatıp bu klasörü elle silebilirsin:\n\n{0}",
+    "en": "Some files are in use and couldn't be deleted. Close Roblox, then delete this folder yourself:\n\n{0}"
+  },
   "Dlg_Add": {"tr": "Ekle", "en": "Add"},
   "Dlg_Replace": {"tr": "Değiştir", "en": "Replace"},
   "Dlg_CloseRoblox": {"tr": "Roblox'u kapat", "en": "Close Roblox"},

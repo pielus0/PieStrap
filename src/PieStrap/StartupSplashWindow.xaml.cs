@@ -8,9 +8,18 @@ public partial class StartupSplashWindow : Window
 {
     private bool _started;
 
-    public StartupSplashWindow()
+    private readonly bool _updating;
+
+    /// <param name="updating">Tek dosyalık sürüm yenilenirken ekranda kalır, ana pencereyi açmaz.</param>
+    public StartupSplashWindow(bool updating = false)
     {
         InitializeComponent();
+        _updating = ShowInTaskbar = updating;
+        if (updating)
+        {
+            UpdateText.Text = UiLocalization.TranslateKey("AppUpdate_Opening");
+            UpdateText.Visibility = Visibility.Visible;
+        }
         Loaded += async (_, _) => await PlayIntroAsync();
     }
 
@@ -45,6 +54,7 @@ public partial class StartupSplashWindow : Window
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 });
 
+            if (_updating) return;
             await Task.Delay(620);
             var mainWindow = new MainWindow();
             Application.Current.MainWindow = mainWindow;
@@ -57,6 +67,7 @@ public partial class StartupSplashWindow : Window
         catch (Exception ex)
         {
             AppLog.Write("Açılış animasyonu tamamlanamadı.", ex);
+            if (_updating) return;
             var mainWindow = new MainWindow();
             Application.Current.MainWindow = mainWindow;
             mainWindow.Show();

@@ -9,7 +9,8 @@ public sealed record AppUpdate(
     string Version,
     Uri ReleaseUri,
     Uri? SetupAssetUri = null,
-    Uri? ChecksumsAssetUri = null)
+    Uri? ChecksumsAssetUri = null,
+    Uri? PortableAssetUri = null)
 {
     public bool CanSelfUpdate => SetupAssetUri is not null && ChecksumsAssetUri is not null;
 }
@@ -19,6 +20,7 @@ public sealed class AppUpdateService(HttpClient http)
 {
     private static readonly Uri LatestReleaseApi = new("https://api.github.com/repos/pielus0/PieStrap/releases/latest");
     public const string SetupFileName = "PieStrap-Setup.exe";
+    public const string PortableFileName = "PieStrap.exe";
     public const string ChecksumsFileName = "SHA256SUMS.txt";
 
     private sealed record GitHubAsset(
@@ -48,33 +50,38 @@ public sealed class AppUpdateService(HttpClient http)
         var setupUri = FindTrustedAssetUri(release.Assets, SetupFileName);
         var checksumsUri = FindTrustedAssetUri(release.Assets, ChecksumsFileName);
 
-        return new AppUpdate(release.TagName.Trim(), releaseUri, setupUri, checksumsUri);
+        return new AppUpdate(release.TagName.Trim(), releaseUri, setupUri, checksumsUri, FindTrustedAssetUri(release.Assets, PortableFileName));
     }
 
-    public async Task<string> DownloadVerifiedSetupAsync(
+    /// <param name="portable">Kurulum yerine tek dosyalık PieStrap.exe'yi indirir.</param>
+    public async Task<string> DownloadVerifiedAsync(
         AppUpdate update,
         string destinationDir,
+        bool portable = false,
         IProgress<double>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        if (update.SetupAssetUri is null || update.ChecksumsAssetUri is null)
-            throw new InvalidOperationException("Release does not include both setup executable and SHA256SUMS.txt.");
-        if (!IsPieStrapAssetUri(update.SetupAssetUri) || !IsPieStrapAssetUri(update.ChecksumsAssetUri))
+        var (fileName, label, assetUri) = portable
+            ? (PortableFileName, "Portable", update.PortableAssetUri)
+            : (SetupFileName, "Setup", update.SetupAssetUri);
+        if (assetUri is null || update.ChecksumsAssetUri is null)
+            throw new InvalidOperationException($"Release does not include both {fileName} and {ChecksumsFileName}.");
+        if (!IsPieStrapAssetUri(assetUri) || !IsPieStrapAssetUri(update.ChecksumsAssetUri))
             throw new InvalidOperationException("Untrusted update download URL.");
 
         Directory.CreateDirectory(destinationDir);
         var checksumsText = await http.GetStringAsync(update.ChecksumsAssetUri, cancellationToken);
-        var expectedHash = ParseSha256ForFile(checksumsText, SetupFileName)
-            ?? throw new InvalidDataException($"SHA-256 entry for {SetupFileName} was not found in {ChecksumsFileName}.");
+        var expectedHash = ParseSha256ForFile(checksumsText, fileName)
+            ?? throw new InvalidDataException($"SHA-256 entry for {fileName} was not found in {ChecksumsFileName}.");
 
         var safeVersion = string.Concat(update.Version.Where(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_'));
         if (string.IsNullOrWhiteSpace(safeVersion)) safeVersion = "latest";
 
-        var finalPath = Path.Combine(destinationDir, $"PieStrap-Setup-{safeVersion}.exe");
+        var finalPath = Path.Combine(destinationDir, $"PieStrap-{label}-{safeVersion}.exe");
         var partPath = finalPath + ".part";
         try
         {
-            using (var response = await http.GetAsync(update.SetupAssetUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+            using (var response = await http.GetAsync(assetUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
             {
                 response.EnsureSuccessStatusCode();
                 var totalBytes = response.Content.Headers.ContentLength;
@@ -97,7 +104,7 @@ public sealed class AppUpdateService(HttpClient http)
 
                 var actualHash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
                 if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"SHA-256 mismatch for {SetupFileName}. Expected {expectedHash}, got {actualHash}.");
+                    throw new InvalidDataException($"SHA-256 mismatch for {fileName}. Expected {expectedHash}, got {actualHash}.");
             }
 
             File.Move(partPath, finalPath, overwrite: true);

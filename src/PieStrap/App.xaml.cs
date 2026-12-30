@@ -124,6 +124,18 @@ public partial class App : Application
             return;
         }
 
+        if (arg == UserData.Argument)
+        {
+            _ = RemoveUserDataAsync(e.Args.ElementAtOrDefault(1));
+            return;
+        }
+
+        if (arg == PortableUpdate.Argument && e.Args.Length == 2)
+        {
+            _ = FinishPortableUpdateAsync(exePath, e.Args[1]);
+            return;
+        }
+
         // Tarayıcıdan gelen roblox-player: / roblox: bağlantısı -> başlatma modu.
         if (arg is not null && RobloxLauncher.IsRobloxUri(arg))
         {
@@ -162,6 +174,42 @@ public partial class App : Application
         var splash = new StartupSplashWindow();
         MainWindow = splash;
         splash.Show();
+    }
+
+    private async Task RemoveUserDataAsync(string? choice)
+    {
+        try
+        {
+            // Klasör yoksa ayarları okumak onu yeniden oluşturur.
+            if (Directory.Exists(AppPaths.BaseDir))
+            {
+                LoadLook();
+                await UserData.RunAsync(choice);
+            }
+        }
+        catch (Exception ex) { AppLog.Write("Kaldırırken ayarlar silinemedi.", ex); }
+        Shutdown(0);
+    }
+
+    /// <summary>Ana pencere açılmadan gösterilecek pencereler için kullanıcının dili ve tasarımı.</summary>
+    private static void LoadLook()
+    {
+        var settings = new SettingsService().Load();
+        UiLocalization.SetLanguage(settings.Language ?? "tr");
+        ApplyAppearance(settings);
+    }
+
+    private async Task FinishPortableUpdateAsync(string source, string target)
+    {
+        try
+        {
+            LoadLook();
+            new StartupSplashWindow(updating: true).Show();
+            using var updated = await PortableUpdate.RunAsync(source, target);
+            await PieStrap.MainWindow.WaitForWindowAsync(updated, 200);
+        }
+        catch (Exception ex) { AppLog.Write("Güncellenen PieStrap açılamadı.", ex); }
+        Shutdown(0);
     }
 
     /// <summary>Uygulamayı kapatıp yeniden açar; yeni süreç bunu "zaten açık" sanmasın diye önce tek pencere kilidi bırakılır.</summary>

@@ -44,6 +44,32 @@ public sealed class PerformanceTests : IDisposable
     }
 
     [Fact]
+    public async Task RemovingUserData_DeletesTheFolderButNotWhatItLinksTo()
+    {
+        string data = Path.Combine(_dir, "data"), clips = Path.Combine(_dir, "clips");
+        Directory.CreateDirectory(Path.Combine(data, "Accounts", "u_1"));
+        Directory.CreateDirectory(clips);
+        var clip = Path.Combine(clips, "clip.mp4");
+        File.WriteAllText(clip, "x");
+        File.SetAttributes(clip, FileAttributes.ReadOnly);
+        var settings = Path.Combine(data, "settings.json");
+        File.WriteAllText(settings, "{}");
+        File.SetAttributes(settings, FileAttributes.ReadOnly);
+        using (var link = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(data, "link")}\" \"{clips}\"") { CreateNoWindow = true })!)
+            await link.WaitForExitAsync();
+        Assert.True(File.Exists(Path.Combine(data, "link", "clip.mp4")));
+
+        using (File.Open(Path.Combine(data, "Accounts", "u_1", "locked"), FileMode.Create, FileAccess.Write, FileShare.None))
+            Assert.False(await UserData.DeleteAsync(data, TimeSpan.FromMilliseconds(100)));
+        Assert.True(await UserData.DeleteAsync(data, TimeSpan.FromSeconds(3)));
+
+        Assert.False(Directory.Exists(data));
+        Assert.True(File.Exists(clip));
+        Assert.True(File.GetAttributes(clip).HasFlag(FileAttributes.ReadOnly));
+        File.SetAttributes(clip, FileAttributes.Normal);
+    }
+
+    [Fact]
     public void Cleanup_KeepsRunningVersionRecentAndLockedFilesAndSignIns()
     {
         string Make(string path, DateTime? written = null)

@@ -2,6 +2,20 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.2] - 2026-12-30
+
+### Added
+
+- Uninstalling PieStrap asks whether to delete your settings, designs and added accounts too. They are kept unless you choose Delete, and your clips always stay.
+
+### Changed
+
+- Updating from inside PieStrap no longer opens the setup wizard. PieStrap updates itself in the same folder, keeps your design and shortcuts, and opens the new version.
+
+### Fixed
+
+- Uninstalling PieStrap now gives Roblox links on websites back to the app that opened them before.
+
 ## [0.9.1] - 2026-12-30
 
 ### Added

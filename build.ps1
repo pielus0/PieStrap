@@ -158,7 +158,8 @@ $setupOutput = Join-Path $root "dist\PieStrap-Setup.exe"
 Copy-Item -LiteralPath $setupExe -Destination $setupOutput -Force
 $setupHash = (Get-FileHash -LiteralPath $setupOutput -Algorithm SHA256).Hash.ToLowerInvariant()
 $checksumPath = Join-Path $root "dist\SHA256SUMS.txt"
-"$setupHash  PieStrap-Setup.exe" | Set-Content -LiteralPath $checksumPath -Encoding ascii
+$appHash = (Get-FileHash -LiteralPath (Join-Path $publishOutput "PieStrap.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
+"$setupHash  PieStrap-Setup.exe", "$appHash  PieStrap.exe" | Set-Content -LiteralPath $checksumPath -Encoding ascii
 
 # MSI and WPF publish output are embedded in the final setup EXE; don't keep duplicate ~150 MB artifacts.
 Remove-Item -LiteralPath $msiPath, (Join-Path $root "dist\PieStrap-Product.wixpdb"), $setupPublish, $appDir -Recurse -Force -ErrorAction SilentlyContinue

@@ -19,12 +19,12 @@ internal static class StorageCleanup
         if (freed > 0) AppLog.Write($"Kullanılmayan dosyalar silindi: {freed / 1024 / 1024} MB.");
     }
 
-    /// <summary>İndirilen kurulum dosyaları güncellemeden sonra gerekmez. Yeni inenler ve çalışan kurulum kalır.</summary>
+    /// <summary>İndirilen dosyalar güncellemeden sonra gerekmez. Yeni inenler ve çalışan kurulum kalır.</summary>
     internal static long CleanUpdates(string folder, DateTime nowUtc)
     {
         if (!Directory.Exists(folder)) return 0;
         long freed = 0;
-        foreach (var file in new DirectoryInfo(folder).GetFiles("PieStrap-Setup-*"))
+        foreach (var file in new DirectoryInfo(folder).GetFiles("PieStrap-*.exe"))
         {
             if (nowUtc - file.LastWriteTimeUtc < TimeSpan.FromHours(1)) continue;
             var size = file.Length;

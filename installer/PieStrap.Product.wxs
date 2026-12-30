@@ -11,6 +11,8 @@
     <Property Id="DESKTOPSHORTCUT" Value="0" Secure="yes" />
     <Property Id="STARTMENUSHORTCUT" Value="1" Secure="yes" />
     <Property Id="INSTALLFOLDER" Secure="yes" />
+    <!-- delete veya keep; boşsa kaldırırken sorulur. -->
+    <Property Id="USERDATA" Secure="yes" />
 
     <Feature Id="PieStrapFeature" Title="PieStrap" Level="1">
       <ComponentRef Id="PieStrapExecutable" />
@@ -18,14 +20,16 @@
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />
     </Feature>
-  </Package>
 
-  <Fragment>
+    <!-- Paketin içinde kalmalı: ayrı bir Fragment'e hiçbir şey başvurmazsa WiX onu pakete almaz. -->
     <CustomAction Id="RestorePreviousProtocolHandler" FileRef="PieStrapExe" ExeCommand="--unregister" Return="ignore" />
+    <CustomAction Id="RemoveUserData" FileRef="PieStrapExe" ExeCommand="--remove-data [USERDATA]" Return="ignore" />
     <InstallExecuteSequence>
-      <Custom Action="RestorePreviousProtocolHandler" Before="RemoveFiles" Condition="REMOVE = &quot;ALL&quot;" />
+      <Custom Action="RestorePreviousProtocolHandler" Before="RemoveFiles" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <!-- Güncelleme de eski sürümü kaldırır; o sırada bağlantılara ve ayarlara dokunulmaz. Sessiz kaldırmada yalnızca açıkça istenirse silinir. -->
+      <Custom Action="RemoveUserData" After="RestorePreviousProtocolHandler" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE AND (UILevel &gt; 2 OR USERDATA = &quot;delete&quot;)" />
     </InstallExecuteSequence>
-  </Fragment>
+  </Package>
 
   <Fragment>
     <StandardDirectory Id="LocalAppDataFolder">
