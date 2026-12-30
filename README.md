@@ -48,6 +48,14 @@
 - Test whether Roblox is reachable from your network and see what kind of error you get.
 - Optionally start [GoodbyeDPI, Cloudflare WARP, SplitWire-Turkey or Zapret](#connection-tools-optional) from the Connection page.
 
+### Save the good moments
+
+- Press a shortcut after something good happens and the last 15, 30 or 60 seconds are saved as a video with Roblox's sound.
+- Add your microphone if you want, and test it and set its volume before you play.
+- Watch and delete your clips inside PieStrap.
+
+Clips are off by default. Recording needs a graphics card with an H.264 video encoder.
+
 ### Step away without worrying
 
 - Roblox goes silent when you switch to another window and gets its sound back when you return. Your music keeps playing.
@@ -135,6 +143,7 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
 - Showing a server's country before you join is off by default. When on, PieStrap asks Roblox for the server's address through your saved account's session, using a request Roblox doesn't document and identifying it as the Roblox app, then looks up the address on ipinfo.io. Requests are spaced out, but Roblox could still limit an account that uses it a lot.
 - Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.
+- Clips record only the Roblox window and its sound, plus your microphone if you turn it on. The last seconds stay in memory until you press the shortcut, then the clip is saved in `Videos\PieStrap`. Clips are not uploaded anywhere.
 - FPS is read from Windows frame events through the bundled PresentMon.
 - Settings, history and logs stay in `%LOCALAPPDATA%\PieStrap`.
 - Diagnostic ZIPs are saved in `Documents\PieStrap Reports`. A Roblox log is included only if you select it, and may contain a user ID or server IP.
@@ -153,4 +162,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, and report security issues
 
 ## License
 
-PieStrap is licensed under [GPL-3.0-only](LICENSE). The bundled PresentMon keeps its [MIT license](src/PieStrap/Assets/PresentMon/LICENSE.txt) and Intel copyright notice. Roblox and its logos belong to their owners.
+PieStrap is licensed under [GPL-3.0-only](LICENSE). The bundled PresentMon keeps its [MIT license](src/PieStrap/Assets/PresentMon/LICENSE.txt) and Intel copyright notice. Clip recording uses the Vortice and SharpGen libraries under the [MIT license](src/PieStrap/Assets/Vortice/LICENSE.txt). Roblox and its logos belong to their owners.

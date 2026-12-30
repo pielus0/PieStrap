@@ -34,6 +34,7 @@ public partial class MainWindow
                 new(PageAccounts, "Nav_Accounts", "\uE77B", "alt hesap login giriş")],
             [new(PageFlags, "UiText_AF4A1944ED59", "\uE7C1", "fflag fps profil profile grafik graphics"), new(PageMods, "Nav_Mods", "\uE74C", "ses sound imleç cursor font yazı tipi")],
             [new(PageOverlay, "Nav_Overlay", "\uE7F4", "fps ping gösterge"), new(PageMusic, "Nav_Music", "\uE8D6", "spotify youtube şarkı song"),
+                new(PageClips, "Nav_Clips", "\uE714", "klip clip kayıt record recording video replay ekran screen mikrofon microphone"),
                 new(PageAntiAfk, "Nav_AntiAfk", "\uE708", "anti-afk antiafk idle kick atılma hareketsiz uzakta away ses sessiz mute sound audio"),
                 new(PageDiscord, "UiText_053BC65874AD", "\uE8BD", "rich presence rpc")],
             [new(PageStats, "Nav_Stats", "\uE9D2", "süre playtime fps mola break"), new(PageAppearance, "UiText_E1B0AF0C144D", "\uE790", "tema theme renk color duvar kağıdı wallpaper gif video anime"),
@@ -45,6 +46,7 @@ public partial class MainWindow
         Closed += (_, _) => { _pageTimer.Stop(); StopCountryLookup(); };
         PreviewKeyDown += (_, e) =>
         {
+            if (_clipPickingKey) { PickClipKey(e); return; }
             if (e.Key is Key.F or Key.K && Keyboard.Modifiers == ModifierKeys.Control && NavRail.IsVisible && !AppUpdateScreen.IsVisible) { OpenSearch(); e.Handled = true; }
         };
         BuildConnectionPage();
@@ -213,6 +215,7 @@ public partial class MainWindow
     private void ShowPage(NavPage page)
     {
         _currentPage = page;
+        if (page.Tab != PageClips) { CloseClipPlayer(); EndClipKeyPicking(); }
         var home = page.Tab is null;
         WelcomeView.Visibility = Visibility.Collapsed;
         HomeView.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
@@ -228,8 +231,10 @@ public partial class MainWindow
         if (page.Tab == PageServers) { RefreshServersPage(); _ = LookUpFinderCountriesAsync(); }
         else if (page.Tab == PageAccounts) _ = RefreshAvatarsAsync();
         else if (page.Tab == PageAntiAfk) FillAntiAfkGames();
+        else if (page.Tab == PageClips) { RefreshClips(); _ = FillMicrophonesAsync(); }
         else if (page.Tab == PageAppearance) RefreshDesigns();
         else if (page.Tab == PageConnection) _ = _refreshConnection?.Invoke();
+        UpdateMicMeter();
     }
 
     /// <summary>Söylenecek bir şey yokken alt çubuk yer kaplamaz; ana sayfa mesajı kendi kartının altında gösterir.</summary>

@@ -348,7 +348,7 @@
                                                                HorizontalAlignment="Center" VerticalAlignment="Center">
                                                         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                                     </TextBlock>
-                                                    <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                                                    <Image Source="{Binding Icon}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Grid>
                                             </Border>
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" Margin="2,0,2,9" />
@@ -1114,6 +1114,111 @@
                                     </ComboBox>
                                 </StackPanel>
                             </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem x:Name="PageClips">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Text="{DynamicResource Nav_Clips}" Style="{StaticResource PageTitle}" />
+                            <TextBlock Text="{DynamicResource Page_Clips}" Style="{StaticResource PageHint}" />
+                            <Border Style="{StaticResource SettingCard}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ClipsCheck" Content="{DynamicResource Clips_Enable}" Checked="ClipOption_Changed" Unchecked="ClipOption_Changed" />
+                                    <TextBlock Text="{DynamicResource Clips_How}" Style="{StaticResource CheckHint}" />
+                                    <TextBlock x:Name="ClipBorderHint" Text="{DynamicResource Clips_Border}" Style="{StaticResource CheckHint}" />
+                                    <StackPanel x:Name="ClipOptions" Margin="26,4,0,0">
+                                        <WrapPanel>
+                                            <StackPanel Margin="0,0,16,10">
+                                                <TextBlock Text="{DynamicResource Clips_Key}" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6" />
+                                                <Button x:Name="ClipHotkeyButton" Style="{StaticResource TileButton}" MinWidth="150" Padding="12,7"
+                                                        AutomationProperties.Name="{DynamicResource Clips_Key}" Click="ClipHotkey_Click">
+                                                    <TextBlock x:Name="ClipHotkeyText" TextAlignment="Center" />
+                                                </Button>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,16,10">
+                                                <TextBlock Text="{DynamicResource Clips_Length}" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6" />
+                                                <ComboBox x:Name="ClipSecondsBox" Width="150" SelectedValuePath="Tag" SelectionChanged="ClipOption_Changed" AutomationProperties.Name="{DynamicResource Clips_Length}">
+                                                    <ComboBoxItem Tag="15" Content="{DynamicResource Clips_15}" />
+                                                    <ComboBoxItem Tag="30" Content="{DynamicResource Clips_30}" />
+                                                    <ComboBoxItem Tag="60" Content="{DynamicResource Clips_60}" />
+                                                </ComboBox>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,0,10">
+                                                <TextBlock Text="{DynamicResource Clips_Fps}" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6" />
+                                                <ComboBox x:Name="ClipFpsBox" Width="190" SelectedValuePath="Tag" SelectionChanged="ClipOption_Changed" AutomationProperties.Name="{DynamicResource Clips_Fps}">
+                                                    <ComboBoxItem Tag="60" Content="60 FPS" />
+                                                    <ComboBoxItem Tag="30" Content="{DynamicResource Clips_Fps30}" />
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="ClipKeyHint" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" />
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition /><ColumnDefinition Width="54" /></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{DynamicResource Clips_GameVolume}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                                <Slider x:Name="ClipGameVolume" Grid.Column="1" Minimum="0" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="20" Value="100" VerticalAlignment="Center"
+                                                        ValueChanged="ClipVolume_Changed" AutomationProperties.Name="{DynamicResource Clips_GameVolume}" />
+                                                <TextBlock x:Name="ClipGameVolumeText" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <CheckBox x:Name="ClipMicCheck" Content="{DynamicResource Clips_Mic}" Checked="ClipOption_Changed" Unchecked="ClipOption_Changed" />
+                                            <StackPanel x:Name="ClipMicPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                                                <Grid Margin="0,0,0,12">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{DynamicResource Clips_MicDevice}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                                    <ComboBox x:Name="ClipMicBox" Grid.Column="1" SelectedValuePath="Tag" SelectionChanged="ClipMic_Changed" AutomationProperties.Name="{DynamicResource Clips_MicDevice}" />
+                                                </Grid>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition /><ColumnDefinition Width="54" /></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{DynamicResource Clips_MicVolume}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                                <Slider x:Name="ClipMicVolume" Grid.Column="1" Minimum="0" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="20" Value="100" VerticalAlignment="Center"
+                                                        ValueChanged="ClipVolume_Changed" AutomationProperties.Name="{DynamicResource Clips_MicVolume}" />
+                                                <TextBlock x:Name="ClipMicVolumeText" Grid.Column="2" TextAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                                <Border Height="8" CornerRadius="4" Background="{DynamicResource InputBgBrush}" Margin="110,0,54,0" ClipToBounds="True">
+                                                    <Border x:Name="ClipMicLevel" CornerRadius="4" Background="{DynamicResource GoodBrush}">
+                                                        <Border.RenderTransform><ScaleTransform x:Name="ClipMicLevelScale" ScaleX="0" /></Border.RenderTransform>
+                                                    </Border>
+                                                </Border>
+                                                <TextBlock x:Name="ClipMicHint" Style="{StaticResource CardHint}" Margin="110,6,0,0" />
+                                                <WrapPanel Margin="110,10,0,4">
+                                                    <Button x:Name="ClipMicTestButton" Style="{StaticResource TileButton}" Padding="12,7" Margin="0,0,8,0" Content="{DynamicResource Clips_Test}" Click="MicTest_Click" />
+                                                    <Button x:Name="ClipMicReplayButton" Style="{StaticResource TileButton}" Padding="12,7" Margin="0,0,8,0" Content="{DynamicResource Clips_TestAgain}" Click="MicReplay_Click" Visibility="Collapsed" />
+                                                    <TextBlock x:Name="ClipMicTestText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="4,0,0,0" AutomationProperties.LiveSetting="Polite" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock x:Name="ClipStatus" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="26,10,0,2" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="ClipPlayer" Style="{StaticResource SettingCard}" Visibility="Collapsed">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource TileButton}" Padding="10,6" Click="ClipClose_Click"
+                                                ToolTip="{DynamicResource Clips_Close}" AutomationProperties.Name="{DynamicResource Clips_Close}">
+                                            <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                                        </Button>
+                                        <TextBlock x:Name="ClipPlayerTitle" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <MediaElement x:Name="ClipVideo" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" MaxHeight="360" Stretch="Uniform" Cursor="Hand"
+                                                  MouseLeftButtonUp="ClipVideo_Click" MediaOpened="ClipVideo_Opened" MediaEnded="ClipVideo_Ended" MediaFailed="ClipVideo_Failed" />
+                                    <DockPanel Margin="0,10,0,0">
+                                        <Button x:Name="ClipPlayButton" Style="{StaticResource TileButton}" Padding="12,8" Margin="0,0,12,0" Click="ClipPlay_Click">
+                                            <TextBlock x:Name="ClipPlayGlyph" Text="&#xE769;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
+                                        </Button>
+                                        <TextBlock x:Name="ClipPosition" DockPanel.Dock="Right" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <Slider x:Name="ClipSeek" VerticalAlignment="Center" IsMoveToPointEnabled="True" ValueChanged="ClipSeek_Changed" AutomationProperties.Name="{DynamicResource Clips_Seek}" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <DockPanel Margin="0,8,0,12">
+                                <Button x:Name="ClipsFolderButton" DockPanel.Dock="Right" Style="{StaticResource TileButton}" Padding="12,7" Content="{DynamicResource Clips_OpenFolder}" Click="ClipsFolder_Click" Visibility="Collapsed" />
+                                <TextBlock Text="{DynamicResource Clips_Mine}" Style="{StaticResource SectionHeading}" Margin="0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock x:Name="ClipMessage" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" />
+                            <TextBlock x:Name="ClipsEmpty" Text="{DynamicResource Clips_Empty}" Style="{StaticResource CardHint}" />
+                            <WrapPanel x:Name="ClipList" Margin="0,0,-12,0" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

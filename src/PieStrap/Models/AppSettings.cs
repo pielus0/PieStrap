@@ -62,6 +62,18 @@ public class AppSettings
     /// <summary>PieStrap'in kapattığı bir ses henüz geri açılmadı.</summary>
     public bool AutoMutePending { get; set; }
 
+    /// <summary>Oynarken son saniyeleri bellekte tutar; kısayola basınca klip kaydeder. Varsayılan: kapalı.</summary>
+    public bool ClipsEnabled { get; set; }
+    public int ClipSeconds { get; set; } = 30;
+    public int ClipFps { get; set; } = 60;
+    public bool ClipMicrophone { get; set; }
+    /// <summary>Boşsa Windows'un varsayılan mikrofonu.</summary>
+    public string? ClipMicrophoneId { get; set; }
+    /// <summary>Klipteki ses düzeyleri, yüzde (0-200).</summary>
+    public int ClipMicrophoneVolume { get; set; } = 100;
+    public int ClipGameVolume { get; set; } = 100;
+    public string ClipHotkey { get; set; } = "Ctrl+F8";
+
     public bool ShowSpotifySongToast { get; set; }
     public bool ShowSpotifyOverlay { get; set; }
     public string MusicSourceApp { get; set; } = "Spotify";

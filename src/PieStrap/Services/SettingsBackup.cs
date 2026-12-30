@@ -53,7 +53,7 @@ internal static class SettingsBackup
         copy.SaveAccountNames = false;
         copy.SavedAccountNames = new();
         copy.GameAccounts = new();
-        copy.SelectedAccountName = copy.LastRobloxAccount = copy.InstallDir = null;
+        copy.SelectedAccountName = copy.LastRobloxAccount = copy.InstallDir = copy.ClipMicrophoneId = null;
         copy.ShowCountryBeforeJoin = copy.AutoMutePending = false; // ülke sorgusu hesabı kullanır, orada yeniden onaylanmalı
         copy.ServerHistory = (copy.ServerHistory ?? new()).Where(s => s.Blocked).ToList();
         return copy;
@@ -83,6 +83,7 @@ internal static class SettingsBackup
         merged.GameAccounts = current.GameAccounts ?? new();
         merged.LastRobloxAccount = current.LastRobloxAccount;
         merged.InstallDir = current.InstallDir;
+        merged.ClipMicrophoneId = current.ClipMicrophoneId;
         merged.ShowCountryBeforeJoin = current.ShowCountryBeforeJoin;
         merged.AutoMutePending = current.AutoMutePending;
         merged.FirstRunCompleted = true;

@@ -2,7 +2,9 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -15,7 +17,7 @@
     <Copyright>Copyright © 2026 pielus0</Copyright>
     <ApplicationIcon>Assets\PieStrap.ico</ApplicationIcon>
     <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
-    <Version>0.8.4</Version>
+    <Version>0.9.0</Version>
 
     <!-- Bellek: arka planda çalışan bir masaüstü uygulaması için eşzamanlı GC gerekmiyor. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
@@ -28,6 +30,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.6.2" />
+    <PackageReference Include="Vortice.MediaFoundation" Version="3.6.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,6 +40,7 @@
     <EmbeddedResource Include="Assets\Themes\*.json" LogicalName="PieStrap.Themes.%(Filename).json" />
     <EmbeddedResource Include="Assets\PresentMon\PresentMon.exe" LogicalName="PieStrap.PresentMon.exe" />
     <EmbeddedResource Include="Assets\PresentMon\LICENSE.txt" LogicalName="PieStrap.PresentMon.LICENSE.txt" />
+    <EmbeddedResource Include="Assets\Vortice\LICENSE.txt" LogicalName="PieStrap.Vortice.LICENSE.txt" />
   </ItemGroup>
 
 </Project>

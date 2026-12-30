@@ -137,6 +137,7 @@ public partial class MainWindow
         _spotifyPollTimer.Stop();
         _afkTimer.Stop();
         StopAutoMute();
+        StopClips();
         FinishServerPing();
         ClosePingOverlay();
         CloseSpotifyOverlay();

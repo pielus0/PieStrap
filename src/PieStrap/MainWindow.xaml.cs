@@ -128,6 +128,7 @@ public partial class MainWindow : Window
         RefreshAccountProfilesUi();
         InitAntiAfk();
         InitAutoMute();
+        InitClips();
         InitFlagsUi();
         InitModsUi();
         RefreshSessionStatsUi();

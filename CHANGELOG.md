@@ -2,6 +2,17 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.0] - 2026-12-30
+
+### Added
+
+- Clips: press a shortcut while you play and the last 15, 30 or 60 seconds are saved as a video with Roblox's sound. Your microphone can be recorded too: pick which one, see its level live, listen to a short test, and set the game and mic volume. Clips are off by default, and nothing is written to disk until you press the shortcut.
+- The Clips page plays, shows and deletes your clips. They are normal MP4 files in `Videos\PieStrap`.
+
+### Fixed
+
+- Pictures on favorite game cards showed only their top part. They are centered now.
+
 ## [0.8.4] - 2026-12-30
 
 ### Added
