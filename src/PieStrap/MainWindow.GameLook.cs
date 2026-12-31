@@ -146,7 +146,7 @@ public partial class MainWindow
         foreach (var place in known.Select(p => _settings.GameLooks.ContainsKey(p) ? p : _settings.GameLooks.Keys.FirstOrDefault(k => GamePlaces.SameGame(k, p)) ?? p)
             .Concat(_settings.GameLooks.Keys).Where(DesktopShortcutService.IsValidPlaceId).DistinctBy(GamePlaces.Root))
             places.Items.Add(new W.ComboBoxItem { Tag = place });
-        places.SelectedItem = places.Items.OfType<W.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _lookPlace) ?? places.Items[0];
+        places.SelectedItem = places.Items.OfType<W.ComboBoxItem>().FirstOrDefault(i => GamePlaces.SameGame(i.Tag as string, _lookPlace)) ?? places.Items[0];
         _lookPlace = (places.SelectedItem as W.ComboBoxItem)?.Tag as string;
         places.SelectionChanged += (_, _) =>
         {

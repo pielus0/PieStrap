@@ -321,7 +321,7 @@ public partial class MainWindow
         var window = new System.Windows.Window
         {
             Title = new GameInfoService(AppHttp.Shared).GetCached(placeId)?.Name ?? placeId,
-            Owner = this, Width = 660, Height = 560, Background = Background, Foreground = Foreground,
+            Owner = this, Width = 660, Height = 680, Background = Background, Foreground = Foreground,
             WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
             Content = new W.ScrollViewer { Content = list, VerticalScrollBarVisibility = W.ScrollBarVisibility.Auto },
         };
@@ -329,6 +329,9 @@ public partial class MainWindow
         TitleBar.Attach(window);
         var fpsHost = new W.ContentControl { Focusable = false };
         string? shownFps = null;
+        string? lookToEdit = null;
+        var settingsHost = new W.ContentControl { Focusable = false };
+        void FillSettings() => settingsHost.Content = BuildGameSettings(placeId, FillFps, () => { lookToEdit = placeId; window.Close(); });
 
         void FillFps()
         {
@@ -341,7 +344,7 @@ public partial class MainWindow
             shownFps = state;
             fpsHost.Content = ProfileFpsPanel.Create(results, measuring,
                 () => { ShowPingOverlayCheck.IsChecked = true; TrackGameActivityCheck.IsChecked = true; FillFps(); },
-                async profile => { AssignGameProfile(placeId, profile); FillFps(); await LoadRecentPlacesAsync(); },
+                profile => { AssignGameProfile(placeId, profile); FillFps(); FillSettings(); },
                 async () => await RejoinWithProfileAsync(placeId));
         }
 
@@ -351,6 +354,7 @@ public partial class MainWindow
         void Fill()
         {
             list.Children.Clear();
+            list.Children.Add(settingsHost);
             list.Children.Add(fpsHost);
             list.Children.Add(pingHost);
             var servers = _settings.ServerHistory.Where(s => GamePlaces.SameGame(s.PlaceId, placeId))
@@ -412,6 +416,7 @@ public partial class MainWindow
             }
         }
 
+        FillSettings();
         FillFps();
         FillPing();
         Fill();
@@ -421,6 +426,8 @@ public partial class MainWindow
         window.Closed += (_, _) => fpsTimer.Stop();
         window.Loaded += async (_, _) => await BackfillAsync();
         window.ShowDialog();
+        _ = LoadRecentPlacesAsync(); // kartlardaki "kendi ayarı" satırı yenilensin
+        if (lookToEdit is not null) OpenLookFor(lookToEdit);
         if (_currentPage.Tab == PageServers) RefreshServersPage();
     }
 }

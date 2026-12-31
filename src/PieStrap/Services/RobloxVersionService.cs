@@ -13,6 +13,14 @@ public enum InstallPhase { Checking, Downloading, Installing }
 
 public sealed record InstallProgress(string Status, double Percent, InstallPhase Phase = InstallPhase.Checking, long DoneBytes = 0, long TotalBytes = 0);
 
+/// <summary>İndirmeye başlamadan anlaşılan yer darlığı; <see cref="ErrorReason"/> ne kadar yer gerektiğini söyler.</summary>
+internal sealed class NotEnoughSpaceException(string drive, long needed, long free) : IOException($"{drive}: {needed} > {free}")
+{
+    public string Drive => drive;
+    public long Needed => needed;
+    public long Free => free;
+}
+
 /// <summary>
 /// Resmi Roblox istemcisini yalnızca Roblox'un kendi sunucularından indirir ve doğrular.
 /// İstemci dosyalarını değiştirmez.
@@ -88,6 +96,24 @@ public sealed class RobloxVersionService
         _versionsRoot = Path.Combine(baseDir, "Versions");
         Directory.CreateDirectory(_versionsRoot);
         _installLockPath = Path.Combine(_versionsRoot, ".fstrap-install.lock");
+    }
+
+    /// <summary>Kurulum biterken de disk tamamen dolmasın.</summary>
+    private const long SpareBytes = 200L << 20;
+
+    /// <summary>Diskteki boş yer; ağ klasörü gibi ölçülemeyen yerlerde null.</summary>
+    internal Func<string, long?> FreeSpace { get; init; } = drive =>
+    {
+        try { return new DriveInfo(drive).AvailableFreeSpace; }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException) { return null; }
+    };
+
+    private void EnsureSpace(IEnumerable<(string Name, long Size, long Unpacked)> packages, string downloads)
+    {
+        // Önceki denemeden kalan paketler yeniden inmez. Paketler, hepsi açılana kadar diskte durur.
+        var needed = SpareBytes + packages.Sum(p => p.Unpacked + (File.Exists(Path.Combine(downloads, p.Name)) ? 0 : p.Size));
+        var drive = Path.GetPathRoot(Path.GetFullPath(_versionsRoot)) ?? "";
+        if (FreeSpace(drive) is { } free && free < needed) throw new NotEnoughSpaceException(drive.TrimEnd('\\'), needed, free);
     }
 
     private sealed record ClientVersion(
@@ -195,8 +221,8 @@ public sealed class RobloxVersionService
         var tmp = Path.Combine(_versionsRoot, ".downloads", guid);
         Directory.CreateDirectory(tmp);
 
-        var knownPackages = new List<(string Name, string Md5, long Size, string SubDir)>();
-        foreach (var (name, md5, size) in packages)
+        var knownPackages = new List<(string Name, string Md5, long Size, long Unpacked, string SubDir)>();
+        foreach (var (name, md5, size, unpacked) in packages)
         {
             var kind = ClassifyPackage(name);
             if (kind == PackageKind.NonArchive)
@@ -212,7 +238,7 @@ public sealed class RobloxVersionService
                 Warnings.Add(name);
                 continue;
             }
-            knownPackages.Add((name, md5, size, PackageMap[name]));
+            knownPackages.Add((name, md5, size, unpacked, PackageMap[name]));
         }
 
         // Gerçek ilerleme: yalnızca kurulacak (PackageMap'te olan) paketlerin sıkıştırılmış boyutu toplanır.
@@ -223,6 +249,7 @@ public sealed class RobloxVersionService
         var progressLock = new object();
         try
         {
+            EnsureSpace(knownPackages.Select(p => (p.Name, p.Size, p.Unpacked)), tmp);
             await Parallel.ForEachAsync(
                 knownPackages,
                 new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct },
@@ -397,14 +424,15 @@ public sealed class RobloxVersionService
 
     // Manifest biçimi: ilk satır "v0", sonra her paket için 4 satır:
     // ad, md5, sıkıştırılmış boyut, açılmış boyut
-    internal static List<(string Name, string Md5, long Size)> ParseManifest(string text)
+    internal static List<(string Name, string Md5, long Size, long Unpacked)> ParseManifest(string text)
     {
         var lines = text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-        var result = new List<(string, string, long)>();
+        var result = new List<(string, string, long, long)>();
         for (int i = 1; i + 3 < lines.Length; i += 4)
         {
             long.TryParse(lines[i + 2].Trim(), out var size);
-            result.Add((lines[i].Trim(), lines[i + 1].Trim(), size));
+            long.TryParse(lines[i + 3].Trim(), out var unpacked);
+            result.Add((lines[i].Trim(), lines[i + 1].Trim(), size, unpacked));
         }
         return result;
     }

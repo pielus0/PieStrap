@@ -80,6 +80,9 @@ public sealed class RecentGameItem : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Oyunun genel ayardan ayrılan yanları; liste her kurulduğunda yeniden yazılır.</summary>
+    public string OwnSettings { get; set; } = "";
+
     public bool HasAverageFps => AverageFps is not null;
     public string AverageFpsText => AverageFps is int fps
         ? UiLocalization.FormatKey("Favorite_AverageFps", fps)

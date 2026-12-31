@@ -104,7 +104,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Tile" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{DynamicResource ButtonRadius}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center" />
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.88" /></Trigger>
@@ -372,17 +372,17 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <ComboBox Tag="{Binding PlaceId}" Loaded="GameProfileBox_Loaded" SelectionChanged="GameProfileBox_SelectionChanged"
-                                                      Margin="0,0,0,8" ToolTip="{DynamicResource UiText_GameProfile}" />
-                                            <ComboBox Tag="{Binding PlaceId}" Loaded="GameAccountBox_Loaded" Margin="0,0,0,8" ToolTip="{DynamicResource Acc_GameHint}" />
+                                            <TextBlock Text="{Binding OwnSettings}" Foreground="{DynamicResource TextMuted}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding OwnSettings}" Margin="2,0,2,8">
+                                                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding OwnSettings}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                            </TextBlock>
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                 <Button Content="{DynamicResource UiText_18BB8686781F}" Tag="{Binding PlaceId}" Click="JoinPlace_Click" Padding="16,8"
-                                                        HorizontalAlignment="Stretch" Style="{StaticResource PrimaryButton}" />
+                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Style="{StaticResource PrimaryButton}" />
                                                 <Button Grid.Column="1" Content="{DynamicResource UiText_B88019AA289E}" Tag="{Binding PlaceId}" Click="TogglePinPlace_Click"
                                                         Padding="10,8" Margin="7,0,0,0" />
                                             </Grid>
-                                            <Button Content="{DynamicResource Servers_Button}" Tag="{Binding PlaceId}" Click="ServersButton_Click"
+                                            <Button Content="{DynamicResource Servers_Button}" Tag="{Binding PlaceId}" Click="ServersButton_Click" ToolTip="{DynamicResource Servers_ButtonHint}"
                                                     Padding="16,8" Margin="0,7,0,0" HorizontalAlignment="Stretch" />
                                         </StackPanel>
                                     </Border>
@@ -397,13 +397,16 @@
                                 <DataTemplate>
                                     <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="{DynamicResource CardBorder}" CornerRadius="{DynamicResource CardRadius}" Padding="12" Margin="0,0,0,8">
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="64"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <Border Width="64" Height="64" CornerRadius="{DynamicResource InnerRadius}" Background="{DynamicResource AccentBrush}" Margin="0,0,14,0" ClipToBounds="True">
                                                 <Grid ClipToBounds="True"><TextBlock Text="{Binding Initial}" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><Image Source="{Binding Icon}" Stretch="UniformToFill"><Image.Clip><RectangleGeometry Rect="0,0,64,64" RadiusX="7" RadiusY="7"/></Image.Clip></Image></Grid>
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding RelativeTime}" Foreground="{DynamicResource TextMuted}" FontSize="12" Margin="0,5,0,0" />
+                                                <TextBlock Text="{Binding OwnSettings}" Foreground="{DynamicResource TextMuted}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding OwnSettings}" Margin="0,3,0,0">
+                                                    <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding OwnSettings}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                                </TextBlock>
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Button Content="{Binding PinSymbol}" ToolTip="{Binding PinToolTip}"
@@ -420,6 +423,8 @@
                                                         </Style>
                                                     </Button.Style>
                                                 </Button>
+                                                <Button Content="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontWeight="Normal" ToolTip="{DynamicResource Servers_ButtonHint}"
+                                                        AutomationProperties.Name="{DynamicResource Servers_Button}" Tag="{Binding PlaceId}" Click="ServersButton_Click" Padding="12,9" Margin="0,0,6,0" />
                                                 <Button Content="{DynamicResource UiText_4AF72691C17E}" ToolTip="{DynamicResource UiText_C0D5F4DE1EB3}"
                                                         Tag="{Binding}" Click="CreateShortcut_Click"
                                                         Padding="12,9" Margin="0,0,6,0" />
@@ -1134,6 +1139,7 @@
                                                 <TextBlock Text="{DynamicResource Clips_Fps}" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6" />
                                                 <ComboBox x:Name="ClipFpsBox" Width="190" SelectedValuePath="Tag" SelectionChanged="ClipOption_Changed" AutomationProperties.Name="{DynamicResource Clips_Fps}">
                                                     <ComboBoxItem Tag="60" Content="60 FPS" />
+                                                    <ComboBoxItem Tag="45" Content="45 FPS" />
                                                     <ComboBoxItem Tag="30" Content="{DynamicResource Clips_Fps30}" />
                                                 </ComboBox>
                                             </StackPanel>
@@ -1210,9 +1216,24 @@
                                         <Button x:Name="ClipPlayButton" Style="{StaticResource TileButton}" Padding="12,8" Margin="0,0,12,0" Click="ClipPlay_Click">
                                             <TextBlock x:Name="ClipPlayGlyph" Text="&#xE769;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
                                         </Button>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource TileButton}" Padding="12,8" Margin="12,0,0,0" Click="ClipTrim_Click"
+                                                ToolTip="{DynamicResource Clips_Trim}" AutomationProperties.Name="{DynamicResource Clips_Trim}">
+                                            <TextBlock Text="&#xE8C6;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
+                                        </Button>
                                         <TextBlock x:Name="ClipPosition" DockPanel.Dock="Right" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                                        <Slider x:Name="ClipSeek" VerticalAlignment="Center" IsMoveToPointEnabled="True" ValueChanged="ClipSeek_Changed" AutomationProperties.Name="{DynamicResource Clips_Seek}" />
+                                        <Grid VerticalAlignment="Center">
+                                            <Slider x:Name="ClipSeek" VerticalAlignment="Center" IsMoveToPointEnabled="True" ValueChanged="ClipSeek_Changed" AutomationProperties.Name="{DynamicResource Clips_Seek}" />
+                                            <local:ClipRange x:Name="ClipTrimRange" Visibility="Collapsed" />
+                                        </Grid>
                                     </DockPanel>
+                                    <StackPanel x:Name="ClipTrimPanel" Margin="0,12,0,0" Visibility="Collapsed">
+                                        <TextBlock x:Name="ClipTrimText" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Clips_TrimHint}" Style="{StaticResource CardHint}" />
+                                        <WrapPanel Margin="0,10,0,0">
+                                            <Button x:Name="ClipTrimSaveButton" Style="{StaticResource PrimaryButton}" Padding="16,8" Margin="0,0,8,0" Content="{DynamicResource Clips_TrimSave}" Click="ClipTrimSave_Click" />
+                                            <Button Style="{StaticResource TileButton}" Padding="16,8" Content="{DynamicResource Clips_TrimCancel}" Click="ClipTrimCancel_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
                             <DockPanel Margin="0,8,0,12">
@@ -1341,7 +1362,8 @@
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource UiText_GameStats}" Style="{StaticResource CardTitle}" />
                                     <TextBlock x:Name="SessionStatsText" Text="{DynamicResource UiText_NoGameStats}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                                    <StackPanel x:Name="PlaytimeChartsPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                                    <StackPanel x:Name="PlaytimeHost" />
+                                    <StackPanel x:Name="PlaytimeChartsPanel" Visibility="Collapsed" Margin="0,16,0,0">
                                         <Border Background="{DynamicResource SubCardBrush}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="{DynamicResource CardBorder}" CornerRadius="{DynamicResource InnerRadius}" Padding="10" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="{DynamicResource Charts_Playtime7Days}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,8" />
@@ -1382,7 +1404,7 @@
                                                                 <TextBlock Text="{Binding ValueLabel}" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,4" />
                                                                 <Grid Height="68" VerticalAlignment="Bottom">
                                                                     <Border Width="22" Height="{Binding BarHeight}" VerticalAlignment="Bottom"
-                                                                            Background="#32C48D" CornerRadius="4,4,0,0" />
+                                                                            Background="{DynamicResource AccentBrush}" CornerRadius="4,4,0,0" />
                                                                 </Grid>
                                                                 <TextBlock Text="{Binding DayLabel}" FontSize="10" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
                                                             </StackPanel>
@@ -1530,6 +1552,18 @@
                                     Checked="EnableNotificationsCheck_Changed" Unchecked="EnableNotificationsCheck_Changed" />
                                     <TextBlock Text="{DynamicResource UiText_43502EA00720}" Style="{StaticResource CheckHint}" />
                                 </StackPanel>
+                            </Border>
+                            <Border x:Name="UsageCard" Style="{StaticResource SettingCard}" Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{DynamicResource Usage_Title}" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="{DynamicResource Usage_SettingHint}" Style="{StaticResource CardHint}" />
+                                        <TextBlock Text="{DynamicResource Usage_NoData}" Foreground="{DynamicResource GoodBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        <TextBlock Text="{DynamicResource Usage_NoDataDetail}" Style="{StaticResource CardHint}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{DynamicResource Dlg_CountMe}" VerticalAlignment="Center" Click="CountMe_Click" />
+                                </Grid>
                             </Border>
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>

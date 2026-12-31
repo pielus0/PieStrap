@@ -87,6 +87,8 @@ internal static class SettingsBackup
         merged.ShowCountryBeforeJoin = current.ShowCountryBeforeJoin;
         merged.AutoMutePending = current.AutoMutePending;
         merged.FirstRunCompleted = true;
+        merged.ShareUsage = current.ShareUsage;
+        merged.LastCountedDay = current.LastCountedDay;
         // Başka bilgisayarda bulunmayan dosyalar.
         if (!File.Exists(merged.CustomDeathSoundPath)) (merged.EnableCustomDeathSound, merged.CustomDeathSoundPath) = (merged.EnableCustomDeathSound && merged.DeathSoundPreset is not null, null);
         if (!File.Exists(merged.CustomCursorPath)) (merged.EnableCustomCursor, merged.CustomCursorPath) = (merged.EnableCustomCursor && merged.CursorDesign is not null, null);

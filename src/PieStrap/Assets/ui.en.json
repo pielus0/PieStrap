@@ -1543,10 +1543,6 @@
     "tr": "Henüz oyun süresi kaydı yok.",
     "en": "No playtime has been recorded yet."
   },
-  "UiText_WeekStats": {
-    "tr": "Bu hafta: {0} · {1} oturum",
-    "en": "This week: {0} · {1} sessions"
-  },
   "UiText_MonthStats": {
     "tr": "Bu ay: {0} · {1} oturum",
     "en": "This month: {0} · {1} sessions"
@@ -1910,18 +1906,6 @@
     "tr": "Ortalama {0} FPS",
     "en": "Average {0} FPS"
   },
-  "SessionStats_ThisWeekGames": {
-    "tr": "Bu hafta oyunlara göre:",
-    "en": "This week by game:"
-  },
-  "SessionStats_TotalTime": {
-    "tr": "Toplam oynama süresi: {0}",
-    "en": "Total play time: {0}"
-  },
-  "SessionStats_LifetimeGames": {
-    "tr": "Toplam oyun süreleri:",
-    "en": "All-time by game:"
-  },
   "BreakReminder_Enable": {
     "tr": "Oyun molası hatırlatıcısını etkinleştir",
     "en": "Enable play break reminders"
@@ -1958,6 +1942,14 @@
     "tr": "Roblox oyun günlüğünü ekle (hesap numarası ve sunucu IP'si içerebilir)",
     "en": "Include Roblox game log (may contain account ID and server IP)"
   },
+  "Stats_ThisWeek": {"tr": "Bu hafta", "en": "This week"},
+  "Stats_Total": {"tr": "Toplam", "en": "Total"},
+  "Stats_AllTime": {"tr": "Tüm zamanlar", "en": "All time"},
+  "Stats_Longest": {"tr": "En uzun oturum", "en": "Longest session"},
+  "Stats_Sessions": {"tr": "{0} oturum", "en": "Sessions: {0}"},
+  "Stats_TopGames": {"tr": "En çok oynadıkların", "en": "Most played"},
+  "Stats_NoGamesThisWeek": {"tr": "Bu hafta oynanan oyun yok.", "en": "No games played this week."},
+  "Stats_OtherGames": {"tr": "Diğer {0} oyun: {1}", "en": "{0} more: {1}"},
   "SessionStats_LocalNote": {
     "tr": "Oyun süreleri yalnızca bu bilgisayarda saklanır. İstatistikler için Etkinlik takibi açık olmalıdır.",
     "en": "Playtime stays on this computer. Activity tracking must be enabled to collect per-game stats."
@@ -2195,7 +2187,26 @@
     "tr": "Pasif: Roblox bağlantıları şu an PieStrap'e yönlendirilmiyor.",
     "en": "Inactive: Roblox links are not currently routed through PieStrap."
   },
-  "Servers_Button": {"tr": "FPS ve sunucular", "en": "FPS & servers"},
+  "Servers_Button": {"tr": "Oyun ayarları", "en": "Game settings"},
+  "Servers_ButtonHint": {"tr": "Bu oyunun profili, hesabı, nişangâhı, FPS ölçümü ve sunucuları", "en": "Profile, account, crosshair, FPS results and servers for this game"},
+  "Game_SettingsTitle": {"tr": "Bu oyunun ayarları", "en": "Settings for this game"},
+  "Game_SettingsHint": {"tr": "Burada değiştirdiklerin yalnızca bu oyunda geçerli olur.", "en": "Changes here only apply to this game."},
+  "Game_Profile": {"tr": "FastFlag profili", "en": "FastFlag profile"},
+  "Game_ProfileHint": {"tr": "Oyun PieStrap ile açılırken uygulanır.", "en": "Applied when PieStrap opens the game."},
+  "Game_Account": {"tr": "Hesap", "en": "Account"},
+  "Game_Look": {"tr": "Nişangâh ve ekran rengi", "en": "Crosshair and screen colors"},
+  "Game_LookState": {"tr": "Nişangâh: {0}  •  Ekran rengi: {1}", "en": "Crosshair: {0}  •  Screen colors: {1}"},
+  "Game_LookOwn": {"tr": "Bu oyunun kendi ayarı var.", "en": "This game has its own settings."},
+  "Game_LookGeneral": {"tr": "Bütün oyunların ayarı kullanılıyor.", "en": "Uses the All games settings."},
+  "Game_EditLook": {"tr": "Bu oyun için düzenle", "en": "Edit for this game"},
+  "Game_UseGeneral": {"tr": "Genel ayara dön", "en": "Use All games settings"},
+  "Game_On": {"tr": "açık", "en": "on"},
+  "Game_Off": {"tr": "kapalı", "en": "off"},
+  "Game_Afk": {"tr": "Anti-AFK bu oyunda çalışsın", "en": "Use Anti-AFK in this game"},
+  "Game_AfkHint": {"tr": "Oyun AFK kalmayı yasaklıyorsa kapat.", "en": "Turn it off if the game doesn't allow staying AFK."},
+  "Game_AfkGeneralOff": {"tr": "Anti-AFK şu an bütün oyunlarda kapalı. Kendi sayfasından açabilirsin.", "en": "Anti-AFK is off for all games. You can turn it on from its own page."},
+  "Game_OwnLook": {"tr": "kendi nişangâhı/rengi", "en": "own crosshair/colors"},
+  "Game_AfkOff": {"tr": "Anti-AFK kapalı", "en": "Anti-AFK off"},
   "ProfileFps_Title": {"tr": "Hangi profil daha hızlı?", "en": "Which profile is faster?"},
   "ProfileFps_Hint": {"tr": "Bu oyunda ölçülen ortalama FPS. Bir profili değiştirirsen ölçümü baştan başlar. FPS sınırı farkları gizleyebilir.", "en": "Average FPS measured in this game. Editing a profile restarts its measurement. An FPS cap can hide differences."},
   "ProfileFps_OneProfile": {"tr": "Karşılaştırmak için farklı ayarlı ikinci bir FastFlag profili oluştur ve bu oyunu ikisiyle de oyna.", "en": "To compare, create a second FastFlag profile with different settings and play this game with both."},
@@ -2286,6 +2297,7 @@
   "Error_Unreachable": {"tr": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.", "en": "Couldn't reach the server. Check your internet connection and try again."},
   "Error_ServerRefused": {"tr": "Sunucu isteği geri çevirdi. Biraz sonra tekrar dene.", "en": "The server refused the request. Try again in a little while."},
   "Error_DiskFull": {"tr": "Diskte yer kalmadı. Biraz yer açıp tekrar dene.", "en": "Your disk is full. Free up some space and try again."},
+  "Error_NotEnoughSpace": {"tr": "{0} diskinde yeterli yer yok. Roblox için {1} MB gerekiyor, {2} MB boş.", "en": "Not enough space on drive {0}. Roblox needs {1} MB and {2} MB is free."},
   "Error_FileInUse": {"tr": "Gereken bir dosyayı başka bir program kullanıyor. Roblox açıksa kapatıp tekrar dene.", "en": "Another program is using a file PieStrap needs. Close Roblox if it's open and try again."},
   "Error_NoAccess": {"tr": "Windows bir dosyaya erişime izin vermedi. Dosya kullanımda ya da korumalı olabilir.", "en": "Windows denied access to a file. It may be in use or protected."},
   "Status_ModsRestoreLater": {"tr": "Modlar kapatıldı, ama bazı dosyalar kullanımda. Roblox'u bir sonraki açışında aslına dönecekler.", "en": "Mods are off, but some files are in use. They'll be restored the next time you open Roblox."},
@@ -2512,6 +2524,15 @@
   "Clips_Resume": {"tr": "Oynat", "en": "Play"},
   "Clips_Close": {"tr": "Kapat", "en": "Close"},
   "Clips_Seek": {"tr": "Klipte ilerle", "en": "Position in the clip"},
+  "Clips_Trim": {"tr": "Klibi kırp", "en": "Trim clip"},
+  "Clips_TrimStart": {"tr": "Klibin başı", "en": "Clip start"},
+  "Clips_TrimEnd": {"tr": "Klibin sonu", "en": "Clip end"},
+  "Clips_TrimRange": {"tr": "{0} – {1}  •  {2} saniye", "en": "{0} – {1}  •  {2} seconds"},
+  "Clips_TrimHint": {"tr": "İki ucu sürükleyip kalacak bölümü seç. Baş, videonun kesilebilen en yakın yerine oturur. Yeni klip kaydedilir, bu klip olduğu gibi kalır.", "en": "Drag both ends to choose what to keep. The start snaps to the nearest point where the video can be cut. A new clip is saved and this one stays as it is."},
+  "Clips_TrimSave": {"tr": "Yeni klip olarak kaydet", "en": "Save as a new clip"},
+  "Clips_TrimCancel": {"tr": "Vazgeç", "en": "Cancel"},
+  "Clips_TrimSaved": {"tr": "Kırpılan klip kaydedildi ({0} saniye).", "en": "Trimmed clip saved ({0} seconds)."},
+  "Clips_TrimFailed": {"tr": "Klip kırpılamadı. Diskte yer olduğundan emin ol.", "en": "The clip couldn't be trimmed. Check that you have free disk space."},
   "Clips_Delete": {"tr": "Klibi sil", "en": "Delete clip"},
   "Clips_DeleteAsk": {"tr": "{0} klibi silinsin mi? Geri Dönüşüm Kutusu'na gider.", "en": "Delete the {0} clip? It goes to the Recycle Bin."},
   "Clips_DeleteFailed": {"tr": "Klip silinemedi. Başka bir uygulamada açık olabilir.", "en": "The clip couldn't be deleted. It may be open in another app."},
@@ -2620,6 +2641,13 @@
   "Afk_StatusWaiting": {"tr": "Açık. 15 dakika hareketsiz kalırsan devreye girer.", "en": "On. It steps in after 15 minutes without input."},
   "Afk_StatusPressed": {"tr": "Son tuş: {0}. Sen uzaktayken {1} kez basıldı.", "en": "Last key press: {0}. Presses while you were away: {1}."},
   "Afk_Stopped": {"tr": "{0} saatlik sınır doldu. Roblox'a dönene kadar tuşa basılmayacak.", "en": "The {0}-hour limit was reached. No more key presses until you return to Roblox."},
+  "Usage_Title": {"tr": "Seni de sayalım mı?", "en": "Can we count you?"},
+  "Usage_Ask": {"tr": "PieStrap'in web sitesinde kaç kişinin kullandığını göstermek istiyoruz.\n\nKabul edersen PieStrap günde en fazla bir kez \"açıldı\" bilgisi gönderir ve sayı bir artar.\n\nBu soru bir kez sorulur. Hayır dersen sonradan Ayarlar'dan katılabilirsin. Seni de sayalım mı?", "en": "We want to show on the PieStrap website how many people use it.\n\nIf you agree, PieStrap sends an \"opened\" signal at most once a day and the count goes up by one.\n\nWe only ask this once. If you say no, you can still join later in Settings. Can we count you?"},
+  "Usage_SettingHint": {"tr": "PieStrap günde en fazla bir kez \"açıldı\" bilgisi gönderir.", "en": "PieStrap sends an \"opened\" signal at most once a day."},
+  "Usage_NoData": {"tr": "Hiçbir kullanıcı bilgisi alınmaz.", "en": "No user information is collected."},
+  "Usage_NoDataDetail": {"tr": "Adın, hesapların ve oyunların gönderilmez. IP adresin kaydedilmez. Yalnızca toplam sayı tutulur.", "en": "Your name, accounts and games are not sent. Your IP address is not saved. Only the total count is kept."},
+  "Usage_Thanks": {"tr": "Teşekkürler, artık sen de sayılıyorsun.", "en": "Thanks, you're counted now."},
+  "Dlg_CountMe": {"tr": "Beni de say", "en": "Count me"},
   "Dlg_Ok": {"tr": "Tamam", "en": "OK"},
   "Dlg_Cancel": {"tr": "Vazgeç", "en": "Cancel"},
   "Dlg_No": {"tr": "Hayır", "en": "No"},
@@ -2656,7 +2684,7 @@
   "Page_Settings": {"tr": "Dil, kurulum, bildirimler, sorun giderme ve PieStrap hakkında.", "en": "Language, installation, notifications, troubleshooting and about PieStrap."},
   "Servers_RegionHint": {"tr": "Seçtiğin bölge dışındaki bir sunucuya düşersen PieStrap seni başka bir sunucuya geçirir.", "en": "If you land on a server outside this region, PieStrap moves you to another one."},
   "Servers_Blocked": {"tr": "Engellenen sunucular", "en": "Blocked servers"},
-  "Servers_NoBlocked": {"tr": "Engellenen sunucu yok. Bir oyunun \"FPS ve sunucular\" penceresinden engelleyebilirsin.", "en": "No blocked servers. You can block one from a game's \"FPS & servers\" window."},
+  "Servers_NoBlocked": {"tr": "Engellenen sunucu yok. Bir oyunun ayarlar penceresinden engelleyebilirsin.", "en": "No blocked servers. You can block one from a game's settings window."},
   "Overlay_Position": {"tr": "Ekrandaki yeri", "en": "Position on screen"},
   "Search_Button": {"tr": "Ara", "en": "Search"},
   "Search_Hint": {"tr": "Bir ayar adı yaz, örneğin ping, müzik veya tema.", "en": "Type the name of a setting, such as ping, music or theme."},
@@ -2668,8 +2696,7 @@
   "Wallpaper_Choose": {"tr": "Resim, GIF veya video seç", "en": "Choose a picture, GIF or video"},
   "Wallpaper_Remove": {"tr": "Arka planı kaldır", "en": "Remove background"},
   "Wallpaper_Files": {"tr": "Resim, GIF ve videolar", "en": "Pictures, GIFs and videos"},
-  "Acc_GameDefault": {"tr": "Hesap: seçili olan", "en": "Account: selected one"},
-  "Acc_GameAs": {"tr": "Hesap: {0}", "en": "Account: {0}"},
+  "Acc_GameDefault": {"tr": "Seçili hesap", "en": "Selected account"},
   "Acc_GameHint": {"tr": "Bu oyunu PieStrap'ten açınca kullanılacak hesap", "en": "The account used when you open this game from PieStrap"},
   "Acc_Select": {"tr": "Seç", "en": "Select"},
   "Acc_Opening": {"tr": "Roblox {0} hesabıyla açılıyor...", "en": "Opening Roblox as {0}..."},

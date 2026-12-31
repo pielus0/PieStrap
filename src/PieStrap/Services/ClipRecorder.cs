@@ -15,11 +15,13 @@ namespace PieStrap.Services;
 /// </summary>
 internal sealed unsafe class ClipRecorder : IDisposable
 {
-    private const int MaxHeight = 1080, Surfaces = 8;
+    private const int MaxHeight = 1080, MaxWaiting = 3, Surfaces = 8 + MaxWaiting;
     private readonly object _gate = new();
     private readonly int _fps;
     private readonly ClipBuffer _buffer;
-    private readonly SemaphoreSlim _encoderFree = new(0);
+    // Kodlayıcı meşgulken gelen kareler atılmaz, burada kısa süre sıra bekler. İkisine de _waiting kilidiyle dokunulur.
+    private readonly Queue<IMFSample> _waiting = new();
+    private int _encoderFree;
     private readonly Dictionary<nint, (ID3D11Texture2D Texture, ID3D11VideoProcessorInputView View)> _inputs = new();
     private readonly ID3D11Texture2D[] _surfaces = new ID3D11Texture2D[Surfaces];
     private readonly ID3D11VideoProcessorOutputView[] _outputs = new ID3D11VideoProcessorOutputView[Surfaces];
@@ -104,7 +106,9 @@ internal sealed unsafe class ClipRecorder : IDisposable
         _session.IsCursorCaptureEnabled = false;
         // Windows 10 yakalanan pencerenin çevresindeki sarı çizgiyi kapatmaya izin vermiyor.
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) _session.IsBorderRequired = false;
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 26100)) _session.MinUpdateInterval = TimeSpan.FromSeconds(0.9 / _fps);
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 26100))
+            // 45 FPS ekranın hızına tam bölünmez: daha sık kare istenir, fazlası Encode içinde atlanır.
+            _session.MinUpdateInterval = TimeSpan.FromSeconds((_fps == 45 ? 0.45 : 0.9) / _fps);
         _item.Closed += (_, _) => NeedsRestart = true;
         _pool.FrameArrived += FrameArrived;
         _session.StartCapture();
@@ -117,9 +121,9 @@ internal sealed unsafe class ClipRecorder : IDisposable
         return (Math.Max(2, width & ~1), Math.Max(2, height & ~1));
     }
 
-    /// <summary>1080p60 için saniyede 16 Mbit; küçük pencere ve 30 FPS daha az ister.</summary>
+    /// <summary>1080p60 için saniyede 16 Mbit; küçük pencere ve düşük FPS daha az ister.</summary>
     internal static uint Bitrate(int width, int height, int fps) =>
-        (uint)Math.Clamp(16_000_000d * width * height / (1920 * 1080) * (fps >= 60 ? 1 : 0.6), 3_000_000, 24_000_000);
+        (uint)Math.Clamp(16_000_000d * width * height / (1920 * 1080) * (fps >= 60 ? 1 : fps >= 45 ? 0.8 : 0.6), 3_000_000, 24_000_000);
 
     private void CreateConverter()
     {
@@ -196,17 +200,18 @@ internal sealed unsafe class ClipRecorder : IDisposable
         var codecObject = Marshal.GetObjectForIUnknown(encoder.NativePointer);
         if (codecObject is ICodecApiNative codec)
         {
-            void Set(string setting, uint value) { var id = new Guid(setting); object boxed = value; codec.SetValue(ref id, ref boxed); }
-            Set("1c0608e9-370c-4710-8a58-cb6181c42423", 0); // sabit bit hızı: bellek kullanımı belli kalır
+            void Set(string setting, object value) { var id = new Guid(setting); codec.SetValue(ref id, ref value); }
+            Set("1c0608e9-370c-4710-8a58-cb6181c42423", 0u); // sabit bit hızı: bellek kullanımı belli kalır
             Set("f7222374-2144-4815-b550-a37f8e12ee52", bitrate);
-            Set("95f31b26-95a4-41aa-9303-246a7fc6eef1", (uint)_fps); // saniyede bir anahtar kare
-            Set("8d390aac-dc5c-4200-b57f-814d04babab2", 0); // B karesi yok: kareler sırayla çıkar
+            Set("95f31b26-95a4-41aa-9303-246a7fc6eef1", (uint)_fps / 2); // yarım saniyede bir anahtar kare: klip buralardan kırpılabilir
+            Set("8d390aac-dc5c-4200-b57f-814d04babab2", 0u); // B karesi yok: kareler sırayla çıkar
+            Set("9c27891a-ed7a-40e1-88e8-b22727a024ee", true); // düşük gecikme: RX 580'de kodlayıcının yükünü üçte bir azaltıyor
         }
         Marshal.ReleaseComObject(codecObject);
 
         using var output = VideoType(VideoFormatGuids.H264);
         output.Set(MediaTypeAttributeKeys.AvgBitrate, bitrate);
-        output.Set(MediaTypeAttributeKeys.MaxKeyframeSpacing, (uint)_fps);
+        output.Set(MediaTypeAttributeKeys.MaxKeyframeSpacing, (uint)_fps / 2);
         output.Set(MediaTypeAttributeKeys.Mpeg2Profile, 100u);
         encoder.SetOutputType(0, output, 0);
         using var input = VideoType(VideoFormatGuids.NV12);
@@ -263,7 +268,8 @@ internal sealed unsafe class ClipRecorder : IDisposable
         var step = ClipBuffer.Second / _fps;
         if (time < _nextFrame - step / 4) return;
         _nextFrame = Math.Max(_nextFrame + step, time - step);
-        if (!_encoderFree.Wait(0)) { Dropped++; return; }
+        lock (_waiting)
+            if (_encoderFree == 0 && _waiting.Count >= MaxWaiting) { Dropped++; return; }
 
         using var surface = frame.Surface;
         var pointer = CaptureInterop.Texture(surface);
@@ -280,11 +286,25 @@ internal sealed unsafe class ClipRecorder : IDisposable
 
         using var buffer = MediaFactory.MFCreateDXGISurfaceBuffer(typeof(ID3D11Texture2D).GUID, _surfaces[index], 0, false);
         buffer.CurrentLength = Width * Height * 3 / 2;
-        using var sample = MediaFactory.MFCreateSample();
+        var sample = MediaFactory.MFCreateSample();
         sample.AddBuffer(buffer);
         sample.SampleTime = time;
         sample.SampleDuration = step;
-        _encoder.ProcessInput(0, sample, 0);
+        lock (_waiting)
+        {
+            if (_encoderFree == 0) { _waiting.Enqueue(sample); return; }
+            _encoderFree--;
+        }
+        using (sample) _encoder.ProcessInput(0, sample, 0);
+    }
+
+    /// <summary>Kodlayıcı yeni kare istedi: sırada bekleyen varsa hemen verilir.</summary>
+    private void FeedEncoder()
+    {
+        IMFSample? sample;
+        lock (_waiting)
+            if (!_waiting.TryDequeue(out sample)) { _encoderFree++; return; }
+        using (sample) _encoder.ProcessInput(0, sample, 0);
     }
 
     private void ReadEncoder()
@@ -294,7 +314,7 @@ internal sealed unsafe class ClipRecorder : IDisposable
             while (!_stopped)
             {
                 using var item = _events.GetEvent(0);
-                if (item.EventType == MediaEventTypes.TransformNeedInput) _encoderFree.Release();
+                if (item.EventType == MediaEventTypes.TransformNeedInput) FeedEncoder();
                 else if (item.EventType == MediaEventTypes.TransformHaveOutput) ReadFrame();
             }
         }
@@ -445,6 +465,7 @@ internal sealed unsafe class ClipRecorder : IDisposable
         _pool?.Dispose();
         _activate?.ShutdownObject(); // bekleyen kodlayıcı iş parçacığını da uyandırır
         _encoderThread?.Join(TimeSpan.FromSeconds(3));
+        lock (_waiting) while (_waiting.TryDequeue(out var sample)) sample.Dispose();
         if (_activate is not null)
         {
             _events?.Dispose();

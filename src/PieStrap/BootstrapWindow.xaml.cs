@@ -107,7 +107,7 @@ public partial class BootstrapWindow : Window
             AppLog.Write("Bootstrap launch failed", ex);
             _failed = true;
             finished = true;
-            Progress.Fail(UiLocalization.Translate("Roblox başlatılamadı."), ErrorReason.Key(ex) is { } reason ? UiLocalization.TranslateKey(reason) : UiLocalization.Translate(ex.Message));
+            Progress.Fail(UiLocalization.Translate("Roblox başlatılamadı."), ErrorReason.Text(ex) ?? UiLocalization.Translate(ex.Message));
         }
     }
 

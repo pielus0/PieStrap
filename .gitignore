@@ -6,3 +6,5 @@ publish-next/
 publish-next-*/
 dist/
 .vs/
+node_modules/
+.wrangler/

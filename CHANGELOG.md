@@ -2,6 +2,26 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.5] - 2026-12-31
+
+### Added
+
+- PieStrap asks once whether it may count you as a user. If you agree, it reports at most once a day that it was opened. Only daily and monthly totals are kept and no user information is collected. If you say no, you can join later in Settings.
+- Each game has a settings window for its FastFlag profile, account, crosshair, screen colors and Anti-AFK. Open it from Game settings on a favorite or the gear next to a recent game.
+- Clips can be trimmed in the player. The part you keep is saved as a new clip without losing quality, and the original stays.
+- 45 FPS option for clips.
+
+### Changed
+
+- Favorite cards are simpler. The profile and account lists moved to Game settings, and the card shows what a game does differently.
+- The playtime list has game icons and bars, and switches between this week and all time.
+- PieStrap checks for free disk space before it downloads Roblox and tells you how much is needed.
+- Clip recording puts less load on the graphics card's video encoder: about a third less on the AMD card it was measured on.
+
+### Fixed
+
+- A game with several places could appear twice in the playtime list.
+
 ## [0.9.4] - 2026-12-31
 
 ### Changed

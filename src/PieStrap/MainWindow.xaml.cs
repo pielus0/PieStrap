@@ -138,7 +138,8 @@ public partial class MainWindow : Window
         InitNewYear();
         Loaded += async (_, _) => await LoadRecentPlacesAsync();
         Loaded += (_, _) => _ = CheckForAppUpdateAsync();
-        _appUpdateTimer.Tick += (_, _) => _ = CheckForAppUpdateAsync();
+        Loaded += async (_, _) => { await Task.Delay(TimeSpan.FromSeconds(3)); await CountUsageAsync(); };
+        _appUpdateTimer.Tick += (_, _) => { _ = CheckForAppUpdateAsync(); _ = CountUsageAsync(); };
         _appUpdateTimer.Start();
 
         if (!_settings.FirstRunCompleted) ShowWelcome();
@@ -224,7 +225,7 @@ public partial class MainWindow : Window
     private void ShowError(string status, string title, Exception ex)
     {
         AppLog.Write($"{title}: {status}", ex);
-        var message = UiLocalization.TranslateKey(ErrorReason.Key(ex) ?? UiLocalization.ResourceKey("Beklenmeyen bir hata oluştu. Ayrıntılar günlük dosyasına yazıldı."));
+        var message = ErrorReason.Text(ex) ?? UiLocalization.Translate("Beklenmeyen bir hata oluştu. Ayrıntılar günlük dosyasına yazıldı.");
         SetStatus(message);
         MessageBox.Show(this, message, UiLocalization.Translate(title), MessageBoxButton.OK, MessageBoxImage.Error);
     }
@@ -488,6 +489,7 @@ public partial class MainWindow : Window
         NavRail.Visibility = Visibility.Visible;
         ShowPage(Pages.First());
         SetStatus("Hazır.");
+        _ = CountUsageAsync();
     }
 
     // ---------- Kurulum klasörü ----------
@@ -825,7 +827,10 @@ public partial class MainWindow : Window
             var merged = GamePlaces.Merge(places, favorites);
             var items = RecentGameItem.MergePlaces(favorites, merged);
             foreach (var item in items)
+            {
                 ApplyAverageFps(item);
+                item.OwnSettings = OwnSettingsText(_settings, item.PlaceId);
+            }
             var favoriteItems = items.Where(item => item.IsPinned).ToList();
             var recentItems = items.Where(item => !item.IsPinned).ToList();
             FavoriteGamesList.ItemsSource = favoriteItems;

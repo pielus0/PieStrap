@@ -56,7 +56,7 @@
 - Press a shortcut after something good happens and the last 15, 30 or 60 seconds are saved as a video with Roblox's sound.
 - Add your friends on Discord or any other app to the sound, and set how loud each part is.
 - Add your microphone if you want, and test it and set its volume before you play.
-- Watch and delete your clips inside PieStrap.
+- Watch, trim and delete your clips inside PieStrap. Trimming saves a new clip without losing quality.
 
 Clips are off by default. Recording needs a graphics card with an H.264 video encoder.
 
@@ -74,7 +74,7 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 
 ### Know how your games run
 
-- Give each game its own FastFlag profile.
+- Give each game its own FastFlag profile, account, crosshair and Anti-AFK choice from one window.
 - See which profile gives you the most FPS in each game, measured while you play.
 - Track playtime per game and see average FPS for your favorites.
 
@@ -141,6 +141,7 @@ PieStrap does not bundle any of these. Use one at a time. Bypassing blocks may c
 PieStrap is not affiliated with Roblox Corporation. It does not inject code into the client or tamper with anti-cheat. Mods change local content files, and FastFlags are limited to Roblox's allowlist.
 
 - At startup, and every few hours while open, it asks GitHub whether a newer version exists.
+- PieStrap asks once whether it may count you as a user. If you say no, you can still join later in Settings. If you agree, it sends an "opened" signal at most once a day to a small Cloudflare server, which only keeps daily and monthly totals. **No user information is collected:** your username, accounts and games are not sent, and your IP address is not saved. The server code is in [`server/usage-count`](server/usage-count).
 - Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. To open the app with that account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to Roblox. The ticket is not saved.
 - If you save accounts, PieStrap reads the username from the Roblox app's local settings file to show which account the launch button opens. PieStrap doesn't send it anywhere for this.
 - Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings. The address of the picture server is looked up through Google or Cloudflare DNS (DNS-over-HTTPS), so one of them sees that lookup.

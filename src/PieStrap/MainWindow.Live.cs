@@ -588,52 +588,10 @@ public partial class MainWindow
         _spotifyOverlay = null;
     }
 
-    private void RefreshSessionStatsUi()
-    {
-        if (SessionStatsText is null) return;
-        var nowLocal = DateTime.Now;
-        var monday = nowLocal.Date.AddDays(-(((int)nowLocal.DayOfWeek + 6) % 7));
-        var weekStartUtc = TimeZoneInfo.ConvertTimeToUtc(monday, TimeZoneInfo.Local);
-        var nowUtc = DateTime.UtcNow;
-        var week = SessionTrackerService.GetPeriodTotals(_settings, weekStartUtc, nowUtc.AddTicks(1));
-        if (_settings.TotalTrackedSeconds <= 0 && (_settings.GameSessions?.Count ?? 0) == 0 &&
-            !SessionTrackerService.GetLifetimeGameTotals(_settings).Any())
-        {
-            SessionStatsText.Text = UiLocalization.Translate("No playtime has been recorded yet.");
-            if (PlaytimeChartsPanel is not null) PlaytimeChartsPanel.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        var lines = new List<string>
-        {
-            UiLocalization.FormatKey("SessionStats_TotalTime", SessionTrackerService.FormatDurationShort(_settings.TotalTrackedSeconds)),
-            UiLocalization.FormatKey("UiText_WeekStats", SessionTrackerService.FormatDurationShort(week.Seconds), week.Sessions),
-            UiLocalization.TranslateKey("SessionStats_ThisWeekGames")
-        };
-        foreach (var game in SessionTrackerService.GetGameTotals(_settings, weekStartUtc, nowUtc.AddTicks(1)).Take(5))
-        {
-            if (string.IsNullOrWhiteSpace(game.PlaceId)) continue;
-            var title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
-            lines.Add($"• {title} — {SessionTrackerService.FormatDurationShort(game.Seconds)}");
-        }
-
-        lines.Add(UiLocalization.TranslateKey("SessionStats_LifetimeGames"));
-        foreach (var game in SessionTrackerService.GetLifetimeGameTotals(_settings).Take(5))
-        {
-            var title = new GameInfoService(AppHttp.Shared).GetCached(game.PlaceId)?.Name ?? game.PlaceId;
-            lines.Add($"• {title} — {SessionTrackerService.FormatDurationShort(game.Seconds)}");
-        }
-        SessionStatsText.Text = string.Join(Environment.NewLine, lines);
-        RefreshPlaytimeChartsUi();
-    }
-
     private sealed record ChartBarItem(string DayLabel, string ValueLabel, double BarHeight, string Tooltip);
 
     private void RefreshPlaytimeChartsUi()
     {
-        if (PlaytimeChartsPanel is null || PlaytimeChartItems is null || FpsChartItems is null || FpsChartEmptyText is null)
-            return;
-
         var series = SessionTrackerService.GetDailySeries(_settings, days: 7);
         var maxSeconds = Math.Max(60L, series.Max(p => p.Seconds));
         const double maxBarHeight = 64.0;
@@ -670,7 +628,6 @@ public partial class MainWindow
             }).ToList();
         }
 
-        PlaytimeChartsPanel.Visibility = Visibility.Visible;
     }
 
     private void ObserveRobloxProcesses()

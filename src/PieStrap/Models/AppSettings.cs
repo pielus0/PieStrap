@@ -7,8 +7,6 @@ public class AppSettings
     /// <summary>İlk 30 sn içinde hata koduyla kapanan istemciyi yeniden başlat (en çok 5). Varsayılan: kapalı.</summary>
     public bool AutoRestartOnCrash { get; set; }
 
-    /// <summary>Aynı anda birden fazla Roblox istemcisi çalıştırmaya izin ver. Varsayılan: kapalı.</summary>
-
     /// <summary>Oyun adı/simgesi için Roblox'un herkese açık API'lerine istek at. Varsayılan: açık.</summary>
     public bool FetchGameInfo { get; set; } = true;
 
@@ -26,6 +24,11 @@ public class AppSettings
 
     /// <summary>İlk açılış karşılama ekranı tamamlandı mı?</summary>
     public bool FirstRunCompleted { get; set; }
+
+    /// <summary>Kullanıcı sayısına katılma izni; null ise henüz sorulmadı.</summary>
+    public bool? ShareUsage { get; set; }
+    /// <summary>En son sayıldığı gün (UTC, yyyy-MM-dd).</summary>
+    public string? LastCountedDay { get; set; }
 
     /// <summary>Only save Roblox usernames locally when the user opts in. Never stores passwords or session cookies.</summary>
     public bool SaveAccountNames { get; set; }

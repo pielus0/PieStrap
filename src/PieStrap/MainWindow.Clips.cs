@@ -29,7 +29,7 @@ public partial class MainWindow
     private void InitClips()
     {
         if (_settings.ClipSeconds is not (15 or 30 or 60)) _settings.ClipSeconds = 30;
-        if (_settings.ClipFps is not (30 or 60)) _settings.ClipFps = 60;
+        if (_settings.ClipFps is not (30 or 45 or 60)) _settings.ClipFps = 60;
         ClipsCheck.IsChecked = _settings.ClipsEnabled;
         ClipMicCheck.IsChecked = _settings.ClipMicrophone;
         InitClipSound();
@@ -37,6 +37,7 @@ public partial class MainWindow
         ClipFpsBox.SelectedValue = _settings.ClipFps.ToString(CultureInfo.InvariantCulture);
         ClipBorderHint.Visibility = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) ? Visibility.Collapsed : Visibility.Visible;
         _clipTimer.Tick += async (_, _) => await TickClipsAsync();
+        ClipTrimRange.Changed += ClipTrimRange_Changed;
         _clipPosition.Tick += (_, _) => ShowClipPosition();
         _clipTimer.IsEnabled = _settings.ClipsEnabled;
         PreviewMouseDown += (_, _) => { if (!ClipHotkeyButton.IsMouseOver) EndClipKeyPicking(); };
@@ -383,6 +384,7 @@ public partial class MainWindow
 
     private void OpenClip(Clip clip)
     {
+        EndClipTrim();
         _openClip = clip.File;
         ClipPlayerTitle.Text = clip.Title;
         ClipPlayer.Visibility = Visibility.Visible;
@@ -394,6 +396,8 @@ public partial class MainWindow
     private void PlayClip(bool play)
     {
         _clipPlaying = play;
+        if (play && _clipTrimming && (ClipVideo.Position.TotalSeconds < ClipTrimRange.Start || ClipVideo.Position.TotalSeconds >= ClipTrimRange.End - 0.1))
+            ClipVideo.Position = TimeSpan.FromSeconds(ClipTrimRange.Start);
         if (play) ClipVideo.Play(); else ClipVideo.Pause();
         _clipPosition.IsEnabled = play;
         ClipPlayGlyph.Text = play ? "\uE769" : "\uE768";
@@ -404,6 +408,7 @@ public partial class MainWindow
     {
         if (_openClip is null) return;
         _openClip = null;
+        EndClipTrim();
         _clipPosition.Stop();
         ClipVideo.Close();
         ClipVideo.Source = null;
@@ -413,6 +418,7 @@ public partial class MainWindow
     private void ShowClipPosition()
     {
         if (!ClipVideo.NaturalDuration.HasTimeSpan) return;
+        if (_clipTrimming) FollowClipTrim();
         _clipSeeking = true;
         ClipSeek.Maximum = ClipVideo.NaturalDuration.TimeSpan.TotalSeconds;
         ClipSeek.Value = ClipVideo.Position.TotalSeconds;
@@ -433,7 +439,7 @@ public partial class MainWindow
     private void ClipVideo_Ended(object sender, RoutedEventArgs e)
     {
         PlayClip(false);
-        ClipVideo.Position = TimeSpan.Zero;
+        ClipVideo.Position = _clipTrimming ? TimeSpan.FromSeconds(ClipTrimRange.Start) : TimeSpan.Zero;
         ShowClipPosition();
     }
 

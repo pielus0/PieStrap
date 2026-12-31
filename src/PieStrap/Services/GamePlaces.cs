@@ -15,6 +15,8 @@ internal static class GamePlaces
         if (DesktopShortcutService.IsValidPlaceId(root)) Roots[place] = root!;
     }
 
+    public static bool Knows(string place) => Roots.ContainsKey(place);
+
     public static string Root(string place) => Roots.GetValueOrDefault(place, place);
 
     public static bool SameGame(string? a, string? b) => a is not null && b is not null && Root(a) == Root(b);

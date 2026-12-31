@@ -7,7 +7,15 @@ namespace PieStrap.Services;
 /// <summary>Kullanıcının kendisinin çözebileceği hataları ayırır; geri kalanı "beklenmeyen hata" diye gösterilir.</summary>
 internal static class ErrorReason
 {
-    public static string? Key(Exception ex) => Key(ex, NetworkInterface.GetIsNetworkAvailable());
+    /// <summary>Kullanıcıya gösterilecek açıklama; bilinmeyen hatada null.</summary>
+    public static string? Text(Exception ex)
+    {
+        if (ex is NotEnoughSpaceException space)
+            return UiLocalization.FormatKey("Error_NotEnoughSpace", space.Drive, Math.Ceiling(space.Needed / 1048576d), space.Free / 1048576);
+        return Key(ex) is { } key ? UiLocalization.TranslateKey(key) : null;
+    }
+
+    private static string? Key(Exception ex) => Key(ex, NetworkInterface.GetIsNetworkAvailable());
 
     internal static string? Key(Exception? ex, bool online)
     {

@@ -158,8 +158,7 @@ public partial class MainWindow
             };
             box.Click += (_, _) =>
             {
-                _settings.AntiAfkOffPlaceIds.RemoveAll(p => GamePlaces.SameGame(p, place));
-                if (box.IsChecked != true) _settings.AntiAfkOffPlaceIds.Add(place);
+                SetAntiAfkFor(_settings, place, box.IsChecked == true);
                 SaveSettingsNow();
                 ShowAntiAfkStatus();
             };

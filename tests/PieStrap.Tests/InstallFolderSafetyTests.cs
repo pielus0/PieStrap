@@ -84,6 +84,24 @@ public sealed class InstallFolderSafetyTests : IDisposable
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
     }
 
+    [Fact]
+    public async Task Launch_StopsBeforeDownloadingWhenTheDiskIsTooFull()
+    {
+        var current = AddVersion("version-bbbb", "RobloxPlayerBeta.exe", complete: true);
+        using var http = new HttpClient(new VersionHandler("version-cccc"));
+
+        var error = await Assert.ThrowsAsync<NotEnoughSpaceException>(() => new RobloxVersionService(http, _root) { FreeSpace = _ => 1000 }.EnsureLatestInstalledAsync());
+
+        Assert.True(error.Needed > error.Free);
+        Assert.Contains("201", ErrorReason.Text(error)); // 200 MB pay + paket
+        Assert.True(File.Exists(current)); // kurulu sürüm durur
+        Assert.False(Directory.Exists(Path.Combine(_root, "Versions", "version-cccc")));
+        Assert.Empty(Directory.EnumerateFiles(Path.Combine(_root, "Versions", ".downloads"), "*", SearchOption.AllDirectories));
+
+        // Boş yer ölçülemiyorsa kurulum engellenmez.
+        Assert.True(File.Exists(await new RobloxVersionService(http, _root) { FreeSpace = _ => null }.EnsureLatestInstalledAsync()));
+    }
+
     private sealed class VersionHandler(string guid) : HttpMessageHandler
     {
         private readonly byte[] _package = CreatePackage();

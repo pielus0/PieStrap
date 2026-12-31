@@ -233,6 +233,8 @@ public partial class MainWindow
         else if (page.Tab == PageAntiAfk) FillAntiAfkGames();
         else if (page.Tab == PageMods) { BuildGameLook(); BuildFileMods(); }
         else if (page.Tab == PageClips) { RefreshClips(); _ = FillMicrophonesAsync(); _ = FillClipAppsAsync(); }
+        else if (page.Tab == PageSettings) ShowUsageCard();
+        else if (page.Tab == PageStats) { RefreshSessionStatsUi(); _ = CompletePlaytimeNamesAsync(); }
         else if (page.Tab == PageAppearance) RefreshDesigns();
         else if (page.Tab == PageConnection) _ = _refreshConnection?.Invoke();
         UpdateMicMeter();

@@ -186,7 +186,7 @@ public partial class MainWindow
         box.Items.Add(new W.ComboBoxItem { Content = UiLocalization.TranslateKey("Acc_GameDefault") });
         var assigned = RobloxAccount.ForGame(_settings.GameAccounts, placeId, _settings.SavedAccountNames, null);
         foreach (var name in _settings.SavedAccountNames)
-            box.Items.Add(new W.ComboBoxItem { Content = UiLocalization.FormatKey("Acc_GameAs", name), Tag = name });
+            box.Items.Add(new W.ComboBoxItem { Content = name, Tag = name });
         box.SelectedIndex = assigned is null ? 0 : _settings.SavedAccountNames.IndexOf(assigned) + 1;
         box.SelectionChanged += GameAccountBox_SelectionChanged;
     }
@@ -194,8 +194,7 @@ public partial class MainWindow
     private void GameAccountBox_SelectionChanged(object sender, W.SelectionChangedEventArgs e)
     {
         if (sender is not W.ComboBox { Tag: string placeId, SelectedItem: W.ComboBoxItem item }) return;
-        foreach (var place in _settings.GameAccounts.Keys.Where(p => GamePlaces.SameGame(p, placeId)).ToList()) _settings.GameAccounts.Remove(place);
-        if (item.Tag is string name) _settings.GameAccounts[placeId] = name;
+        AssignGameAccount(_settings, placeId, item.Tag as string);
         SaveSettingsNow();
     }
 
