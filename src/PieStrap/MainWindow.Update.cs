@@ -8,6 +8,7 @@ namespace PieStrap;
 public partial class MainWindow
 {
     private int _appUpdateCheckStarted;
+    private readonly System.Windows.Threading.DispatcherTimer _appUpdateTimer = new() { Interval = TimeSpan.FromHours(4) };
     private Uri? _appUpdateReleaseUri;
     private AppUpdate? _availableAppUpdate;
     private bool _appUpdateDownloading;
@@ -22,7 +23,7 @@ public partial class MainWindow
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
             var update = await new AppUpdateService(AppHttp.Shared)
                 .GetAvailableUpdateAsync(AppInfo.Version, timeout.Token);
-            if (update is null || !IsLoaded) return;
+            if (update is null || !IsLoaded || _appUpdateDownloading || update.Version == _availableAppUpdate?.Version) return;
 
             _availableAppUpdate = update;
             _appUpdateReleaseUri = update.ReleaseUri;
@@ -33,6 +34,7 @@ public partial class MainWindow
         {
             AppLog.Write("PieStrap güncelleme bilgisi alınamadı.", ex);
         }
+        finally { Volatile.Write(ref _appUpdateCheckStarted, 0); }
     }
 
     private void ShowAppUpdate()

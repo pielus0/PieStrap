@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using PieStrap.Models;
 using PieStrap.Services;
 
@@ -9,12 +8,6 @@ namespace PieStrap;
 
 public partial class BootstrapWindow : Window
 {
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(IntPtr hwnd, out NativeRect rect);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeRect { public int Left, Top, Right, Bottom; }
-
     private readonly string _uri;
     private readonly CancellationTokenSource _cts = new();
     private readonly AppSettings _settings;
@@ -92,17 +85,18 @@ public partial class BootstrapWindow : Window
             if (!string.IsNullOrEmpty(versionDir) && Process.GetProcessesByName("RobloxPlayerBeta").Length == 0)
                 new ModService().ApplyMods(versionDir, settings);
 
+            Progress.Opening();
+            var watching = Task.CompletedTask;
             if (settings.AutoRestartOnCrash)
             {
-                Progress.Opening(UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılacak..."));
-                await RobloxLauncher.StartWithCrashRecoveryAsync(robloxExe, _uri, status => Progress.SetDetail(UiLocalization.Translate(status)), _cts.Token);
+                watching = await RobloxLauncher.StartWithCrashRecoveryAsync(robloxExe, _uri, status => Progress.SetDetail(UiLocalization.Translate(status)), _cts.Token);
             }
             else
             {
-                Progress.Opening();
                 await RobloxLauncher.StartAndWaitForMainWindowAsync(robloxExe, _uri, _cts.Token);
             }
-            ReturnToLauncher();
+            await launchLock.DisposeAsync(); // yeniden başlatma gerekirse kilidi izleme alır
+            await ReturnToLauncherAsync(watching);
         }
         catch (OperationCanceledException)
         {
@@ -113,34 +107,17 @@ public partial class BootstrapWindow : Window
             AppLog.Write("Bootstrap launch failed", ex);
             _failed = true;
             finished = true;
-            Progress.Fail(UiLocalization.Translate("Roblox başlatılamadı."), UiLocalization.Translate(ex.Message));
+            Progress.Fail(UiLocalization.Translate("Roblox başlatılamadı."), ErrorReason.Key(ex) is { } reason ? UiLocalization.TranslateKey(reason) : UiLocalization.Translate(ex.Message));
         }
     }
 
-    private void ReturnToLauncher()
+    private async Task ReturnToLauncherAsync(Task watching)
     {
-        var launcherAlreadyOpen = false;
-        foreach (var process in Process.GetProcessesByName("PieStrap").Concat(Process.GetProcessesByName("FStrap")))
+        // Açık olan pencere öne getirilmez: oyun yeni açıldı.
+        if (!((App)Application.Current).TryBecomeLauncher(signalExisting: false))
         {
-            using (process)
-            {
-                if (process.Id == Environment.ProcessId) continue;
-                try
-                {
-                    var hwnd = process.MainWindowHandle;
-                    if (hwnd != IntPtr.Zero && GetWindowRect(hwnd, out var rect) &&
-                        rect.Right - rect.Left >= 800 && rect.Bottom - rect.Top >= 550)
-                    {
-                        launcherAlreadyOpen = true;
-                        break;
-                    }
-                }
-                catch (Exception ex) { AppLog.Write("Açık PieStrap penceresi kontrol edilemedi.", ex); }
-            }
-        }
-
-        if (launcherAlreadyOpen)
-        {
+            Hide();
+            await watching;
             Application.Current.Shutdown(0);
             return;
         }

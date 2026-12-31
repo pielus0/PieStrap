@@ -669,31 +669,8 @@ public sealed class CoreBehaviorTests
     {
         var settings = new PieStrap.Models.AppSettings();
         Assert.False(settings.EnableDiscordRpc);
-        Assert.False(settings.AllowMultipleInstances);
         Assert.True(settings.ShowLiveStatus);
         Assert.Empty(settings.FavoritePlaceIds);
-    }
-
-    [Fact]
-    public void MultiInstanceService_AcquiresReleasesAndDetectsExistingOwner()
-    {
-        var mutexName = "PieStrap_Test_MultiInstance_" + Guid.NewGuid().ToString("N");
-        using var primary = new PieStrap.Services.RobloxMultiInstanceService(mutexName);
-        using var secondary = new PieStrap.Services.RobloxMultiInstanceService(mutexName);
-
-        Assert.True(primary.SetEnabled(true));
-        Assert.True(primary.IsEnabled);
-        Assert.True(primary.IsMutexHeld);
-
-        // Another service cannot acquire the same mutex while primary holds it.
-        Assert.False(secondary.SetEnabled(true));
-        Assert.False(secondary.IsMutexHeld);
-
-        // Releasing primary allows secondary to acquire cleanly.
-        Assert.True(primary.SetEnabled(false));
-        Assert.False(primary.IsMutexHeld);
-        Assert.True(secondary.SetEnabled(true));
-        Assert.True(secondary.IsMutexHeld);
     }
 
     [Fact]

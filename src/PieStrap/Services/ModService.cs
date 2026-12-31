@@ -78,24 +78,17 @@ public sealed class ModService
         if (PresetSound(settings) is not null) foreach (var target in DeathSoundTargets) desired.Remove(target);
         var manifestPath = Path.Combine(versionDir, ManifestFileName);
         var backupRoot = Path.Combine(versionDir, BackupFolderName);
-        var previous = LoadManifest(manifestPath);
+        var previous = LoadManifest(manifestPath, backupRoot);
 
-        // Restore files that were previously overridden but are no longer active.
-        foreach (var oldRel in previous)
-        {
-            if (desired.ContainsKey(oldRel)) continue;
-            RestoreSingleFile(versionDir, backupRoot, oldRel);
-        }
-        previous.IntersectWith(desired.Keys); // geri dönen dosya yeniden değişecekse yeniden yedeklenir
+        // Artık istenmeyen dosyalar aslına döner; kilitli olanlar yedeğiyle birlikte bir sonraki açılışa kalır.
+        var stuck = previous.Where(old => !desired.ContainsKey(old) && !RestoreSingleFile(versionDir, backupRoot, old)).ToList();
+        previous.IntersectWith(desired.Keys);
+        SaveManifest(manifestPath, backupRoot, previous.Concat(stuck));
 
-        if (desired.Count == 0 && PresetSound(settings) is null)
-        {
-            CleanupBackupArtifacts(manifestPath, backupRoot);
-            return 0;
-        }
+        if (desired.Count == 0 && PresetSound(settings) is null) return 0;
 
         // Ses Roblox'un kendi içinden gelir: istenen sesin aslı ötekinin yerine konur.
-        if (PresetSound(settings) is { } preset)
+        if (PresetSound(settings) is { } preset && !stuck.Intersect(DeathSoundTargets, StringComparer.OrdinalIgnoreCase).Any())
         {
             var (source, target) = preset == "ouch" ? (Ouch, Oof) : (Oof, Ouch);
             if (File.Exists(Path.Combine(versionDir, target))) desired[target] = Path.Combine(versionDir, source);
@@ -117,30 +110,27 @@ public sealed class ModService
         }
 
         // Kopyalama yarıda kesilirse de hangi dosyaların geri döneceği bilinsin.
-        var applied = ready.Select(r => r.Relative).ToList();
-        if (applied.Count > 0) File.WriteAllText(manifestPath, JsonSerializer.Serialize(applied, JsonOptions));
+        SaveManifest(manifestPath, backupRoot, ready.Select(r => r.Relative).Concat(previous).Concat(stuck));
         foreach (var (_, source, target) in ready)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(source, target, overwrite: true);
         }
 
-        if (applied.Count == 0) CleanupBackupArtifacts(manifestPath, backupRoot);
-
-        return applied.Count;
+        return ready.Count;
     }
 
-    public void RestoreAllMods(string versionDir)
+    /// <summary>Bütün dosyaları aslına döndürür. Kullanımda olan dosya kalırsa false döner; sonraki açılışta yeniden denenir.</summary>
+    public bool RestoreAllMods(string versionDir)
     {
         if (string.IsNullOrWhiteSpace(versionDir) || !Directory.Exists(versionDir))
-            return;
+            return true;
 
         var manifestPath = Path.Combine(versionDir, ManifestFileName);
         var backupRoot = Path.Combine(versionDir, BackupFolderName);
-        foreach (var oldRel in LoadManifest(manifestPath))
-            RestoreSingleFile(versionDir, backupRoot, oldRel);
-
-        CleanupBackupArtifacts(manifestPath, backupRoot);
+        var stuck = LoadManifest(manifestPath, backupRoot).Where(old => !RestoreSingleFile(versionDir, backupRoot, old)).ToList();
+        SaveManifest(manifestPath, backupRoot, stuck);
+        return stuck.Count == 0;
     }
 
     private static string? PresetSound(AppSettings settings) =>
@@ -257,7 +247,7 @@ public sealed class ModService
         return fullPath.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static HashSet<string> LoadManifest(string manifestPath)
+    private static HashSet<string> LoadManifest(string manifestPath, string backupRoot)
     {
         if (!File.Exists(manifestPath))
             return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -268,40 +258,56 @@ public sealed class ModService
         }
         catch (Exception ex)
         {
+            // Kayıt bozulduysa değişen dosyalar yedeklerden bilinir.
             AppLog.Write("Mod manifesti okunamadı.", ex);
-            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            return new HashSet<string>(!Directory.Exists(backupRoot) ? [] : Directory.EnumerateFiles(backupRoot, "*", SearchOption.AllDirectories)
+                .Select(file => Path.GetRelativePath(backupRoot, file)), StringComparer.OrdinalIgnoreCase);
         }
     }
 
-    private static void RestoreSingleFile(string versionDir, string backupRoot, string relPath)
+    /// <summary>Yedek burada silinmez: iş yarıda kesilirse kayıtta yedeksiz görünen dosya "modun eklediği" sanılıp silinirdi.</summary>
+    private static bool RestoreSingleFile(string versionDir, string backupRoot, string relPath)
     {
-        if (!TryResolveUnderRoot(versionDir, relPath, out var destPath)) return;
-        if (!TryResolveUnderRoot(backupRoot, relPath, out var backupPath)) return;
+        if (!TryResolveUnderRoot(versionDir, relPath, out var destPath)) return true;
+        if (!TryResolveUnderRoot(backupRoot, relPath, out var backupPath)) return true;
 
         try
         {
             if (File.Exists(backupPath))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
-                File.Move(backupPath, destPath, overwrite: true);
+                File.Copy(backupPath, destPath, overwrite: true);
             }
             else if (File.Exists(destPath))
             {
                 File.Delete(destPath);
             }
+            return true;
         }
         catch (Exception ex)
         {
             AppLog.Write($"Mod dosyası geri yüklenemedi: {relPath}", ex);
+            return false;
         }
     }
 
-    private static void CleanupBackupArtifacts(string manifestPath, string backupRoot)
+    /// <summary>Önce kaydı yazar, sonra kayıtta kalmayan dosyaların yedeğini siler.</summary>
+    private static void SaveManifest(string manifestPath, string backupRoot, IEnumerable<string> files)
     {
+        var kept = files.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (kept.Count > 0)
+        {
+            var draft = manifestPath + ".tmp";
+            File.WriteAllText(draft, JsonSerializer.Serialize(kept, JsonOptions));
+            File.Move(draft, manifestPath, overwrite: true);
+        }
         try
         {
-            if (File.Exists(manifestPath)) File.Delete(manifestPath);
-            if (Directory.Exists(backupRoot)) Directory.Delete(backupRoot, recursive: true);
+            if (kept.Count == 0 && File.Exists(manifestPath)) File.Delete(manifestPath);
+            if (!Directory.Exists(backupRoot)) return;
+            if (kept.Count == 0) { Directory.Delete(backupRoot, recursive: true); return; }
+            foreach (var backup in Directory.GetFiles(backupRoot, "*", SearchOption.AllDirectories))
+                if (!kept.Contains(Path.GetRelativePath(backupRoot, backup))) File.Delete(backup);
         }
         catch (Exception ex)
         {

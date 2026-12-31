@@ -17,7 +17,7 @@
     <Copyright>Copyright © 2026 pielus0</Copyright>
     <ApplicationIcon>Assets\PieStrap.ico</ApplicationIcon>
     <!-- Sürümün tek kaynağı: arayüz, User-Agent ve kurulum sihirbazı buradan okur. -->
-    <Version>0.9.3</Version>
+    <Version>0.9.4</Version>
 
     <!-- Bellek: arka planda çalışan bir masaüstü uygulaması için eşzamanlı GC gerekmiyor. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>

@@ -103,12 +103,17 @@ public static class RobloxLauncher
         catch (IOException) { return false; }
     }
 
-    /// <summary>Başlatır ve ilk 30 sn içinde hata koduyla kapanırsa yeniden dener (yalnızca kullanıcı açtıysa).</summary>
-    public static async Task StartWithCrashRecoveryAsync(
-        string robloxExe, string uri, Action<string>? report = null, CancellationToken cancellationToken = default)
+    private const int MaxRetries = 5;
+
+    /// <summary>
+    /// Başlatır ve Roblox'un penceresi gelince döner. Dönen görev ilk 30 saniyeyi arka planda izler; hata koduyla kapanırsa yeniden dener.
+    /// </summary>
+    public static Task<Task> StartWithCrashRecoveryAsync(
+        string robloxExe, string uri, Action<string>? report = null, CancellationToken cancellationToken = default) =>
+        StartWatchedAsync(robloxExe, uri, 0, report, cancellationToken);
+
+    private static async Task<Task> StartWatchedAsync(string robloxExe, string uri, int retries, Action<string>? report, CancellationToken cancellationToken)
     {
-        const int maxRetries = 5;
-        var retries = 0;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -118,33 +123,66 @@ public static class RobloxLauncher
                 WorkingDirectory = Path.GetDirectoryName(robloxExe)!,
             };
             psi.ArgumentList.Add(uri);
-            using var process = Process.Start(psi)
+            var process = Process.Start(psi)
                 ?? throw new InvalidOperationException("Roblox işlemi başlatılamadı.");
-
-            report?.Invoke(retries == 0 ? UiLocalization.Translate("Roblox açılıyor...")
-                : UiLocalization.FormatKey("Status_RobloxRestarted", retries, maxRetries));
-            var exited = process.WaitForExitAsync(cancellationToken);
-            var startupWindow = Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
-            if (await Task.WhenAny(exited, startupWindow) != exited)
+            var deadline = DateTime.UtcNow.AddSeconds(30);
+            var watched = false;
+            try
             {
-                report?.Invoke(UiLocalization.Translate("Roblox çalışıyor."));
-                return;
+                report?.Invoke(retries == 0 ? UiLocalization.Translate("Roblox açılıyor...")
+                    : UiLocalization.FormatKey("Status_RobloxRestarted", retries, MaxRetries));
+                while (!process.HasExited && process.MainWindowHandle == IntPtr.Zero && DateTime.UtcNow < deadline)
+                {
+                    await Task.Delay(100, cancellationToken);
+                    process.Refresh();
+                }
+                if (!process.HasExited)
+                {
+                    watched = true;
+                    return WatchAsync(process, deadline, robloxExe, uri, retries, report);
+                }
+                if (!Crashed(process)) return Task.CompletedTask;
             }
+            finally { if (!watched) process.Dispose(); }
 
-            await exited;
-            if (process.ExitCode == 0 || IsIntentionalExit(process.Id))
-            {
-                report?.Invoke(UiLocalization.Translate("Roblox kapatıldı."));
-                return;
-            }
-
-            AppLog.Write($"Roblox erken kapandı (çıkış kodu {process.ExitCode}).");
-            if (retries >= maxRetries)
+            if (retries >= MaxRetries)
                 throw new InvalidOperationException("Roblox art arda 5 kez erken kapandı. Yeniden başlatma sınırına ulaşıldı.");
-
-            retries++;
-            report?.Invoke(UiLocalization.FormatKey("Status_RobloxRetryScheduled", retries, maxRetries));
+            report?.Invoke(UiLocalization.FormatKey("Status_RobloxRetryScheduled", ++retries, MaxRetries));
             await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         }
+    }
+
+    /// <summary>Pencere geldikten sonraki kısım; kimse beklemediği için hatayı kendisi yazar.</summary>
+    private static async Task WatchAsync(Process process, DateTime deadline, string robloxExe, string uri, int retries, Action<string>? report)
+    {
+        try
+        {
+            using (process)
+            {
+                var left = deadline - DateTime.UtcNow;
+                var exited = process.WaitForExitAsync();
+                if (await Task.WhenAny(exited, Task.Delay(left > TimeSpan.Zero ? left : TimeSpan.Zero)) != exited || !Crashed(process)) return;
+            }
+            if (retries >= MaxRetries) return;
+            report?.Invoke(UiLocalization.FormatKey("Status_RobloxRetryScheduled", ++retries, MaxRetries));
+            await Task.Delay(TimeSpan.FromSeconds(2));
+
+            Task next;
+            await using (await RobloxLaunchLockService.AcquireAsync())
+            {
+                // Kullanıcı bu arada kendisi (ör. başka hesapla) açtıysa ona karışılmaz.
+                if (Process.GetProcessesByName(Path.GetFileNameWithoutExtension(robloxExe)).Length > 0) return;
+                next = await StartWatchedAsync(robloxExe, uri, retries, report, default);
+            }
+            await next;
+        }
+        catch (Exception ex) { AppLog.Write("Erken kapanan Roblox yeniden başlatılamadı.", ex); }
+    }
+
+    private static bool Crashed(Process process)
+    {
+        if (process.ExitCode == 0 || IsIntentionalExit(process.Id)) return false;
+        AppLog.Write($"Roblox erken kapandı (çıkış kodu {process.ExitCode}).");
+        return true;
     }
 }

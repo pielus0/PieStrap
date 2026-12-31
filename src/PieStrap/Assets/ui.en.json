@@ -882,10 +882,6 @@
     "tr": "Kısayol hatası",
     "en": "Shortcut error"
   },
-  "UiText_CEA969FBB706": {
-    "tr": "Roblox başlatılıyor; ilk 30 saniye çökme kontrolü yapılıyor...",
-    "en": "Starting Roblox; monitoring for crashes for the first 30 seconds..."
-  },
   "UiText_8695BF3C235A": {
     "tr": "İzleniyor",
     "en": "Monitoring"
@@ -1194,10 +1190,6 @@
   "UiText_A3E93A07DE5A": {
     "tr": "Etkinlik takibi kapalı. Roblox günlükleri okunmuyor.",
     "en": "Activity tracking is off. Roblox logs are not being read."
-  },
-  "UiText_10DE7A1A9978": {
-    "tr": "Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılıyor...",
-    "en": "Starting Roblox; monitoring for crashes during the first 30 seconds..."
   },
   "UiText_AF06082956DA": {
     "tr": "Roblox açılıyor...",
@@ -1974,18 +1966,6 @@
     "tr": "Sunucu ülkesi: {0}",
     "en": "Server country: {0}"
   },
-  "Settings_MultiInstance": {
-    "tr": "Çoklu Roblox istemcisine izin ver (Multi-Instance)",
-    "en": "Allow multiple Roblox instances (Multi-Instance)"
-  },
-  "Settings_MultiInstanceDesc": {
-    "tr": "Birden fazla hesapla aynı anda birden çok Roblox penceresi açılabilmesi için PieStrap açıkken tek-örnek kilidini yönetir.",
-    "en": "Manages the single-instance lock while PieStrap is open so you can run multiple Roblox windows with different accounts at once."
-  },
-  "Status_MultiInstanceNeedsRestart": {
-    "tr": "Çoklu istemci açıldı, ancak halihazırda açık bir Roblox penceresi var. Etkin olması için açık Roblox'u kapatıp PieStrap üzerinden yeniden aç.",
-    "en": "Multi-instance enabled, but Roblox is already running. Close open Roblox windows and relaunch via PieStrap for it to take effect."
-  },
   "FlagTab_PresetsCompare": {
     "tr": "Hazır Paketler & Karşılaştırma",
     "en": "Presets & Compare"
@@ -2118,21 +2098,9 @@
     "tr": "Kurulu Roblox istemcisi silinip resmi sunuculardan baştan indirilecek. Ayarların ve FastFlag'lerin korunur.\n\nDevam edilsin mi?",
     "en": "The installed Roblox client will be deleted and re-downloaded from official servers. Your settings and FastFlags will be preserved.\n\nDo you want to continue?"
   },
-  "Status_LaunchingWithCrashCheck": {
-    "tr": "Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılacak...",
-    "en": "Launching Roblox; crash monitoring active for the first 30 seconds..."
-  },
   "Dialog_ImportIntoProfile": {
     "tr": "Seçili profile içe aktar",
     "en": "Import into selected profile"
-  },
-  "Status_RobloxRunningSentence": {
-    "tr": "Roblox çalışıyor.",
-    "en": "Roblox is running."
-  },
-  "Status_RobloxClosedSentence": {
-    "tr": "Roblox kapatıldı.",
-    "en": "Roblox closed."
   },
   "AppUpdate_ReleaseNotes": {
     "tr": "Sürüm Notları",
@@ -2310,6 +2278,17 @@
   "Servers_Days": {"tr": "{0} gün önce", "en": "{0} d ago"},
   "Servers_NoSwitch": {"tr": "Kara listedeki bir sunucudasın; otomatik değiştirilemedi.", "en": "You're on a blocked server; it couldn't be switched automatically."},
   "Servers_NoOther": {"tr": "Kara listedeki sunucudasın, ama uygun başka sunucu bulunamadı.", "en": "You're on a blocked server, but no other server was found."},
+  "Servers_NoSwitchRegion": {"tr": "Sunucu seçtiğin bölgenin dışında; otomatik değiştirilemedi.", "en": "This server is outside your region; it couldn't be switched automatically."},
+  "Servers_NoOtherRegion": {"tr": "Sunucu seçtiğin bölgenin dışında, ama uygun başka sunucu bulunamadı.", "en": "This server is outside your region, but no other server was found."},
+  "Servers_NoSwitchPing": {"tr": "Sunucu değiştirilemedi.", "en": "The server couldn't be switched."},
+  "Servers_NoOtherPing": {"tr": "Geçilebilecek başka bir sunucu bulunamadı.", "en": "No other server was found to switch to."},
+  "Error_Offline": {"tr": "İnternet bağlantın yok. Bağlandıktan sonra tekrar dene.", "en": "You're offline. Connect to the internet and try again."},
+  "Error_Unreachable": {"tr": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.", "en": "Couldn't reach the server. Check your internet connection and try again."},
+  "Error_ServerRefused": {"tr": "Sunucu isteği geri çevirdi. Biraz sonra tekrar dene.", "en": "The server refused the request. Try again in a little while."},
+  "Error_DiskFull": {"tr": "Diskte yer kalmadı. Biraz yer açıp tekrar dene.", "en": "Your disk is full. Free up some space and try again."},
+  "Error_FileInUse": {"tr": "Gereken bir dosyayı başka bir program kullanıyor. Roblox açıksa kapatıp tekrar dene.", "en": "Another program is using a file PieStrap needs. Close Roblox if it's open and try again."},
+  "Error_NoAccess": {"tr": "Windows bir dosyaya erişime izin vermedi. Dosya kullanımda ya da korumalı olabilir.", "en": "Windows denied access to a file. It may be in use or protected."},
+  "Status_ModsRestoreLater": {"tr": "Modlar kapatıldı, ama bazı dosyalar kullanımda. Roblox'u bir sonraki açışında aslına dönecekler.", "en": "Mods are off, but some files are in use. They'll be restored the next time you open Roblox."},
   "Servers_Switching": {"tr": "Sunucu değiştiriliyor", "en": "Switching server"},
   "Servers_Leaving": {"tr": "Kara listedeki sunucudan çıkılıyor...", "en": "Leaving a blocked server..."},
   "Servers_StatusSwitch": {"tr": "Kara listedeki sunucu: başka bir sunucuya geçiliyor.", "en": "Blocked server: moving to another one."},
@@ -2540,7 +2519,7 @@
   "Nav_AntiAfk": {"tr": "Sen yokken", "en": "While away"},
   "Mute_Title": {"tr": "Ses", "en": "Sound"},
   "Mute_Enable": {"tr": "Başka pencereye geçince Roblox'u sustur", "en": "Mute Roblox when I switch to another window"},
-  "Mute_How": {"tr": "Roblox'a dönünce ses geri gelir. Diğer uygulamaların ve müziğinin sesi değişmez. Birden fazla Roblox açıksa yalnızca öndekinin sesi duyulur.", "en": "The sound comes back when you return to Roblox. Your music and other apps aren't affected. If several Roblox windows are open, you hear only the one in front."},
+  "Mute_How": {"tr": "Roblox'a dönünce ses geri gelir. Diğer uygulamaların ve müziğinin sesi değişmez.", "en": "The sound comes back when you return to Roblox. Your music and other apps aren't affected."},
   "Home_Account": {"tr": "{0} hesabıyla açılır", "en": "Opens as {0}"},
   "Page_AntiAfk": {"tr": "Başka bir pencereye geçtiğinde veya kısa bir ara verdiğinde olacaklar.", "en": "What happens when you switch windows or take a short break."},
   "Afk_Enable": {"tr": "Uzaktayken beni oyunda tut", "en": "Keep me in the game while I'm away"},

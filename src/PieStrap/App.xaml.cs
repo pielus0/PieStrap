@@ -149,24 +149,11 @@ public partial class App : Application
             return;
         }
 
-        var singleInstance = new AppSingleInstanceService();
-        if (!singleInstance.TryAcquireOrSignalExisting(() =>
-                Dispatcher.BeginInvoke(() =>
-                {
-                    if (MainWindow is MainWindow main)
-                        main.BringToFront();
-                    else if (MainWindow is not null)
-                    {
-                        if (!MainWindow.IsVisible) MainWindow.Show();
-                        MainWindow.Activate();
-                    }
-                })))
+        if (!TryBecomeLauncher(signalExisting: true))
         {
-            singleInstance.Dispose();
             Shutdown(0);
             return;
         }
-        _singleInstance = singleInstance;
         _ = AccountSessions.DeletePendingAsync();
         // Açılışı yavaşlatmasın diye pencere geldikten sonra.
         _ = Task.Delay(TimeSpan.FromSeconds(8)).ContinueWith(_ =>
@@ -180,6 +167,31 @@ public partial class App : Application
         var splash = new StartupSplashWindow();
         MainWindow = splash;
         splash.Show();
+    }
+
+    /// <summary>
+    /// Ana pencereyi açma hakkını alır. PieStrap zaten açıksa (simge durumunda veya tepside bile olsa) false döner.
+    /// </summary>
+    internal bool TryBecomeLauncher(bool signalExisting)
+    {
+        var singleInstance = new AppSingleInstanceService();
+        if (!singleInstance.TryAcquireOrSignalExisting(() =>
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (MainWindow is MainWindow main)
+                        main.BringToFront();
+                    else if (MainWindow is not null)
+                    {
+                        if (!MainWindow.IsVisible) MainWindow.Show();
+                        MainWindow.Activate();
+                    }
+                }), signalExisting))
+        {
+            singleInstance.Dispose();
+            return false;
+        }
+        _singleInstance = singleInstance;
+        return true;
     }
 
     private async Task RemoveUserDataAsync(string? choice)

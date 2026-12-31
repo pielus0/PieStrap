@@ -126,7 +126,10 @@ public partial class MainWindow
         // Çoklu istemcide yanlış pencereyi kapatmamak için yalnızca uyar; 2 dakikada en fazla 3 kez yönlendir.
         if (processes.Length != 1 || _redirects >= 3)
         {
-            SetStatus(UiLocalization.TranslateKey("Servers_NoSwitch"));
+            SetStatus(UiLocalization.TranslateKey(reasonKey switch
+            {
+                "Servers_WrongRegion" => "Servers_NoSwitchRegion", "ServerPing_Leaving" => "Servers_NoSwitchPing", _ => "Servers_NoSwitch",
+            }));
             return;
         }
         var blocked = _settings.ServerHistory.Where(s => s.Blocked || OutOfRegion(s.Country)).Select(s => s.JobId).ToHashSet();
@@ -134,7 +137,10 @@ public partial class MainWindow
             .Where(s => s.Playing < s.MaxPlayers && !blocked.Contains(s.Id) && s.Id != avoidJobId).ToList();
         if (options.Count == 0)
         {
-            SetStatus(UiLocalization.TranslateKey("Servers_NoOther"));
+            SetStatus(UiLocalization.TranslateKey(reasonKey switch
+            {
+                "Servers_WrongRegion" => "Servers_NoOtherRegion", "ServerPing_Leaving" => "Servers_NoOtherPing", _ => "Servers_NoOther",
+            }));
             _lastJoinKey = null; // Liste alınamadıysa sonraki turda tekrar dene.
             await Task.Delay(TimeSpan.FromSeconds(10));
             return;
@@ -347,7 +353,7 @@ public partial class MainWindow
             list.Children.Clear();
             list.Children.Add(fpsHost);
             list.Children.Add(pingHost);
-            var servers = _settings.ServerHistory.Where(s => s.PlaceId == placeId)
+            var servers = _settings.ServerHistory.Where(s => GamePlaces.SameGame(s.PlaceId, placeId))
                 .OrderByDescending(s => s.LastJoinedUtc).ToList();
             list.Children.Add(Label(UiLocalization.TranslateKey("Servers_Title"), 20, "", true));
             list.Children.Add(Label(UiLocalization.FormatKey("Servers_Count", servers.Count), 12));
@@ -377,7 +383,7 @@ public partial class MainWindow
 
                 var buttons = new W.StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
                 var join = new W.Button { Content = UiLocalization.TranslateKey("Servers_Join"), IsEnabled = !server.Blocked };
-                join.Click += async (_, _) => { window.Close(); await JoinChosenServerAsync(placeId, server.JobId); };
+                join.Click += async (_, _) => { window.Close(); await JoinChosenServerAsync(server.PlaceId, server.JobId); };
                 var block = new W.Button { Content = server.Blocked ? UiLocalization.TranslateKey("Servers_Unblock") : UiLocalization.TranslateKey("Servers_Block"), Margin = new System.Windows.Thickness(0, 6, 0, 0) };
                 block.Click += (_, _) => { server.Blocked = !server.Blocked; SaveSettingsNow(); Fill(); };
                 buttons.Children.Add(join);
@@ -395,7 +401,7 @@ public partial class MainWindow
         async Task BackfillAsync()
         {
             if (!_settings.LookupServerLocation) return;
-            var missing = _settings.ServerHistory.Where(s => s.PlaceId == placeId && s.Country is null).ToList();
+            var missing = _settings.ServerHistory.Where(s => GamePlaces.SameGame(s.PlaceId, placeId) && s.Country is null).ToList();
             if (missing.Count == 0) return;
             var ips = await Task.Run(ServerRegionService.ReadServerIps);
             foreach (var server in missing)

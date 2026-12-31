@@ -510,12 +510,6 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource SettingCard}">
-                                <StackPanel>
-                                    <CheckBox x:Name="MultiInstanceCheck" Content="{DynamicResource Settings_MultiInstance}" Checked="MultiInstanceCheck_Changed" Unchecked="MultiInstanceCheck_Changed" />
-                                    <TextBlock Text="{DynamicResource Settings_MultiInstanceDesc}" Style="{StaticResource CheckHint}" />
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

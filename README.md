@@ -95,7 +95,6 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 - Sky, cursor, death sound, font and content pack mods, with ready-made ones to pick from. Roblox's rules don't allow changing game files, so these are off by default and put your account at risk.
 - Recent games, favorites and desktop shortcuts.
 - Discord Rich Presence, break reminders and a tray menu.
-- Optional multiple clients. Roblox does not officially support this, so use it at your own risk.
 - Search for any setting with Ctrl+F.
 - English and Turkish interfaces.
 
@@ -141,10 +140,10 @@ PieStrap does not bundle any of these. Use one at a time. Bypassing blocks may c
 
 PieStrap is not affiliated with Roblox Corporation. It does not inject code into the client or tamper with anti-cheat. Mods change local content files, and FastFlags are limited to Roblox's allowlist.
 
-- At startup it asks GitHub whether a newer version exists.
+- At startup, and every few hours while open, it asks GitHub whether a newer version exists.
 - Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. To open the app with that account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to Roblox. The ticket is not saved.
 - If you save accounts, PieStrap reads the username from the Roblox app's local settings file to show which account the launch button opens. PieStrap doesn't send it anywhere for this.
-- Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings.
+- Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings. The address of the picture server is looked up through Google or Cloudflare DNS (DNS-over-HTTPS), so one of them sees that lookup.
 - Server history uses Roblox logs and Roblox's public server list. Location lookup is off by default; when on, ipinfo.io receives the server's IP address and flags come from flagcdn.com.
 - Showing a server's country before you join is off by default. When on, PieStrap asks Roblox for the server's address through your saved account's session, using a request Roblox doesn't document and identifying it as the Roblox app, then looks up the address on ipinfo.io. Requests are spaced out, but Roblox could still limit an account that uses it a lot.
 - Ping is measured by sending small ICMP packets toward the game server. If the server does not answer, the last router on the way is timed instead, so values marked ~ are approximate. Only the country and ping are saved, not the IP address.

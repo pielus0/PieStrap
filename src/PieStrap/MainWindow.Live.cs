@@ -188,7 +188,7 @@ public partial class MainWindow
                 if (!string.IsNullOrWhiteSpace(snapshot.PlaceId))
                 {
                     // Oturum son oyuna yazılır; önceki oyunun FPS'i ona karışmasın.
-                    if (_activePlaceId is not null && _activePlaceId != snapshot.PlaceId) ResetActiveFpsSamples();
+                    if (_activePlaceId is not null && !GamePlaces.SameGame(_activePlaceId, snapshot.PlaceId)) ResetActiveFpsSamples();
                     _activePlaceId = snapshot.PlaceId;
                 }
 
@@ -317,7 +317,7 @@ public partial class MainWindow
     /// <summary>Oyuna Roblox ana sayfasından girildiyse seçili profil uygulanmamıştır; oyun başına bir kez haber ver.</summary>
     private void WarnIfProfileNotApplied()
     {
-        if (!_settings.EnableNotifications || _activePlaceId is not { } placeId || _profileWarningPlaceId == placeId) return;
+        if (!_settings.EnableNotifications || _activePlaceId is not { } placeId || GamePlaces.SameGame(_profileWarningPlaceId, placeId)) return;
         var profile = ProfileFpsService.FindUnappliedProfile(_settings, placeId, _activeFlagSignature);
         if (profile is null) return;
         _profileWarningPlaceId = placeId;
@@ -765,6 +765,8 @@ public partial class MainWindow
                     try
                     {
                         if (process.HasExited) continue;
+                        // İlk 30 saniyede kapatılınca çökme sanılıp yeniden açılmasın.
+                        if (name == "RobloxPlayerBeta") RobloxLauncher.MarkIntentionalExit(process.Id);
                         process.Kill(entireProcessTree: true);
                         if (process.WaitForExit(5000)) killed++;
                         else failed++;

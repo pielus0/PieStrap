@@ -2,6 +2,27 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.4] - 2026-12-31
+
+### Changed
+
+- PieStrap checks for its own updates every few hours, not only when it opens.
+- Error messages say what went wrong when PieStrap knows it, such as no internet, a full disk or a file in use.
+
+### Fixed
+
+- Turning a mod off while Roblox was still using the file could leave the modded file in place, or remove Roblox's own file. PieStrap now keeps the original and puts it back the next time you open Roblox.
+- Pressing Play on the website no longer opens a second PieStrap window when PieStrap is minimized or in the tray.
+- FPS comparison, the FastFlag profile warning and server history now cover all places of a game, like the other game settings. Setting a game back to the general profile works in every place too.
+- With "restart after a crash" on, the "Opening Roblox" screen closes as soon as Roblox appears instead of staying for 30 seconds.
+- Closing Roblox from PieStrap right after it opened no longer makes it start again.
+- Opening Roblox no longer waits for minutes when Roblox's update server doesn't answer.
+- When a server can't be switched because of your region or its ping, the message no longer says it's a blocked server.
+
+### Removed
+
+- The option to allow multiple Roblox clients. Roblox now closes the first window when a second one opens, and its rules don't allow more than one client. Switching accounts still works.
+
 ## [0.9.3] - 2026-12-31
 
 ### Added

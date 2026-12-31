@@ -94,6 +94,17 @@ public sealed class RobloxVersionService
         [property: JsonPropertyName("version")] string Version,
         [property: JsonPropertyName("clientVersionUpload")] string ClientVersionUpload);
 
+    /// <summary>Paylaşılan istemcinin sınırı büyük indirmeler için 10 dakikadır; küçük bir soru o kadar beklemesin.</summary>
+    internal TimeSpan VersionTimeout { get; init; } = TimeSpan.FromSeconds(12);
+
+    private async Task<ClientVersion?> GetClientVersionAsync(CancellationToken ct)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(VersionTimeout);
+        try { return await _http.GetFromJsonAsync<ClientVersion>(VersionApi, limit.Token); }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested) { throw new HttpRequestException(ex.Message, ex); }
+    }
+
     /// <summary>Gerekirse indirir/kurar ve RobloxPlayerBeta.exe yolunu döndürür.</summary>
     public async Task<string> EnsureLatestInstalledAsync(
         IProgress<InstallProgress>? progress = null, CancellationToken ct = default)
@@ -131,7 +142,7 @@ public sealed class RobloxVersionService
         ClientVersion? info;
         try
         {
-            info = await _http.GetFromJsonAsync<ClientVersion>(VersionApi, ct);
+            info = await GetClientVersionAsync(ct);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && ex is HttpRequestException or TaskCanceledException or IOException)
         {
@@ -492,7 +503,7 @@ public sealed class RobloxVersionService
 
     public async Task<string> GetLatestVersionAsync(CancellationToken ct = default)
     {
-        var info = await _http.GetFromJsonAsync<ClientVersion>(VersionApi, ct)
+        var info = await GetClientVersionAsync(ct)
                    ?? throw new InvalidOperationException("Roblox sürüm bilgisi alınamadı.");
         return info.Version;
     }

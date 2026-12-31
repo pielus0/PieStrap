@@ -24,7 +24,8 @@ public sealed class AppSingleInstanceService : IDisposable
 
     public bool IsPrimaryInstance { get; private set; }
 
-    public bool TryAcquireOrSignalExisting(Action onActivateRequested)
+    /// <param name="signal">false ise açık olan pencere öne getirilmez.</param>
+    public bool TryAcquireOrSignalExisting(Action onActivateRequested, bool signal = true)
     {
         ArgumentNullException.ThrowIfNull(onActivateRequested);
 
@@ -57,7 +58,7 @@ public sealed class AppSingleInstanceService : IDisposable
 
                     if (!ownsMutex)
                     {
-                        SignalExistingInstance();
+                        if (signal) SignalExistingInstance();
                         acquired = false;
                         ready.Set();
                         return;

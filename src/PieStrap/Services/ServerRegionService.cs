@@ -54,9 +54,7 @@ public static partial class ServerRegionService
 
         var result = new List<RecentPlace>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        var files = new DirectoryInfo(dir).GetFiles("*.log")
-            .Where(f => f.Name.Contains("_Player_", StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(f => f.LastWriteTimeUtc).Take(30);
+        var files = PlayerLogs().Take(30);
 
         foreach (var file in files)
         {
@@ -154,7 +152,8 @@ public static partial class ServerRegionService
 
     private static IEnumerable<FileInfo> PlayerLogs() => !Directory.Exists(AppPaths.RobloxLogsDir)
         ? Array.Empty<FileInfo>()
-        : new DirectoryInfo(AppPaths.RobloxLogsDir).GetFiles("*_Player_*.log").OrderByDescending(f => f.LastWriteTimeUtc);
+        : new DirectoryInfo(AppPaths.RobloxLogsDir).GetFiles("*_Player_*.log")
+            .Where(f => !f.Name.Contains("_CrashHandler_", StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.LastWriteTimeUtc);
 
     /// <summary>Bir günlükteki katılımlar. Her okuma, öncekinin kaldığı satırdan sürer.</summary>
     internal sealed class JoinLog(string path)
@@ -228,10 +227,7 @@ public static partial class ServerRegionService
                 return null;
             }
 
-            var file = new DirectoryInfo(dir).GetFiles("*.log")
-                .Where(f => f.Name.Contains("_Player_", StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(f => f.LastWriteTimeUtc)
-                .FirstOrDefault();
+            var file = PlayerLogs().FirstOrDefault();
             if (file is null)
             {
                 _latestLogCursor = null;

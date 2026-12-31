@@ -8,7 +8,6 @@ public class AppSettings
     public bool AutoRestartOnCrash { get; set; }
 
     /// <summary>Aynı anda birden fazla Roblox istemcisi çalıştırmaya izin ver. Varsayılan: kapalı.</summary>
-    public bool AllowMultipleInstances { get; set; }
 
     /// <summary>Oyun adı/simgesi için Roblox'un herkese açık API'lerine istek at. Varsayılan: açık.</summary>
     public bool FetchGameInfo { get; set; } = true;

@@ -55,9 +55,9 @@ public static class ProfileFpsService
     /// </summary>
     public static string? FindUnappliedProfile(AppSettings settings, string? placeId, string? appliedSignature)
     {
-        if (!settings.ApplyFastFlagsOnLaunch || appliedSignature is null || placeId is null ||
-            settings.GameFastFlagProfiles?.TryGetValue(placeId, out var profile) != true ||
-            !settings.FastFlagProfiles.ContainsKey(profile!))
+        if (!settings.ApplyFastFlagsOnLaunch || appliedSignature is null ||
+            GamePlaces.Find(settings.GameFastFlagProfiles, placeId) is not { } profile ||
+            !settings.FastFlagProfiles.ContainsKey(profile))
             return null;
         return Signature(new FastFlagService().BuildEffectiveFlags(settings, profile)) == appliedSignature ? null : profile;
     }
@@ -67,9 +67,9 @@ public static class ProfileFpsService
     {
         var service = new FastFlagService();
         var current = service.ResolveProfileForGame(settings, placeId);
-        var liveSignature = live?.PlaceId == placeId ? live.FlagSignature : null;
+        var liveSignature = GamePlaces.SameGame(live?.PlaceId, placeId) ? live!.FlagSignature : null;
         var measured = (settings.GameSessions ?? new()).Concat(live is null ? [] : [live])
-            .Where(s => s.PlaceId == placeId && s.FlagSignature is not null && s.FpsSampleCount > 0 && s.FpsTotal > 0)
+            .Where(s => GamePlaces.SameGame(s.PlaceId, placeId) && s.FlagSignature is not null && s.FpsSampleCount > 0 && s.FpsTotal > 0)
             .ToLookup(s => s.FlagSignature!, StringComparer.Ordinal);
 
         var results = settings.FastFlagProfiles.Keys

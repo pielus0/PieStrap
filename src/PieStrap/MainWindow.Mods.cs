@@ -96,8 +96,8 @@ public partial class MainWindow
         // Oyun açıkken dosyalara dokunulmaz; sonraki açılışta kendiliğinden aslına döner.
         if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) { SetStatusKey("Status_ModsNextLaunch"); return; }
         var exe = new RobloxVersionService(AppHttp.Shared, InstallRoot).GetInstalledExecutablePath();
-        if (exe is not null) _modService.RestoreAllMods(Path.GetDirectoryName(exe)!);
-        SetStatusKey("Status_ModsRestored");
+        var restored = exe is null || _modService.RestoreAllMods(Path.GetDirectoryName(exe)!);
+        SetStatusKey(restored ? "Status_ModsRestored" : "Status_ModsRestoreLater");
     }
 
     private string? PickAssetFile(string title, string filter)

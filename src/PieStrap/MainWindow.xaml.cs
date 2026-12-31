@@ -14,7 +14,6 @@ public partial class MainWindow : Window
 {
     private readonly SettingsService _settingsService = new();
     private readonly FastFlagService _fastFlagService = new();
-    private readonly RobloxMultiInstanceService _multiInstanceService = new();
     private readonly AppSettings _settings;
     private readonly System.Windows.Threading.DispatcherTimer _settingsSaveDebounce = new()
     {
@@ -65,7 +64,6 @@ public partial class MainWindow : Window
         };
         Closed += async (_, _) =>
         {
-            _multiInstanceService.Dispose();
             await CleanupLiveServicesAsync();
             Application.Current.Shutdown();
         };
@@ -79,8 +77,6 @@ public partial class MainWindow : Window
         LookupLocationCheck.IsChecked = _settings.LookupServerLocation;
         FinderCountriesCheck.IsChecked = _settings.ShowCountryBeforeJoin;
         AutoRestartCheck.IsChecked = _settings.AutoRestartOnCrash;
-        MultiInstanceCheck.IsChecked = _settings.AllowMultipleInstances;
-        ApplyMultiInstanceSetting(showWarningIfBlocked: false);
         FetchGameInfoCheck.IsChecked = _settings.FetchGameInfo;
         TrackGameActivityCheck.IsChecked = _settings.TrackGameActivity;
         ShowLiveStatusCheck.IsChecked = _settings.ShowLiveStatus;
@@ -142,6 +138,8 @@ public partial class MainWindow : Window
         InitNewYear();
         Loaded += async (_, _) => await LoadRecentPlacesAsync();
         Loaded += (_, _) => _ = CheckForAppUpdateAsync();
+        _appUpdateTimer.Tick += (_, _) => _ = CheckForAppUpdateAsync();
+        _appUpdateTimer.Start();
 
         if (!_settings.FirstRunCompleted) ShowWelcome();
     }
@@ -226,7 +224,7 @@ public partial class MainWindow : Window
     private void ShowError(string status, string title, Exception ex)
     {
         AppLog.Write($"{title}: {status}", ex);
-        var message = UiLocalization.TranslateKey(UiLocalization.ResourceKey("Beklenmeyen bir hata oluştu. Ayrıntılar günlük dosyasına yazıldı."));
+        var message = UiLocalization.TranslateKey(ErrorReason.Key(ex) ?? UiLocalization.ResourceKey("Beklenmeyen bir hata oluştu. Ayrıntılar günlük dosyasına yazıldı."));
         SetStatus(message);
         MessageBox.Show(this, message, UiLocalization.Translate(title), MessageBoxButton.OK, MessageBoxImage.Error);
     }
@@ -668,7 +666,7 @@ public partial class MainWindow : Window
         box.Items.Clear();
         foreach (var name in _settings.FastFlagProfiles.Keys.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
             box.Items.Add(name);
-        var selected = _settings.GameFastFlagProfiles.GetValueOrDefault(placeId);
+        var selected = GamePlaces.Find(_settings.GameFastFlagProfiles, placeId);
         box.SelectedItem = selected is not null && box.Items.Contains(selected)
             ? selected : _settings.ActiveFastFlagProfile;
         box.SelectionChanged += GameProfileBox_SelectionChanged;
@@ -682,10 +680,16 @@ public partial class MainWindow : Window
 
     private void AssignGameProfile(string placeId, string profile)
     {
-        _settings.GameFastFlagProfiles ??= new();
-        if (profile == _settings.ActiveFastFlagProfile) _settings.GameFastFlagProfiles.Remove(placeId);
-        else _settings.GameFastFlagProfiles[placeId] = profile;
+        AssignGameProfile(_settings, placeId, profile);
         SaveSettingsNow();
+    }
+
+    /// <summary>Seçim oyunun bütün bölümleri için tek kayıttır; genel profil seçilince kayıt silinir.</summary>
+    internal static void AssignGameProfile(AppSettings settings, string placeId, string profile)
+    {
+        settings.GameFastFlagProfiles ??= new();
+        foreach (var place in settings.GameFastFlagProfiles.Keys.Where(p => GamePlaces.SameGame(p, placeId)).ToList()) settings.GameFastFlagProfiles.Remove(place);
+        if (profile != settings.ActiveFastFlagProfile) settings.GameFastFlagProfiles[placeId] = profile;
     }
 
     private async void TogglePinPlace_Click(object sender, RoutedEventArgs e)
@@ -768,9 +772,9 @@ public partial class MainWindow : Window
             if (!string.IsNullOrEmpty(versionDir) && Process.GetProcessesByName("RobloxPlayerBeta").Length == 0)
                 _modService.ApplyMods(versionDir, _settings);
 
+            OperationPanel.Opening();
             if (_settings.AutoRestartOnCrash)
             {
-                OperationPanel.Opening(UiLocalization.Translate("Roblox açılıyor; ilk 30 saniye çökme kontrolü yapılıyor..."));
                 await RobloxLauncher.StartWithCrashRecoveryAsync(
                     robloxExe,
                     uri,
@@ -784,7 +788,6 @@ public partial class MainWindow : Window
             }
             else
             {
-                OperationPanel.Opening();
                 await RobloxLauncher.StartAndWaitForMainWindowAsync(robloxExe, uri, _operationCts.Token);
                 SetInstallResult("Status_RobloxLaunched");
             }
@@ -984,21 +987,6 @@ public partial class MainWindow : Window
         if (_loading) return;
         _settings.AutoRestartOnCrash = AutoRestartCheck.IsChecked == true;
         SaveSettingsNow();
-    }
-
-    private void MultiInstanceCheck_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        _settings.AllowMultipleInstances = MultiInstanceCheck.IsChecked == true;
-        SaveSettingsNow();
-        ApplyMultiInstanceSetting(showWarningIfBlocked: true);
-    }
-
-    private void ApplyMultiInstanceSetting(bool showWarningIfBlocked)
-    {
-        var acquired = _multiInstanceService.SetEnabled(_settings.AllowMultipleInstances);
-        if (_settings.AllowMultipleInstances && !acquired && showWarningIfBlocked)
-            SetStatusKey("Status_MultiInstanceNeedsRestart");
     }
 
     private async void Repair_Click(object sender, RoutedEventArgs e)
