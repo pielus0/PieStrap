@@ -107,7 +107,7 @@ public partial class AppDialog : Window
         var end = 0;
         foreach (Match match in Regex.Matches(text, @"https://\S+"))
         {
-            Message.Inlines.Add(new Run(text[end..match.Index]));
+            AddWithHighlights(text[end..match.Index]);
             var link = new Hyperlink(new Run(match.Value));
             link.SetResourceReference(TextElement.ForegroundProperty, "AccentBrush");
             link.Click += (_, _) =>
@@ -118,7 +118,23 @@ public partial class AppDialog : Window
             Message.Inlines.Add(link);
             end = match.Index + match.Length;
         }
-        Message.Inlines.Add(new Run(text[end..]));
+        AddWithHighlights(text[end..]);
+    }
+
+    /// <summary>**İki yıldız** arasındaki uyarı, metnin geri kalanından parlak ve kalın yazılır.</summary>
+    private void AddWithHighlights(string text)
+    {
+        var parts = text.Split("**");
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var run = new Run(parts[i]);
+            if (i % 2 == 1)
+            {
+                run.FontWeight = FontWeights.Bold;
+                run.SetResourceReference(TextElement.ForegroundProperty, "WarnBrush");
+            }
+            Message.Inlines.Add(run);
+        }
     }
 
     private void AddButton(string key, MessageBoxResult result, bool main = false, bool cancel = false)

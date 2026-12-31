@@ -138,6 +138,7 @@ public partial class MainWindow
         _afkTimer.Stop();
         StopAutoMute();
         StopClips();
+        StopGameLook();
         FinishServerPing();
         ClosePingOverlay();
         CloseSpotifyOverlay();

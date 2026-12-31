@@ -38,7 +38,7 @@ public sealed class GameInfoService
     private readonly object _namesLock = new();
     private readonly Dictionary<string, CachedNameEntry> _names;
 
-    private sealed record CachedNameEntry(string Name, DateTimeOffset CachedAtUtc);
+    private sealed record CachedNameEntry(string Name, DateTimeOffset CachedAtUtc, string? Root = null);
 
     private sealed record DnsResponse(
         [property: JsonPropertyName("Status")] int Status,
@@ -55,6 +55,7 @@ public sealed class GameInfoService
         _cacheDir = cacheDir ?? Path.Combine(AppPaths.BaseDir, "cache");
         _namesFile = Path.Combine(_cacheDir, "game-names.json");
         _names = LoadNames();
+        foreach (var (place, entry) in _names) GamePlaces.Learn(place, entry.Root);
     }
 
     private string IconFile(string placeId) => Path.Combine(_cacheDir, $"icon-{placeId}.png");
@@ -156,13 +157,13 @@ public sealed class GameInfoService
             var games = await GetJsonAsync($"https://games.roblox.com/v1/games?universeIds={string.Join(",", universeIds)}", ct);
             if (games?["data"] is not JsonArray arr) return;
 
-            var namesByUniverse = new Dictionary<long, string>();
+            var namesByUniverse = new Dictionary<long, (string Name, string? Root)>();
             foreach (var item in arr)
             {
                 var uid = (long?)item?["id"];
                 var name = (string?)item?["name"];
                 if (uid is long u && !string.IsNullOrWhiteSpace(name))
-                    namesByUniverse[u] = name.Trim();
+                    namesByUniverse[u] = (name.Trim(), item?["rootPlaceId"]?.ToString());
             }
 
             if (namesByUniverse.Count == 0) return;
@@ -173,8 +174,11 @@ public sealed class GameInfoService
             {
                 foreach (var (placeId, uid) in placeToUniverse)
                 {
-                    if (!namesByUniverse.TryGetValue(uid, out var gameName)) continue;
-                    _names[placeId] = new CachedNameEntry(gameName, now);
+                    if (!namesByUniverse.TryGetValue(uid, out var game)) continue;
+                    _names[placeId] = new CachedNameEntry(game.Name, now, game.Root);
+                    GamePlaces.Learn(placeId, game.Root);
+                    // Listede giriş bölümü görünür; adı hemen hazır olsun.
+                    if (game.Root is { } root && IsValidPlaceId(root)) _names[root] = new CachedNameEntry(game.Name, now, root);
                     changed = true;
                 }
             }
@@ -400,7 +404,7 @@ public sealed class GameInfoService
                         ? dt
                         : DateTimeOffset.MinValue;
                     if (!string.IsNullOrWhiteSpace(name))
-                        result[prop.Name] = new CachedNameEntry(name, cachedAt);
+                        result[prop.Name] = new CachedNameEntry(name, cachedAt, prop.Value.TryGetProperty("Root", out var r) ? r.GetString() : null);
                 }
             }
         }

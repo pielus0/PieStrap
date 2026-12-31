@@ -167,7 +167,7 @@ public class FastFlagService
     public string ResolveProfileForGame(AppSettings settings, string? placeId)
     {
         if (!string.IsNullOrWhiteSpace(placeId) && DesktopShortcutService.IsValidPlaceId(placeId) &&
-            settings.GameFastFlagProfiles?.TryGetValue(placeId, out var mapped) == true &&
+            GamePlaces.Find(settings.GameFastFlagProfiles, placeId) is { } mapped &&
             settings.FastFlagProfiles.ContainsKey(mapped))
             return mapped;
         return settings.ActiveFastFlagProfile;

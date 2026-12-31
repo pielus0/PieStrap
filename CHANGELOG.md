@@ -2,6 +2,29 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.3] - 2026-12-31
+
+### Added
+
+- Crosshair: pick a shape, color and size, and it stays in the middle of the game.
+- Screen colors: change brightness, vividness and warmth while you play. Your screen goes back to normal when you leave the game or switch windows.
+- Each game can have its own crosshair and screen colors. Neither touches Roblox's files.
+- Skies: five ready-made skies, or your own picture. They show in games that don't have their own sky.
+- Eight ready-made cursors in any color, and the classic "oof" death sound.
+- Mod packs can change the sky too.
+- Accent color: 12 colors instead of 4, or any color you pick.
+- The setup checks for a newer PieStrap before it installs anything, and can download it for you.
+
+### Changed
+
+- The Mods page has three tabs: crosshair and colors, file mods, and mod packs. "Turn all off" switches off every file mod at once.
+- File mods (sky, cursor, death sound, font and mod packs) and Anti-AFK now show a clear warning: Roblox's rules don't allow changing game files or automating gameplay, so they put your account at risk. They are off by default.
+
+### Fixed
+
+- Custom death sounds work again.
+- Games with several places, such as a lobby and matches, are listed once. Anti-AFK, account and FastFlag choices for a game now cover all of its places.
+
 ## [0.9.2] - 2026-12-30
 
 ### Added

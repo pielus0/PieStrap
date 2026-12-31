@@ -40,6 +40,8 @@ internal static class DesktopInput
         return moved;
     }
 
+    public static IntPtr ForegroundWindow() => GetForegroundWindow();
+
     public static int ForegroundProcessId()
     {
         GetWindowThreadProcessId(GetForegroundWindow(), out var id);

@@ -1096,8 +1096,9 @@ public sealed class CoreBehaviorTests
             Assert.True(packs[0].Enabled);
 
             var appliedCount = service.ApplyMods(versionDir, settings);
-            Assert.Equal(2, appliedCount);
+            Assert.Equal(3, appliedCount);
             Assert.Equal("custom-oof", File.ReadAllText(originalSound));
+            Assert.Equal("custom-oof", File.ReadAllText(Path.Combine(versionDir, "content", "sounds", "oof.ogg")));
             Assert.Equal("neon-ui", File.ReadAllText(Path.Combine(versionDir, "content", "textures", "ui.png")));
             Assert.False(File.Exists(Path.Combine(versionDir, "content", "textures", "ignored.dll")));
 

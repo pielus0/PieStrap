@@ -73,7 +73,6 @@ public partial class MainWindow : Window
         _loading = true;
         ApplyFlagsCheck.IsChecked = _settings.ApplyFastFlagsOnLaunch;
         ThemeBox.SelectedItem = ThemeBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _settings.Theme);
-        AccentBox.SelectedItem = AccentBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _settings.AccentColor);
         LanguageBox.SelectedItem = LanguageBox.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == _settings.Language);
         InitAppearance();
         RefreshLanguageQuickButton();
@@ -131,6 +130,7 @@ public partial class MainWindow : Window
         InitClips();
         InitFlagsUi();
         InitModsUi();
+        InitGameLook();
         RefreshSessionStatsUi();
         _loading = false;
         RefreshDiscordPreview();
@@ -329,7 +329,6 @@ public partial class MainWindow : Window
     {
         if (_loading) return;
         if (ThemeBox.SelectedItem is System.Windows.Controls.ComboBoxItem theme) _settings.Theme = theme.Tag?.ToString() ?? "Gece";
-        if (AccentBox.SelectedItem is System.Windows.Controls.ComboBoxItem accent) _settings.AccentColor = accent.Tag?.ToString() ?? "Mor";
         ApplyAppearance();
         SaveSettingsNow();
     }
@@ -342,6 +341,8 @@ public partial class MainWindow : Window
         RefreshLanguageQuickButton();
         BuildAccountCards();
         ShowAntiAfkStatus();
+        BuildGameLook();
+        BuildFileMods();
         BuildConnectionPage();
         RefreshServersPage();
         RefreshNewYear();
@@ -354,7 +355,6 @@ public partial class MainWindow : Window
         ShowAppUpdate();
         DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
         ServerInfoText.Text = string.Empty; // eski dilde kalmasın; düğmeyle yeniden okunur
-        UpdateModPathLabels();
         RefreshModPacksList();
         SaveSettingsNow();
         RefreshRegistration();
@@ -817,7 +817,10 @@ public partial class MainWindow : Window
                 ? await Task.Run(() => ServerRegionService.ReadRecentPlaces())
                 : Array.Empty<RecentPlace>();
 
-            var items = RecentGameItem.MergePlaces(favorites, places);
+            // Bölümlerin hangi oyuna ait olduğu önbellekten gelir, bu yüzden listeden önce okunur.
+            var games = new GameInfoService(AppHttp.Shared);
+            var merged = GamePlaces.Merge(places, favorites);
+            var items = RecentGameItem.MergePlaces(favorites, merged);
             foreach (var item in items)
                 ApplyAverageFps(item);
             var favoriteItems = items.Where(item => item.IsPinned).ToList();
@@ -837,7 +840,6 @@ public partial class MainWindow : Window
 
             if (items.Count == 0) return;
 
-            var games = new GameInfoService(AppHttp.Shared);
             foreach (var item in items)
                 ApplyGameInfo(item, games.GetCached(item.PlaceId));
 
@@ -848,6 +850,12 @@ public partial class MainWindow : Window
 
             using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var fetched = await games.FetchManyAsync(toRefresh, timeoutCts.Token);
+            // Yeni bir bölümün oyunu şimdi öğrenildiyse liste birleşmiş haliyle yeniden kurulur.
+            if (!GamePlaces.Merge(places, favorites).SequenceEqual(merged))
+            {
+                await LoadRecentPlacesAsync();
+                return;
+            }
             foreach (var item in items)
             {
                 if (fetched.TryGetValue(item.PlaceId, out var fresh))
@@ -873,7 +881,7 @@ public partial class MainWindow : Window
         long sampleCount = 0;
         foreach (var session in _settings.GameSessions ?? new List<GameSessionRecord>())
         {
-            if (!string.Equals(session.PlaceId, item.PlaceId, StringComparison.Ordinal) ||
+            if (!GamePlaces.SameGame(session.PlaceId, item.PlaceId) ||
                 session.FpsSampleCount <= 0 || session.FpsTotal < 0)
                 continue;
 

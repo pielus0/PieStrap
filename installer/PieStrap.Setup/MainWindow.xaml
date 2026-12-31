@@ -100,7 +100,10 @@
 
             <Grid Grid.Row="2" Margin="28,0">
                 <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <TextBlock x:Name="FooterStatusText" Foreground="{DynamicResource MutedText}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="50" Margin="0,0,16,0" />
+                <DockPanel LastChildFill="False" VerticalAlignment="Center">
+                    <TextBlock x:Name="FooterStatusText" Foreground="{DynamicResource MutedText}" FontSize="12" MaxWidth="560" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="50" Margin="0,0,14,0" />
+                    <Button x:Name="NewerButton" Style="{StaticResource QuietButton}" Click="NewerButton_Click" Visibility="Collapsed" />
+                </DockPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="CancelButton" Style="{StaticResource QuietButton}" Click="CancelButton_Click" MinWidth="84" IsCancel="True" />
                     <Button x:Name="BackButton" Style="{StaticResource QuietButton}" Click="BackButton_Click" MinWidth="84" Margin="8,0,0,0" />

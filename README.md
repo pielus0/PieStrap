@@ -91,7 +91,8 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 - Downloads and verifies the official Roblox client, and gets Roblox Studio without a trip to the website.
 - Back up your settings, stats and designs to one file. Accounts are left out.
 - FastFlag settings cards and an advanced editor with JSON import and export.
-- Cursor, death sound, font and content pack mods.
+- A crosshair and screen colors that work on top of the game, with their own settings for each game.
+- Sky, cursor, death sound, font and content pack mods, with ready-made ones to pick from. Roblox's rules don't allow changing game files, so these are off by default and put your account at risk.
 - Recent games, favorites and desktop shortcuts.
 - Discord Rich Presence, break reminders and a tray menu.
 - Optional multiple clients. Roblox does not officially support this, so use it at your own risk.

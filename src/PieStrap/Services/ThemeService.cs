@@ -410,7 +410,9 @@ public static class ThemeService
     /// </summary>
     public static void Apply(ResourceDictionary resources, ThemeDesign design)
     {
-        resources["AccentTextBrush"] = Brush(System.Windows.Media.Colors.White);
+        // Sarı ve beyaz gibi çok açık bir vurgu renginde düğme yazısı koyu olur. Tasarımın kendi rengi varsa yazıyı da o belirler.
+        var bright = !design.Colors.ContainsKey("AccentBrush") && resources["AccentBrush"] is SolidColorBrush own && Contrast(own.Color, System.Windows.Media.Colors.White) < 1.9;
+        resources["AccentTextBrush"] = Brush(bright ? Color.FromRgb(0x16, 0x17, 0x1D) : System.Windows.Media.Colors.White);
         foreach (var (key, color) in design.Colors) resources[key] = Brush(color);
         if (design.Colors.Count > 0)
         {
@@ -479,6 +481,14 @@ public static class ThemeService
         Contrast(back, System.Windows.Media.Colors.White) >= 3 ? System.Windows.Media.Colors.White : Color.FromRgb(0x14, 0x15, 0x1A);
 
     /// <summary>WCAG karşıtlık oranı (1-21); normal yazı için 4,5 ve üstü rahat okunur.</summary>
+    /// <summary>Kullanıcının seçtiği çok koyu vurgu rengi, kartın üstünde seçilebilecek kadar açılır.</summary>
+    internal static Color VisibleAccent(Color accent, Color card)
+    {
+        for (var part = 0.0; part < 1; part += 0.05)
+            if (Mix(accent, System.Windows.Media.Colors.White, part) is var color && Contrast(color, card) >= 2.6) return color;
+        return System.Windows.Media.Colors.White;
+    }
+
     internal static double Contrast(Color a, Color b)
     {
         static double Light(Color c)

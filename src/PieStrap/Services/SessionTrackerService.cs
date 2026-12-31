@@ -151,15 +151,16 @@ public static class SessionTrackerService
 
     public static IEnumerable<(string? PlaceId, long Seconds, int Sessions)> GetGameTotals(AppSettings settings, DateTime fromUtc, DateTime untilUtc) =>
         (settings.GameSessions ?? new()).Select(s => (Record: s, Seconds: OverlapSeconds(s, fromUtc, untilUtc)))
-            .Where(x => x.Seconds > 0).GroupBy(x => x.Record.PlaceId)
+            .Where(x => x.Seconds > 0).GroupBy(x => x.Record.PlaceId is { } place ? GamePlaces.Root(place) : null)
             .Select(g => (g.Key, g.Sum(s => s.Seconds), g.Count()))
             .OrderByDescending(g => g.Item2);
 
     public static IEnumerable<(string PlaceId, long Seconds)> GetLifetimeGameTotals(AppSettings settings) =>
         (settings.GamePlaytimeSeconds ?? new Dictionary<string, long>())
             .Where(pair => DesktopShortcutService.IsValidPlaceId(pair.Key) && pair.Value > 0)
-            .Select(pair => (pair.Key, pair.Value))
-            .OrderByDescending(pair => pair.Value);
+            .GroupBy(pair => GamePlaces.Root(pair.Key))
+            .Select(game => (PlaceId: game.Key, Seconds: game.Sum(pair => pair.Value)))
+            .OrderByDescending(game => game.Seconds);
 
     private static long OverlapSeconds(GameSessionRecord session, DateTime fromUtc, DateTime untilUtc)
     {

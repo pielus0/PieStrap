@@ -72,7 +72,7 @@ public partial class MainWindow
                 if (!_afkClocks.TryGetValue(window.ProcessId, out var clock))
                     _afkClocks[window.ProcessId] = clock = new AntiAfkClock(now, window.StartedUtc);
                 if (front == window.ProcessId) clock.UserActive(now);
-                if (_activePlaceId is { } place && _settings.AntiAfkOffPlaceIds.Contains(place)) continue;
+                if (AntiAfkOffFor(_settings, _activePlaceId)) continue;
 
                 var step = clock.Next(DateTime.UtcNow, DateTime.UtcNow - _afkUserInputUtc, TimeSpan.FromHours(_settings.AntiAfkHours));
                 if (step == AntiAfkStep.Stop) AnnounceAntiAfkStop(clock);
@@ -91,6 +91,8 @@ public partial class MainWindow
         finally { _afkBusy = false; }
     }
 
+    internal static bool AntiAfkOffFor(AppSettings settings, string? placeId) => settings.AntiAfkOffPlaceIds.Any(p => GamePlaces.SameGame(p, placeId));
+
     private void AnnounceAntiAfkStop(AntiAfkClock clock)
     {
         if (clock.StopAnnounced) return;
@@ -101,7 +103,7 @@ public partial class MainWindow
 
     private void ShowAntiAfkStatus()
     {
-        var off = _activePlaceId is { } place && _settings.AntiAfkOffPlaceIds.Contains(place);
+        var off = AntiAfkOffFor(_settings, _activePlaceId);
         var last = _afkClocks.Values.Where(c => c.LastPressUtc is not null).MaxBy(c => c.LastPressUtc);
         AntiAfkStatus.Text = !_settings.AntiAfkEnabled ? ""
             : _afkClocks.Count == 0 ? UiLocalization.TranslateKey("Afk_StatusNoRoblox")
@@ -147,16 +149,16 @@ public partial class MainWindow
         var places = new[] { FavoriteGamesList.ItemsSource, RecentGamesList.ItemsSource }.OfType<IEnumerable<RecentGameItem>>()
             .SelectMany(g => g).Select(g => g.PlaceId);
         if (_activePlaceId is { } active) places = places.Prepend(active);
-        foreach (var place in places.Concat(_settings.AntiAfkOffPlaceIds).Where(p => DesktopShortcutService.IsValidPlaceId(p)).Distinct().ToList())
+        foreach (var place in places.Concat(_settings.AntiAfkOffPlaceIds).Where(p => DesktopShortcutService.IsValidPlaceId(p)).DistinctBy(GamePlaces.Root).ToList())
         {
             var box = new W.CheckBox
             {
                 Content = new W.TextBlock { Text = names.GetCached(place).Name ?? place, TextTrimming = TextTrimming.CharacterEllipsis },
-                IsChecked = !_settings.AntiAfkOffPlaceIds.Contains(place),
+                IsChecked = !AntiAfkOffFor(_settings, place),
             };
             box.Click += (_, _) =>
             {
-                _settings.AntiAfkOffPlaceIds.Remove(place);
+                _settings.AntiAfkOffPlaceIds.RemoveAll(p => GamePlaces.SameGame(p, place));
                 if (box.IsChecked != true) _settings.AntiAfkOffPlaceIds.Add(place);
                 SaveSettingsNow();
                 ShowAntiAfkStatus();

@@ -146,11 +146,51 @@ public partial class MainWindow
         RemoveWallpaperButton.Visibility = own && App.Design.Image.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         // Tasarımın kendi rengi varken buradaki seçim bir şey değiştirmez; boşuna denenmesin.
         ThemeBox.IsEnabled = !App.Design.Colors.ContainsKey("BgBrush");
-        AccentBox.IsEnabled = !App.Design.Colors.ContainsKey("AccentBrush");
+        AccentHost.IsEnabled = !App.Design.Colors.ContainsKey("AccentBrush");
+        BuildAccentColors();
         ThemeBox.Opacity = ThemeBox.IsEnabled ? 1 : 0.5;
-        AccentBox.Opacity = AccentBox.IsEnabled ? 1 : 0.5;
-        OwnColorsText.Visibility = ThemeBox.IsEnabled && AccentBox.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+        AccentHost.Opacity = AccentHost.IsEnabled ? 1 : 0.5;
+        OwnColorsText.Visibility = ThemeBox.IsEnabled && AccentHost.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
         RefreshDesignEditor();
+    }
+
+    // İlk dördü eski sürümlerdeki adlarıyla saklanır; ayar dosyası onlarda da çalışsın.
+    private static readonly (string Value, string Key)[] AccentColors =
+    {
+        ("Mor", "UiText_748E3369A213"), ("#B983FF", "Accent_Lilac"), ("#FF6FB5", "Accent_Pink"), ("#FF5A5F", "Accent_Red"), ("Turuncu", "UiText_5A77365B2692"), ("#FFD24A", "Accent_Yellow"),
+        ("#A3E048", "Accent_Lime"), ("Yeşil", "UiText_7C0BC10DD2E7"), ("#2DD4CF", "Accent_Turquoise"), ("Mavi", "UiText_BE17D3159785"), ("#5B7CFF", "Accent_Indigo"), ("#E5E7EB", "Accent_White"),
+    };
+
+    private void BuildAccentColors()
+    {
+        AccentHost.Children.Clear();
+        var colors = new W.WrapPanel();
+        var picker = new ColorPicker { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 4, 0, 0) };
+        var marks = new List<Action>();
+        void Select(string value)
+        {
+            if (value == _settings.AccentColor) return;
+            _settings.AccentColor = value;
+            ApplyAppearance();
+            QueueSettingsSave();
+            foreach (var mark in marks) mark();
+        }
+        foreach (var (value, key) in AccentColors)
+        {
+            var swatch = LookSwatch(App.AccentHex(value));
+            var name = UiLocalization.TranslateKey(key);
+            swatch.ToolTip = name;
+            System.Windows.Automation.AutomationProperties.SetName(swatch, name);
+            swatch.Click += (_, _) => { Select(value); picker.Show(App.ParseAccent(value)); };
+            marks.Add(() => MarkTile(swatch, App.ParseAccent(value) == App.ParseAccent(_settings.AccentColor)));
+            colors.Children.Add(swatch);
+        }
+        ModButton(colors, "Look_OtherColor", () => picker.Visibility = picker.IsVisible ? Visibility.Collapsed : Visibility.Visible);
+        picker.Show(App.ParseAccent(_settings.AccentColor));
+        picker.Changed += color => Select($"#{color.R:X2}{color.G:X2}{color.B:X2}");
+        foreach (var mark in marks) mark();
+        AccentHost.Children.Add(colors);
+        AccentHost.Children.Add(picker);
     }
 
     private void ApplyAppearance()

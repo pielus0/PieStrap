@@ -65,17 +65,23 @@ public partial class App : Application
                 "#F3F4F6", "#9CA3AF", "#282B34", "#363A45", "#4A4F5D",
                 "#292B34", "#22242B", "#23262F", "#2E3350", "#1A1C23", "#2F3550")
         };
-        var color = accent switch
-        {
-            "Mavi" => "#3B9EFF", "Yeşil" => "#32C48D", "Turuncu" => "#FF9F43", _ => "#7565FF"
-        };
         SetBrush("BgBrush", bg); SetBrush("CardBrush", card); SetBrush("SubCardBrush", subCard); SetBrush("InputBgBrush", inputBg);
         SetBrush("BorderBrushColor", border);
         SetBrush("ButtonBrush", button); SetBrush("ButtonHoverBrush", buttonHover); SetBrush("ButtonBorderBrush", buttonBorder);
         SetBrush("TabSelectedBrush", tabSelected); SetBrush("TabHoverBrush", tabHover);
         SetBrush("RowHoverBrush", rowHover); SetBrush("RowSelectedBrush", rowSelected); SetBrush("RowAltBrush", rowAlt); SetBrush("TagBrush", tag);
-        SetBrush("TextPrimary", primary); SetBrush("TextMuted", muted); SetBrush("AccentBrush", color);
+        SetBrush("TextPrimary", primary); SetBrush("TextMuted", muted);
+        BaseColors["AccentBrush"] = new SolidColorBrush(ThemeService.VisibleAccent(ParseAccent(accent), (Color)ColorConverter.ConvertFromString(card)));
     }
+
+    /// <summary>Hazır rengin adı ya da #RRGGBB; tanınmayan değer mor sayılır.</summary>
+    internal static string AccentHex(string? accent) => accent switch
+    {
+        "Mavi" => "#3B9EFF", "Yeşil" => "#32C48D", "Turuncu" => "#FF9F43",
+        _ => ColorPicker.TryParse(accent ?? "", out _) ? accent! : "#7565FF",
+    };
+
+    internal static Color ParseAccent(string? accent) => ColorPicker.TryParse(AccentHex(accent), out var color) ? color : default;
 
     private static void SetBrush(string key, string hex) { BaseColors[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); }
 

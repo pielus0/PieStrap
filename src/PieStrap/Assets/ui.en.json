@@ -2168,36 +2168,8 @@
     "en": "Mods"
   },
   "Mods_Subtitle": {
-    "tr": "Yalnızca Roblox content/ altındaki medya ve yazı tipi dosyalarını değiştirir; sürüm güncellense bile başlatmada otomatik yeniden uygular.",
-    "en": "Overrides only media and font files under Roblox content/; automatically re-applies on launch even after client updates."
-  },
-  "Mods_QuickTitle": {
-    "tr": "Hızlı Özel Modlar",
-    "en": "Quick Custom Mods"
-  },
-  "Mods_DeathSound": {
-    "tr": "Özel Ölüm Sesi (ouch.ogg)",
-    "en": "Custom Death Sound (ouch.ogg)"
-  },
-  "Mods_Cursor": {
-    "tr": "Özel Fare İmleci (PNG)",
-    "en": "Custom Mouse Cursor (PNG)"
-  },
-  "Mods_Font": {
-    "tr": "Özel Yazı Tipi (.ttf / .otf)",
-    "en": "Custom Font (.ttf / .otf)"
-  },
-  "Mods_Browse": {
-    "tr": "Seç…",
-    "en": "Browse…"
-  },
-  "Mods_Clear": {
-    "tr": "Temizle",
-    "en": "Clear"
-  },
-  "Mods_NoFileSelected": {
-    "tr": "Dosya seçilmedi",
-    "en": "No file selected"
+    "tr": "Seçimlerin Roblox'u bir sonraki açışında uygulanır ve Roblox güncellense de kalır.",
+    "en": "Your choices apply the next time you open Roblox and stay after Roblox updates."
   },
   "Mods_PickDeathSound": {
     "tr": "Özel ölüm sesi seç (.ogg)",
@@ -2212,12 +2184,12 @@
     "en": "Select custom font (.ttf / .otf)"
   },
   "Mods_PacksTitle": {
-    "tr": "İçerik Yöneticisi (Mods Klasörü)",
-    "en": "Content Manager (Mods Folder)"
+    "tr": "Mod paketleri",
+    "en": "Mod packs"
   },
   "Mods_PacksHint": {
-    "tr": "Mods/<PaketAdı>/content/... yapısındaki özel ses, doku ve yazı tipi paketlerini buradan açıp kapatabilirsiniz. Yürütülebilir dosyalar (.exe/.dll) engellenir.",
-    "en": "Toggle custom sound, texture, and font packs structured as Mods/<PackName>/content/... here. Executables (.exe/.dll) are blocked."
+    "tr": "Mods/<PaketAdı>/content/... yapısındaki özel ses, doku ve yazı tipi paketlerini buradan açıp kapatabilirsiniz. Gökyüzü paketlerinin PlatformContent/pc/textures klasörü de olur. Yürütülebilir dosyalar (.exe/.dll) engellenir.",
+    "en": "Toggle custom sound, texture, and font packs structured as Mods/<PackName>/content/... here. A PlatformContent/pc/textures folder from a sky pack works too. Executables (.exe/.dll) are blocked."
   },
   "Mods_OpenFolder": {
     "tr": "Klasörü Aç",
@@ -2228,8 +2200,8 @@
     "en": "Refresh"
   },
   "Mods_RestoreAll": {
-    "tr": "Orijinale Dön",
-    "en": "Restore Originals"
+    "tr": "Hepsini kapat",
+    "en": "Turn all off"
   },
   "Mods_NoPacks": {
     "tr": "Henüz mod paketi bulunamadı. Klasörü Aç ile yeni bir paket klasörü ekleyebilirsiniz.",
@@ -2242,10 +2214,6 @@
   "Status_ModsRefreshed": {
     "tr": "Mod paketleri yenilendi.",
     "en": "Mod packs refreshed."
-  },
-  "Status_ModsCloseRobloxFirst": {
-    "tr": "Modları geri yüklemek için önce açık Roblox pencerelerini kapat.",
-    "en": "Close open Roblox windows before restoring mods."
   },
   "Status_ModsNoInstall": {
     "tr": "Kurulu Roblox sürümü bulunamadı.",
@@ -2584,7 +2552,90 @@
   "Afk_GamesTitle": {"tr": "Anti-AFK hangi oyunlarda çalışsın?", "en": "Which games should Anti-AFK work in?"},
   "Afk_GamesHint": {"tr": "Bazı oyunlar AFK kalmayı yasaklar. O oyunların işaretini kaldır.", "en": "Some games don't allow staying AFK. Untick those games."},
   "Afk_NoGames": {"tr": "Oynadığın oyunlar burada görünür.", "en": "Games you play appear here."},
-  "Afk_Confirm": {"tr": "PieStrap yalnızca tuşa basar; Roblox'u değiştirmez.\n\n• Roblox'un topluluk kuralları bundan açıkça bahsetmiyor, bu yüzden risksiz olduğunu söyleyemeyiz.\n• Bazı oyunlar AFK kalanları kendisi yasaklar.\n\nYine de açmak istiyor musun?", "en": "PieStrap only presses a key; it doesn't modify Roblox.\n\n• Roblox's community standards don't mention this directly, so we can't promise it is risk-free.\n• Some games ban players for staying AFK.\n\nDo you still want to turn it on?"},
+  "Afk_Confirm": {
+    "tr": "PieStrap yalnızca tuşa basar; Roblox'un dosyalarını değiştirmez.\n\n**Roblox'un kuralları oynanışı otomatikleştirmeyi yasaklıyor. Anti-AFK'dan adıyla söz etmiyorlar ama bu kurala girebilir ve hesabın ceza alabilir.**\n\nBazı oyunlar da AFK kalanları kendisi yasaklar.\n\nRoblox'un duyurusu: https://devforum.roblox.com/t/5027773\n\nYine de açmak istiyor musun?",
+    "en": "PieStrap only presses a key; it doesn't change Roblox's files.\n\n**Roblox's rules don't allow automating gameplay. They don't mention Anti-AFK by name, but it may count, and your account could be penalized.**\n\nSome games also ban players who stay AFK.\n\nRoblox's announcement: https://devforum.roblox.com/t/5027773\n\nTurn it on anyway?"
+  },
+  "Afk_Risk": {"tr": "Roblox'un kuralları oynanışı otomatikleştirmeyi yasaklıyor. Anti-AFK bu kurala girebilir ve hesabın ceza alabilir.", "en": "Roblox's rules don't allow automating gameplay. Anti-AFK may count, and your account could be penalized."},
+  "Page_Mods": {"tr": "Oyunun görünüşünü ve seslerini değiştir.", "en": "Change how the game looks and sounds."},
+  "Mods_TabLook": {"tr": "Nişangâh ve renk", "en": "Crosshair and colors"},
+  "Mods_LookHint": {"tr": "Bunlar oyunun üstünde çalışır, Roblox'un dosyalarına dokunmaz.", "en": "These work on top of the game and don't touch Roblox's files."},
+  "Mods_FilesTitle": {"tr": "Dosya modları", "en": "File mods"},
+  "Mods_Risk": {"tr": "Roblox'un kuralları oyun dosyalarını değiştirmeyi yasaklıyor; imleç ve yazı tipi örnek olarak geçiyor. Bu modlar hesabını riske atar.", "en": "Roblox's rules don't allow changing game files, and name cursors and fonts as examples. These mods put your account at risk."},
+  "Mods_RiskConfirm": {
+    "tr": "Bu modlar Roblox'un kurulu dosyalarını değiştirir.\n\n**Roblox'un kuralları bunu yasaklıyor; imleç ve yazı tipi örnek olarak geçiyor. Hesabın ceza alabilir.**\n\nRoblox'un duyurusu: https://devforum.roblox.com/t/5027773\n\nYine de açmak istiyor musun?",
+    "en": "These mods change Roblox's installed files.\n\n**Roblox's rules don't allow this, and name cursors and fonts as examples. Your account could be penalized.**\n\nRoblox's announcement: https://devforum.roblox.com/t/5027773\n\nTurn it on anyway?"
+  },
+  "Mods_Selected": {"tr": "Seçili", "en": "Selected"},
+  "Mods_Own": {"tr": "Kendi dosyam", "en": "My file"},
+  "Sky_Title": {"tr": "Gökyüzü", "en": "Sky"},
+  "Sky_Hint": {"tr": "Yalnızca kendi gökyüzü olmayan oyunlarda görünür. Kendi resmini de koyabilirsin; en iyisi 2:1 oranında 360° panorama.", "en": "Only shows in games that don't have their own sky. You can use your own picture too; a 2:1 360° panorama works best."},
+  "Sky_Pick": {"tr": "Resim seç…", "en": "Choose a picture…"},
+  "Sky_PickTitle": {"tr": "Gökyüzü için resim seç", "en": "Choose a picture for the sky"},
+  "Sky_sunset": {"tr": "Gün batımı", "en": "Sunset"},
+  "Sky_night": {"tr": "Yıldızlı gece", "en": "Starry night"},
+  "Sky_candy": {"tr": "Pembe bulutlar", "en": "Pink clouds"},
+  "Sky_storm": {"tr": "Fırtına", "en": "Storm"},
+  "Sky_space": {"tr": "Uzay", "en": "Space"},
+  "Cursor_Title": {"tr": "Fare imleci", "en": "Mouse cursor"},
+  "Cursor_Hint": {"tr": "Kendi imleci olan oyunlarda görünmez.", "en": "Doesn't show in games that have their own cursor."},
+  "Cursor_Pick": {"tr": "PNG seç…", "en": "Choose a PNG…"},
+  "Cursor_arrow": {"tr": "Ok", "en": "Arrow"},
+  "Cursor_neon": {"tr": "Neon", "en": "Neon"},
+  "Cursor_pixel": {"tr": "Piksel", "en": "Pixel"},
+  "Cursor_dot": {"tr": "Nokta", "en": "Dot"},
+  "Cursor_ring": {"tr": "Halka", "en": "Ring"},
+  "Cursor_cross": {"tr": "Artı", "en": "Cross"},
+  "Cursor_star": {"tr": "Yıldız", "en": "Star"},
+  "Cursor_heart": {"tr": "Kalp", "en": "Heart"},
+  "Death_Title": {"tr": "Ölüm sesi", "en": "Death sound"},
+  "Death_Hint": {"tr": "Bazı oyunlar \"oof\", bazıları 2022'de gelen sesi çalar. Seçtiğin ses ikisinin de yerine geçer. Kendi sesi olan oyunlar değişmez.", "en": "Some games play \"oof\" and some play the sound added in 2022. Your choice replaces both. Games with their own sound don't change."},
+  "Death_Oof": {"tr": "Klasik \"oof\"", "en": "Classic \"oof\""},
+  "Death_Ouch": {"tr": "2022 sesi", "en": "2022 sound"},
+  "Death_Pick": {"tr": ".ogg seç…", "en": "Choose an .ogg…"},
+  "Death_Listen": {"tr": "Dinle", "en": "Listen"},
+  "Font_Title": {"tr": "Yazı tipi", "en": "Font"},
+  "Font_Pick": {"tr": "Yazı tipi seç…", "en": "Choose a font…"},
+  "Status_ModsNextLaunch": {"tr": "Kaydedildi. Roblox'u bir sonraki açışında uygulanır.", "en": "Saved. It applies the next time you open Roblox."},
+  "Status_SkyFailed": {"tr": "Bu gökyüzü hazırlanamadı. Başka bir resim dene.", "en": "Couldn't prepare this sky. Try another picture."},
+  "Status_SoundFailed": {"tr": "Ses çalınamadı.", "en": "Couldn't play the sound."},
+  "Accent_Lilac": {"tr": "Eflatun", "en": "Lilac"},
+  "Accent_Pink": {"tr": "Pembe", "en": "Pink"},
+  "Accent_Red": {"tr": "Kırmızı", "en": "Red"},
+  "Accent_Yellow": {"tr": "Sarı", "en": "Yellow"},
+  "Accent_Lime": {"tr": "Fıstık yeşili", "en": "Lime"},
+  "Accent_Turquoise": {"tr": "Turkuaz", "en": "Turquoise"},
+  "Accent_Indigo": {"tr": "Çivit mavisi", "en": "Indigo"},
+  "Accent_White": {"tr": "Beyaz", "en": "White"},
+  "Look_GameTitle": {"tr": "Hangi oyunun ayarı?", "en": "Which game are these for?"},
+  "Look_GameHint": {"tr": "Bir oyun seçip değiştirirsen o oyunun kendi ayarı olur. Ötekiler \"Bütün oyunlar\" ayarını kullanır.", "en": "Pick a game and change something to give it its own settings. The rest use \"All games\"."},
+  "Look_AllGames": {"tr": "Bütün oyunlar", "en": "All games"},
+  "Look_Own": {"tr": "kendi ayarı", "en": "own settings"},
+  "Look_UseGeneral": {"tr": "Bütün oyunların ayarına dön", "en": "Use the All games settings"},
+  "Look_Preview": {"tr": "Önizleme", "en": "Preview"},
+  "Look_Crosshair": {"tr": "Nişangâh göster", "en": "Show a crosshair"},
+  "Look_CrosshairHint": {"tr": "Oyunun ortasında durur, tıklamaları engellemez. Yalnızca bir oyunun içindeyken ve Roblox öndeyken görünür. Bazı oyunların bu konuda kendi kuralı olabilir.", "en": "Sits in the middle of the game and doesn't block clicks. It only shows while you're in a game and Roblox is in front. Some games may have their own rules about this."},
+  "Look_Shape_cross": {"tr": "Artı", "en": "Cross"},
+  "Look_Shape_crossdot": {"tr": "Noktalı artı", "en": "Cross with dot"},
+  "Look_Shape_dot": {"tr": "Nokta", "en": "Dot"},
+  "Look_Shape_circle": {"tr": "Daire", "en": "Circle"},
+  "Look_Shape_t": {"tr": "T", "en": "T shape"},
+  "Look_Shape_x": {"tr": "Çarpı", "en": "X"},
+  "Look_OtherColor": {"tr": "Başka renk", "en": "Other color"},
+  "Look_Size": {"tr": "Boyut", "en": "Size"},
+  "Look_Thickness": {"tr": "Kalınlık", "en": "Thickness"},
+  "Look_Gap": {"tr": "Orta boşluk", "en": "Center gap"},
+  "Look_Outline": {"tr": "Siyah kenarlık", "en": "Black outline"},
+  "Look_Colors": {"tr": "Oynarken ekran rengini değiştir", "en": "Change screen colors while playing"},
+  "Look_ColorsHint": {"tr": "Bütün ekranlara uygulanır. Başka pencereye geçince veya oyundan çıkınca ekran eski haline döner. Kliplere yansımaz.", "en": "Applies to all your screens. It goes back to normal when you switch windows or leave the game. Clips aren't affected."},
+  "Look_ColorsBlocked": {"tr": "Windows'un renk filtresi veya Büyüteç açıkken çalışmaz.", "en": "Doesn't work while Windows color filters or Magnifier are on."},
+  "Look_PresetNormal": {"tr": "Normal", "en": "Normal"},
+  "Look_PresetVivid": {"tr": "Canlı", "en": "Vivid"},
+  "Look_PresetBright": {"tr": "Aydınlık", "en": "Bright"},
+  "Look_PresetNight": {"tr": "Gece", "en": "Night"},
+  "Look_Brightness": {"tr": "Parlaklık", "en": "Brightness"},
+  "Look_Vividness": {"tr": "Canlılık", "en": "Vividness"},
+  "Look_Warmth": {"tr": "Sıcaklık", "en": "Warmth"},
   "Afk_StatusNoRoblox": {"tr": "Açık. Roblox şu an çalışmıyor.", "en": "On. Roblox isn't running right now."},
   "Afk_StatusOffHere": {"tr": "Bu oyunda kapalı.", "en": "Off in this game."},
   "Afk_StatusWaiting": {"tr": "Açık. 15 dakika hareketsiz kalırsan devreye girer.", "en": "On. It steps in after 15 minutes without input."},

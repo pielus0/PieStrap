@@ -23,7 +23,7 @@ internal static class RobloxAccount
 
     /// <summary>Oyun hangi hesapla açılmalı: oyuna atanan kayıtlı hesap, yoksa seçili hesap.</summary>
     public static string? ForGame(IReadOnlyDictionary<string, string>? games, string? placeId, IEnumerable<string> saved, string? selected) =>
-        placeId is not null && games?.GetValueOrDefault(placeId) is { } assigned && saved.FirstOrDefault(n => Same(n, assigned)) is { } name ? name : selected;
+        GamePlaces.Find(games, placeId) is { } assigned && saved.FirstOrDefault(n => Same(n, assigned)) is { } name ? name : selected;
 
     public static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 

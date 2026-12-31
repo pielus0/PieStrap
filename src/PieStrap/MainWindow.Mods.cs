@@ -19,10 +19,6 @@ public partial class MainWindow
         _loading = true;
         try
         {
-            CustomDeathSoundCheck.IsChecked = _settings.EnableCustomDeathSound;
-            CustomCursorCheck.IsChecked = _settings.EnableCustomCursor;
-            CustomFontCheck.IsChecked = _settings.EnableCustomFont;
-            UpdateModPathLabels();
             RefreshModPacksList();
         }
         finally
@@ -31,17 +27,15 @@ public partial class MainWindow
         }
     }
 
-    private void UpdateModPathLabels()
+    /// <summary>Dosya modları Roblox'un kurallarına aykırıdır; ilk açılışta sorulur. Vazgeçilirse kutular eski haline döner.</summary>
+    private bool AcceptModRisk()
     {
-        CustomDeathSoundPathText.Text = string.IsNullOrWhiteSpace(_settings.CustomDeathSoundPath)
-            ? UiLocalization.TranslateKey("Mods_NoFileSelected")
-            : Path.GetFileName(_settings.CustomDeathSoundPath);
-        CustomCursorPathText.Text = string.IsNullOrWhiteSpace(_settings.CustomCursorPath)
-            ? UiLocalization.TranslateKey("Mods_NoFileSelected")
-            : Path.GetFileName(_settings.CustomCursorPath);
-        CustomFontPathText.Text = string.IsNullOrWhiteSpace(_settings.CustomFontPath)
-            ? UiLocalization.TranslateKey("Mods_NoFileSelected")
-            : Path.GetFileName(_settings.CustomFontPath);
+        if (_settings.ModRiskAccepted) return true;
+        if (MessageBox.Show(this, UiLocalization.TranslateKey("Mods_RiskConfirm"), UiLocalization.TranslateKey("Mods_FilesTitle"),
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, "Dlg_TurnOn") == MessageBoxResult.Yes)
+            return _settings.ModRiskAccepted = true;
+        InitModsUi();
+        return false;
     }
 
     private void RefreshModPacksList()
@@ -57,85 +51,18 @@ public partial class MainWindow
         ModPacksEmptyText.Visibility = packs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void ModSetting_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        _settings.EnableCustomDeathSound = CustomDeathSoundCheck.IsChecked == true;
-        _settings.EnableCustomCursor = CustomCursorCheck.IsChecked == true;
-        _settings.EnableCustomFont = CustomFontCheck.IsChecked == true;
-        SaveSettingsNow();
-    }
-
-    private void PickDeathSound_Click(object sender, RoutedEventArgs e)
-    {
-        var path = PickAssetFile(UiLocalization.TranslateKey("Mods_PickDeathSound"), "Ogg Vorbis (*.ogg)|*.ogg");
-        if (path is null) return;
-        _settings.CustomDeathSoundPath = path;
-        _settings.EnableCustomDeathSound = true;
-        CustomDeathSoundCheck.IsChecked = true;
-        UpdateModPathLabels();
-        SaveSettingsNow();
-    }
-
-    private void PickCursor_Click(object sender, RoutedEventArgs e)
-    {
-        var path = PickAssetFile(UiLocalization.TranslateKey("Mods_PickCursor"), "PNG (*.png)|*.png");
-        if (path is null) return;
-        _settings.CustomCursorPath = path;
-        _settings.EnableCustomCursor = true;
-        CustomCursorCheck.IsChecked = true;
-        UpdateModPathLabels();
-        SaveSettingsNow();
-    }
-
-    private void PickFont_Click(object sender, RoutedEventArgs e)
-    {
-        var path = PickAssetFile(UiLocalization.TranslateKey("Mods_PickFont"), "Font (*.ttf;*.otf)|*.ttf;*.otf");
-        if (path is null) return;
-        _settings.CustomFontPath = path;
-        _settings.EnableCustomFont = true;
-        CustomFontCheck.IsChecked = true;
-        UpdateModPathLabels();
-        SaveSettingsNow();
-    }
-
-    private void ClearDeathSound_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.CustomDeathSoundPath = null;
-        _settings.EnableCustomDeathSound = false;
-        CustomDeathSoundCheck.IsChecked = false;
-        UpdateModPathLabels();
-        SaveSettingsNow();
-    }
-
-    private void ClearCursor_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.CustomCursorPath = null;
-        _settings.EnableCustomCursor = false;
-        CustomCursorCheck.IsChecked = false;
-        UpdateModPathLabels();
-        SaveSettingsNow();
-    }
-
-    private void ClearFont_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.CustomFontPath = null;
-        _settings.EnableCustomFont = false;
-        CustomFontCheck.IsChecked = false;
-        UpdateModPathLabels();
-        SaveSettingsNow();
-    }
-
     private void ModPackCheck_Changed(object sender, RoutedEventArgs e)
     {
         if (_loading || sender is not System.Windows.Controls.CheckBox { Tag: string packName } cb)
             return;
 
+        if (cb.IsChecked == true && !AcceptModRisk()) return;
         _settings.EnabledModPacks ??= new();
         _settings.EnabledModPacks.RemoveAll(x => string.Equals(x, packName, StringComparison.OrdinalIgnoreCase));
         if (cb.IsChecked == true)
             _settings.EnabledModPacks.Add(packName);
         SaveSettingsNow();
+        SetStatusKey("Status_ModsNextLaunch");
     }
 
     private void OpenModsFolder_Click(object sender, RoutedEventArgs e)
@@ -157,22 +84,19 @@ public partial class MainWindow
         SetStatusKey("Status_ModsRefreshed");
     }
 
+    /// <summary>Bütün dosya modlarını kapatır. Seçilmiş dosyalar unutulmaz, yeniden açmak tek tıktır.</summary>
     private void RestoreModsNow_Click(object sender, RoutedEventArgs e)
     {
-        if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0)
-        {
-            SetStatusKey("Status_ModsCloseRobloxFirst");
-            return;
-        }
-
+        _settings.SkyDesign = null;
+        _settings.EnableCustomCursor = _settings.EnableCustomDeathSound = _settings.EnableCustomFont = false;
+        _settings.EnabledModPacks = new();
+        SaveSettingsNow();
+        InitModsUi();
+        SyncFileMods();
+        // Oyun açıkken dosyalara dokunulmaz; sonraki açılışta kendiliğinden aslına döner.
+        if (Process.GetProcessesByName("RobloxPlayerBeta").Length > 0) { SetStatusKey("Status_ModsNextLaunch"); return; }
         var exe = new RobloxVersionService(AppHttp.Shared, InstallRoot).GetInstalledExecutablePath();
-        if (exe is null)
-        {
-            SetStatusKey("Status_ModsNoInstall");
-            return;
-        }
-
-        _modService.RestoreAllMods(Path.GetDirectoryName(exe)!);
+        if (exe is not null) _modService.RestoreAllMods(Path.GetDirectoryName(exe)!);
         SetStatusKey("Status_ModsRestored");
     }
 

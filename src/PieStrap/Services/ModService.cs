@@ -6,7 +6,7 @@ namespace PieStrap.Services;
 public sealed record ModPackInfo(string Name, int FileCount, bool Enabled);
 
 /// <summary>
-/// Manages quick cosmetic overrides (cursor, death sound, font) and Mods/ content packs,
+/// Manages cosmetic overrides (sky, cursor, death sound, font) and Mods/ content packs,
 /// backing up original Roblox content files before applying overrides and restoring them when disabled.
 /// </summary>
 public sealed class ModService
@@ -32,14 +32,18 @@ public sealed class ModService
         @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png",
     };
 
-    private const string DeathSoundTarget = @"content\sounds\ouch.ogg";
+    // 2025'te varsayılan ses yeniden oof.ogg oldu; bazı oyunlar hâlâ ötekini kullanır.
+    private const string Oof = @"content\sounds\oof.ogg", Ouch = @"content\sounds\ouch.ogg";
+    private static readonly string[] DeathSoundTargets = { Oof, Ouch };
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public string ModsRoot { get; }
+    private readonly string _cacheRoot;
 
-    public ModService(string? modsRoot = null)
+    public ModService(string? modsRoot = null, string? cacheRoot = null)
     {
+        _cacheRoot = cacheRoot ?? Path.Combine(AppPaths.BaseDir, "cache");
         ModsRoot = string.IsNullOrWhiteSpace(modsRoot)
             ? Path.Combine(AppPaths.BaseDir, "Mods")
             : modsRoot;
@@ -64,20 +68,14 @@ public sealed class ModService
         return packs;
     }
 
-    public bool IsAnyModConfigured(AppSettings settings)
-    {
-        if (settings.EnableCustomDeathSound && IsUsableAssetFile(settings.CustomDeathSoundPath)) return true;
-        if (settings.EnableCustomCursor && IsUsableAssetFile(settings.CustomCursorPath)) return true;
-        if (settings.EnableCustomFont && IsUsableAssetFile(settings.CustomFontPath)) return true;
-        return (settings.EnabledModPacks?.Count ?? 0) > 0;
-    }
-
     public int ApplyMods(string versionDir, AppSettings settings)
     {
         if (string.IsNullOrWhiteSpace(versionDir) || !Directory.Exists(versionDir))
             return 0;
 
         var desired = BuildDesiredMap(settings);
+        // Hazır seste iki dosya da önce aslına döner.
+        if (PresetSound(settings) is not null) foreach (var target in DeathSoundTargets) desired.Remove(target);
         var manifestPath = Path.Combine(versionDir, ManifestFileName);
         var backupRoot = Path.Combine(versionDir, BackupFolderName);
         var previous = LoadManifest(manifestPath);
@@ -88,14 +86,22 @@ public sealed class ModService
             if (desired.ContainsKey(oldRel)) continue;
             RestoreSingleFile(versionDir, backupRoot, oldRel);
         }
+        previous.IntersectWith(desired.Keys); // geri dönen dosya yeniden değişecekse yeniden yedeklenir
 
-        if (desired.Count == 0)
+        if (desired.Count == 0 && PresetSound(settings) is null)
         {
             CleanupBackupArtifacts(manifestPath, backupRoot);
             return 0;
         }
 
-        var applied = new List<string>();
+        // Ses Roblox'un kendi içinden gelir: istenen sesin aslı ötekinin yerine konur.
+        if (PresetSound(settings) is { } preset)
+        {
+            var (source, target) = preset == "ouch" ? (Ouch, Oof) : (Oof, Ouch);
+            if (File.Exists(Path.Combine(versionDir, target))) desired[target] = Path.Combine(versionDir, source);
+        }
+
+        var ready = new List<(string Relative, string Source, string Target)>();
         foreach (var (relPath, srcPath) in desired)
         {
             if (!TryResolveUnderRoot(versionDir, relPath, out var destPath)) continue;
@@ -107,16 +113,19 @@ public sealed class ModService
                 Directory.CreateDirectory(Path.GetDirectoryName(backupPath)!);
                 File.Copy(destPath, backupPath, overwrite: true);
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
-            File.Copy(srcPath, destPath, overwrite: true);
-            applied.Add(relPath);
+            ready.Add((relPath, srcPath, destPath));
         }
 
-        if (applied.Count == 0)
-            CleanupBackupArtifacts(manifestPath, backupRoot);
-        else
-            File.WriteAllText(manifestPath, JsonSerializer.Serialize(applied, JsonOptions));
+        // Kopyalama yarıda kesilirse de hangi dosyaların geri döneceği bilinsin.
+        var applied = ready.Select(r => r.Relative).ToList();
+        if (applied.Count > 0) File.WriteAllText(manifestPath, JsonSerializer.Serialize(applied, JsonOptions));
+        foreach (var (_, source, target) in ready)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(source, target, overwrite: true);
+        }
+
+        if (applied.Count == 0) CleanupBackupArtifacts(manifestPath, backupRoot);
 
         return applied.Count;
     }
@@ -132,6 +141,17 @@ public sealed class ModService
             RestoreSingleFile(versionDir, backupRoot, oldRel);
 
         CleanupBackupArtifacts(manifestPath, backupRoot);
+    }
+
+    private static string? PresetSound(AppSettings settings) =>
+        settings.EnableCustomDeathSound && settings.DeathSoundPreset is "oof" or "ouch" ? settings.DeathSoundPreset : null;
+
+    /// <summary>Mod uygulanmışsa sesin aslı yedek klasöründedir.</summary>
+    internal static string OriginalDeathSound(string versionDir, string preset)
+    {
+        var file = preset == "ouch" ? Ouch : Oof;
+        var backup = Path.Combine(versionDir, BackupFolderName, file);
+        return File.Exists(backup) ? backup : Path.Combine(versionDir, file);
     }
 
     private Dictionary<string, string> BuildDesiredMap(AppSettings settings)
@@ -152,9 +172,16 @@ public sealed class ModService
         }
 
         if (settings.EnableCustomDeathSound && IsUsableAssetFile(settings.CustomDeathSoundPath))
-            map[DeathSoundTarget] = settings.CustomDeathSoundPath!;
+            foreach (var target in DeathSoundTargets)
+                map[target] = settings.CustomDeathSoundPath!;
 
-        if (settings.EnableCustomCursor && IsUsableAssetFile(settings.CustomCursorPath))
+        if (settings.EnableCustomCursor && settings.CursorDesign is { } cursor)
+        {
+            if (Prepare(() => CursorDesigns.File(cursor, settings.CursorColor, Path.Combine(_cacheRoot, "cursors"))) is { } file)
+                foreach (var target in CursorTargets)
+                    map[target] = file;
+        }
+        else if (settings.EnableCustomCursor && IsUsableAssetFile(settings.CustomCursorPath))
         {
             foreach (var target in CursorTargets)
                 map[target] = settings.CustomCursorPath!;
@@ -166,15 +193,29 @@ public sealed class ModService
                 map[target] = settings.CustomFontPath!;
         }
 
+        if (!string.IsNullOrEmpty(settings.SkyDesign))
+            foreach (var (target, source) in Prepare(() => SkyMaker.Files(settings.SkyDesign, settings.CustomSkyPath, Path.Combine(_cacheRoot, "sky"))) ?? [])
+                map[target] = source;
+
         return map;
+    }
+
+    /// <summary>Hazırlanamayan bir görünüm yüzünden oyun açılmaz olmasın.</summary>
+    private static T? Prepare<T>(Func<T?> make) where T : class
+    {
+        try { return make(); }
+        catch (Exception ex)
+        {
+            AppLog.Write("Mod dosyası hazırlanamadı.", ex);
+            return null;
+        }
     }
 
     private static IEnumerable<(string RelativePath, string FullPath)> EnumeratePackFiles(string packDir)
     {
-        var contentDir = Path.Combine(packDir, "content");
-        if (!Directory.Exists(contentDir)) yield break;
-
-        foreach (var file in Directory.EnumerateFiles(contentDir, "*", SearchOption.AllDirectories))
+        // Gökyüzü paketleri PlatformContent klasörünü kullanır.
+        var folders = new[] { "content", @"PlatformContent\pc\textures" }.Select(f => Path.Combine(packDir, f)).Where(Directory.Exists);
+        foreach (var file in folders.SelectMany(f => Directory.EnumerateFiles(f, "*", SearchOption.AllDirectories)))
         {
             if (!IsUsableAssetFile(file)) continue;
             var rel = Path.GetRelativePath(packDir, file);
@@ -189,7 +230,7 @@ public sealed class ModService
             return false;
 
         var normalized = relativePath.Replace('/', '\\').TrimStart('\\');
-        if (!normalized.StartsWith("content\\", StringComparison.OrdinalIgnoreCase))
+        if (!normalized.StartsWith("content\\", StringComparison.OrdinalIgnoreCase) && !normalized.StartsWith(@"PlatformContent\pc\textures\", StringComparison.OrdinalIgnoreCase))
             return false;
 
         var segments = normalized.Split('\\');

@@ -32,7 +32,7 @@ public partial class MainWindow
         [
             [new(null, "UiText_F463B54275F3", "\uE80F", "oyna play launch favori favorite"), new(PageServers, "Nav_Servers", "\uE774", "ping bölge region ülke country"),
                 new(PageAccounts, "Nav_Accounts", "\uE77B", "alt hesap login giriş")],
-            [new(PageFlags, "UiText_AF4A1944ED59", "\uE7C1", "fflag fps profil profile grafik graphics"), new(PageMods, "Nav_Mods", "\uE74C", "ses sound imleç cursor font yazı tipi")],
+            [new(PageFlags, "UiText_AF4A1944ED59", "\uE7C1", "fflag fps profil profile grafik graphics"), new(PageMods, "Nav_Mods", "\uE74C", "ses sound imleç cursor font yazı tipi skybox sky gökyüzü ölüm death oof nişangah nişangâh crosshair aim renk color parlaklık brightness gece night")],
             [new(PageOverlay, "Nav_Overlay", "\uE7F4", "fps ping gösterge"), new(PageMusic, "Nav_Music", "\uE8D6", "spotify youtube şarkı song"),
                 new(PageClips, "Nav_Clips", "\uE714", "klip clip kayıt record recording video replay ekran screen mikrofon microphone"),
                 new(PageAntiAfk, "Nav_AntiAfk", "\uE708", "anti-afk antiafk idle kick atılma hareketsiz uzakta away ses sessiz mute sound audio"),
@@ -231,6 +231,7 @@ public partial class MainWindow
         if (page.Tab == PageServers) { RefreshServersPage(); _ = LookUpFinderCountriesAsync(); }
         else if (page.Tab == PageAccounts) _ = RefreshAvatarsAsync();
         else if (page.Tab == PageAntiAfk) FillAntiAfkGames();
+        else if (page.Tab == PageMods) { BuildGameLook(); BuildFileMods(); }
         else if (page.Tab == PageClips) { RefreshClips(); _ = FillMicrophonesAsync(); _ = FillClipAppsAsync(); }
         else if (page.Tab == PageAppearance) RefreshDesigns();
         else if (page.Tab == PageConnection) _ = _refreshConnection?.Invoke();

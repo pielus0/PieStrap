@@ -88,9 +88,10 @@ internal static class SettingsBackup
         merged.AutoMutePending = current.AutoMutePending;
         merged.FirstRunCompleted = true;
         // Başka bilgisayarda bulunmayan dosyalar.
-        if (!File.Exists(merged.CustomDeathSoundPath)) (merged.EnableCustomDeathSound, merged.CustomDeathSoundPath) = (false, null);
-        if (!File.Exists(merged.CustomCursorPath)) (merged.EnableCustomCursor, merged.CustomCursorPath) = (false, null);
+        if (!File.Exists(merged.CustomDeathSoundPath)) (merged.EnableCustomDeathSound, merged.CustomDeathSoundPath) = (merged.EnableCustomDeathSound && merged.DeathSoundPreset is not null, null);
+        if (!File.Exists(merged.CustomCursorPath)) (merged.EnableCustomCursor, merged.CustomCursorPath) = (merged.EnableCustomCursor && merged.CursorDesign is not null, null);
         if (!File.Exists(merged.CustomFontPath)) (merged.EnableCustomFont, merged.CustomFontPath) = (false, null);
+        if (!File.Exists(merged.CustomSkyPath)) (merged.SkyDesign, merged.CustomSkyPath) = (merged.SkyDesign == SkyMaker.Own ? null : merged.SkyDesign, null);
         return merged;
     }
 

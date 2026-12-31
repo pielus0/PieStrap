@@ -14,6 +14,7 @@ internal static class StorageCleanup
     {
         var now = DateTime.UtcNow;
         var freed = CleanUpdates(Path.Combine(AppPaths.BaseDir, "updates"), now)
+            + CleanUpdates(Path.Combine(Path.GetTempPath(), "PieStrapSetup"), now) // kurulumun kendi indirdiği yeni kurulum
             + CleanExtracted(ExtractRoot, NativeFolder(), now)
             + CleanBrowserCaches(AccountSessions.Root);
         if (freed > 0) AppLog.Write($"Kullanılmayan dosyalar silindi: {freed / 1024 / 1024} MB.");

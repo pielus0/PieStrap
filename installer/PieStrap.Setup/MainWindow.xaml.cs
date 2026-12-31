@@ -24,9 +24,10 @@ public partial class MainWindow : Window
         InstallPathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "PieStrap");
         InitDesigns();
         InitUpdate();
+        InitNewerSetup();
         ApplyLanguage();
         // Dosyalar kopyalanırken pencere kapanırsa kurulum sahipsiz kalır.
-        Closing += (_, e) => e.Cancel = _page == 2;
+        Closing += (_, e) => e.Cancel = StopDownload() || _page == 2;
     }
 
     private string T(string english, string turkish) => _english ? english : turkish;
@@ -55,6 +56,7 @@ public partial class MainWindow : Window
         BackButton.Content = T("Back", "Geri");
         UpdatePickTexts();
         UpdatePageChrome();
+        ShowNewer();
     }
 
     private void UpdateCompletionText() => CompletionDescription.Text =
@@ -81,6 +83,7 @@ public partial class MainWindow : Window
         if (page == 2) { ShowTip(); _tips.Start(); } else _tips.Stop();
         NewYear.Celebrating = page == 3;
         UpdatePageChrome();
+        ShowNewer();
     }
 
     private void UpdatePageChrome()
@@ -123,11 +126,15 @@ public partial class MainWindow : Window
         UpdatePageChrome();
     }
 
+    private bool _footerMessage;
+
     private void SetFooter(string text, bool error = false)
     {
+        _footerMessage = text.Length > 0;
         FooterStatusText.Text = text;
         if (error) FooterStatusText.Foreground = Brushes.Salmon;
         else FooterStatusText.SetResourceReference(TextBlock.ForegroundProperty, "MutedText");
+        ShowNewer();
     }
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)

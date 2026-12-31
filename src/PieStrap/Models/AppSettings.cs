@@ -131,13 +131,28 @@ public class AppSettings
     public bool DiscordShowProfile { get; set; }
     public bool DiscordShowPerf { get; set; }
 
+    /// <summary>Nişangâh ve ekran rengi; kendi ayarı olmayan bütün oyunlarda geçerlidir.</summary>
+    public GameLook Look { get; set; } = new();
+    /// <summary>Oyuna (place numarası) özel nişangâh ve ekran rengi.</summary>
+    public Dictionary<string, GameLook> GameLooks { get; set; } = new();
+
+    /// <summary>Roblox dosyalarını değiştirmenin riski okunup kabul edildi.</summary>
+    public bool ModRiskAccepted { get; set; }
     /// <summary>Özel modlar ve içerik yöneticisi ayarları.</summary>
     public bool EnableCustomDeathSound { get; set; }
+    /// <summary>Roblox'un içindeki seslerden biri ("oof" ya da "ouch"); null ise kullanıcının dosyası.</summary>
+    public string? DeathSoundPreset { get; set; }
     public string? CustomDeathSoundPath { get; set; }
     public bool EnableCustomCursor { get; set; }
+    /// <summary>Hazır imlecin adı; null ise kullanıcının dosyası.</summary>
+    public string? CursorDesign { get; set; }
+    public string CursorColor { get; set; } = "#FFFFFF";
     public string? CustomCursorPath { get; set; }
     public bool EnableCustomFont { get; set; }
     public string? CustomFontPath { get; set; }
+    /// <summary>Hazır gökyüzünün adı, "own" ise kullanıcının resmi, null ise Roblox'un gökyüzü.</summary>
+    public string? SkyDesign { get; set; }
+    public string? CustomSkyPath { get; set; }
     public List<string> EnabledModPacks { get; set; } = new();
 
     /// <summary>Bağlantı penceresinde WARP için son kullanılan seçenek.</summary>

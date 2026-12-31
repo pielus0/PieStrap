@@ -139,9 +139,8 @@ public static partial class ServerRegionService
         return false;
     }
 
-    internal static bool EndsInGame(TextReader log)
+    internal static bool EndsInGame(TextReader log, bool inGame = false)
     {
-        var inGame = false;
         while (log.ReadLine() is { } line)
         {
             if (line.Length > 4000) continue;
@@ -150,6 +149,8 @@ public static partial class ServerRegionService
         }
         return inGame;
     }
+
+    internal static string? NewestPlayerLog() => PlayerLogs().FirstOrDefault()?.FullName;
 
     private static IEnumerable<FileInfo> PlayerLogs() => !Directory.Exists(AppPaths.RobloxLogsDir)
         ? Array.Empty<FileInfo>()
