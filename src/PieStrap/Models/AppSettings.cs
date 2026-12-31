@@ -17,6 +17,11 @@ public class AppSettings
     public string AccentColor { get; set; } = "Mor";
     /// <summary>Hazır tasarımın adı veya "user:" + tema klasörü.</summary>
     public string Design { get; set; } = "Classic";
+    /// <summary>Ana pencerenin köşelerini ve düğmelerini PieStrap çizer.</summary>
+    public bool OwnWindowFrame { get; set; }
+    public int WindowRadius { get; set; } = 20;
+    /// <summary>"windows" (sağda) ya da "dots" (solda renkli noktalar).</summary>
+    public string WindowButtons { get; set; } = "dots";
 
     /// <summary>Hareketli arka plan Roblox açıkken de oynasın mı.</summary>
     public bool WallpaperWhilePlaying { get; set; }
@@ -132,6 +137,18 @@ public class AppSettings
     public bool DiscordShowSpotify { get; set; }
     public bool DiscordShowProfile { get; set; }
     public bool DiscordShowPerf { get; set; }
+    /// <summary>Kart satırlarını kullanıcı yazar; parçalar için <see cref="Services.DiscordStatus"/>.</summary>
+    public bool DiscordCustomText { get; set; }
+    public string DiscordLine1 { get; set; } = "";
+    public string DiscordLine2 { get; set; } = "";
+    /// <summary>Büyük resim oyunun simgesi olur; kapalıyken PieStrap logosu.</summary>
+    public bool DiscordShowIcon { get; set; } = true;
+    public bool DiscordGameButton { get; set; } = true;
+    public bool DiscordDownloadButton { get; set; }
+    /// <summary>Roblox kapalıyken Discord'da hiçbir şey görünmez.</summary>
+    public bool DiscordHideIdle { get; set; }
+    /// <summary>Discord'da hiç görünmeyen oyunlar.</summary>
+    public List<string> DiscordHiddenPlaceIds { get; set; } = new();
 
     /// <summary>Nişangâh ve ekran rengi; kendi ayarı olmayan bütün oyunlarda geçerlidir.</summary>
     public GameLook Look { get; set; } = new();

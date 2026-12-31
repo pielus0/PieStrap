@@ -56,7 +56,10 @@ public static class DiscordIpcCodec
         string? state,
         long? startUnixSeconds,
         string? nonce = null,
-        string? largeText = null)
+        string? largeText = null,
+        string? imageUrl = null,
+        IReadOnlyList<DiscordButton>? buttons = null,
+        bool detailsInMemberList = false)
     {
         var actualNonce = nonce ?? Guid.NewGuid().ToString("N");
         if (details is null && state is null)
@@ -74,7 +77,15 @@ public static class DiscordIpcCodec
             details,
             state,
             timestamps = startUnixSeconds is long ts ? new { start = ts } : null,
-            assets = new { large_image = "fstrap_icon", large_text = string.IsNullOrWhiteSpace(largeText) ? "PieStrap" : largeText },
+            // Oyunun resmi varsa PieStrap logosu köşede durur.
+            assets = new
+            {
+                large_image = imageUrl ?? "fstrap_icon", large_text = string.IsNullOrWhiteSpace(largeText) ? "PieStrap" : largeText,
+                small_image = imageUrl is null ? null : "fstrap_icon", small_text = imageUrl is null ? null : "PieStrap",
+            },
+            buttons = buttons is { Count: > 0 } ? buttons.Take(2).Select(b => new { label = b.Label, url = b.Url }).ToArray() : null,
+            // Üye listesinde "PieStrap" yerine oyunun adı yazar.
+            status_display_type = detailsInMemberList ? 2 : (int?)null,
         };
 
         return JsonSerializer.Serialize(new
@@ -83,6 +94,21 @@ public static class DiscordIpcCodec
             args = new { pid, activity },
             nonce = actualNonce,
         }, JsonOptions);
+    }
+
+    /// <summary>Discord isteği reddettiyse nedeni (İngilizce); kabul ettiyse null.</summary>
+    public static string? ReadRefusal(string json)
+    {
+        try
+        {
+            using var reply = JsonDocument.Parse(json);
+            if (reply.RootElement.ValueKind != JsonValueKind.Object ||
+                !reply.RootElement.TryGetProperty("evt", out var evt) || evt.ValueKind != JsonValueKind.String || evt.GetString() != "ERROR") return null;
+            return reply.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
+                   data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String && message.GetString() is { Length: > 0 } text
+                ? text : "?";
+        }
+        catch (JsonException) { return null; }
     }
 }
 
@@ -99,16 +125,19 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
     private string? _connectedClientId;
     private string? _lastActivityKey;
     private bool _hasActivePresence;
+    private string? _refusedKey;
+
+    /// <summary>Discord son kartı kabul etmediyse nedeni.</summary>
+    public string? Refusal { get; private set; }
+    /// <summary>Son gönderilen kart şu an profilde duruyor.</summary>
+    public bool IsShown => _hasActivePresence && Refusal is null;
 
     public string StatusText { get; private set; } = "Devre dışı.";
 
     public async Task<bool> UpdatePresenceAsync(
         string clientId,
-        string details,
-        string state,
-        DateTime? startedAtUtc,
-        CancellationToken ct = default,
-        string? largeText = null)
+        DiscordCard card,
+        CancellationToken ct = default)
     {
         if (Volatile.Read(ref _disposed) != 0) return false;
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _shutdownCts.Token);
@@ -120,10 +149,11 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
         }
 
         var normalizedId = clientId.Trim();
-        long? startUnix = startedAtUtc is DateTime dt
+        long? startUnix = card.StartedUtc is DateTime dt
             ? new DateTimeOffset(DateTime.SpecifyKind(dt, DateTimeKind.Utc)).ToUnixTimeSeconds()
             : null;
-        var activityKey = $"{normalizedId}|{details}|{state}|{startUnix}|{largeText}";
+        var activityKey = string.Join('\u001f', normalizedId, card.Details, card.State, startUnix, card.LargeText, card.ImageUrl, card.GameInMemberList,
+            string.Join('\u001f', (card.Buttons ?? []).Select(b => b.Label + b.Url)));
 
         try { await _gate.WaitAsync(ct); }
         catch (OperationCanceledException) when (_shutdownCts.IsCancellationRequested) { return false; }
@@ -137,17 +167,30 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
                 StatusText = "Bağlı (durum Discord'da gösteriliyor).";
                 return true;
             }
+            // Reddedilen kart değişene kadar yeniden gönderilmez.
+            if (_pipe is { IsConnected: true } && _refusedKey == activityKey) return false;
 
+            Refusal = null;
+            _refusedKey = null;
             if (!await EnsureConnectedLockedAsync(normalizedId, ct))
                 return false;
 
             var json = DiscordIpcCodec.BuildSetActivityJson(
                 Environment.ProcessId,
-                details,
-                state,
+                card.Details,
+                card.State,
                 startUnix,
-                largeText: largeText);
-            await SendAndDrainAsync(DiscordIpcCodec.OpFrame, json, ct);
+                largeText: card.LargeText,
+                imageUrl: card.ImageUrl,
+                buttons: card.Buttons,
+                detailsInMemberList: card.GameInMemberList);
+            if (DiscordIpcCodec.ReadRefusal(await SendAndDrainAsync(DiscordIpcCodec.OpFrame, json, ct)) is { } refusal)
+            {
+                AppLog.Write($"Discord durumu kabul etmedi: {refusal}");
+                Refusal = refusal;
+                _refusedKey = activityKey;
+                return false;
+            }
 
             _lastActivityKey = activityKey;
             _hasActivePresence = true;
@@ -209,7 +252,7 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
         }
     }
 
-    public async Task ClearPresenceAsync(CancellationToken ct = default)
+    public async Task ClearPresenceAsync(string? status = null, CancellationToken ct = default)
     {
         if (Volatile.Read(ref _disposed) != 0) return;
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _shutdownCts.Token);
@@ -233,6 +276,9 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
 
             _hasActivePresence = false;
             _lastActivityKey = null;
+            Refusal = null;
+            _refusedKey = null;
+            if (status is not null) StatusText = status;
         }
         finally
         {
@@ -304,7 +350,8 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
         return false;
     }
 
-    private async Task SendAndDrainAsync(int opcode, string json, CancellationToken ct)
+    /// <summary>Çerçeveyi gönderir ve Discord'un cevabını döndürür.</summary>
+    private async Task<string> SendAndDrainAsync(int opcode, string json, CancellationToken ct)
     {
         if (_pipe is null || !_pipe.IsConnected)
             throw new IOException("Discord IPC borusu bağlı değil.");
@@ -316,22 +363,24 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
         using var readTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         readTimeout.CancelAfter(TimeSpan.FromSeconds(2));
 
-        var header = new byte[8];
-        if (!await ReadExactAsync(_pipe, header, readTimeout.Token))
-            throw new IOException("Discord IPC yanıtı alınamadı.");
-
-        if (!DiscordIpcCodec.TryDecodeHeader(header, out var replyOp, out var replyLen))
-            throw new InvalidDataException("Geçersiz Discord IPC çerçeve başlığı.");
-
-        var body = new byte[replyLen];
-        if (replyLen > 0 && !await ReadExactAsync(_pipe, body, readTimeout.Token))
-            throw new IOException("Discord IPC yanıt gövdesi eksik.");
-
-        if (replyOp == DiscordIpcCodec.OpClose)
-            throw new IOException("Discord bağlantıyı kapattı (Application ID geçersiz olabilir).");
-
-        if (replyOp == DiscordIpcCodec.OpPing)
+        while (true)
         {
+            var header = new byte[8];
+            if (!await ReadExactAsync(_pipe, header, readTimeout.Token))
+                throw new IOException("Discord IPC yanıtı alınamadı.");
+
+            if (!DiscordIpcCodec.TryDecodeHeader(header, out var replyOp, out var replyLen))
+                throw new InvalidDataException("Geçersiz Discord IPC çerçeve başlığı.");
+
+            var body = new byte[replyLen];
+            if (replyLen > 0 && !await ReadExactAsync(_pipe, body, readTimeout.Token))
+                throw new IOException("Discord IPC yanıt gövdesi eksik.");
+
+            if (replyOp == DiscordIpcCodec.OpClose)
+                throw new IOException("Discord bağlantıyı kapattı (Application ID geçersiz olabilir).");
+            if (replyOp != DiscordIpcCodec.OpPing) return Encoding.UTF8.GetString(body);
+
+            // Araya giren ping cevaplanır, asıl cevap beklenmeye devam eder.
             var pong = DiscordIpcCodec.EncodeFrame(DiscordIpcCodec.OpPong, Encoding.UTF8.GetString(body));
             await _pipe.WriteAsync(pong, readTimeout.Token);
             await _pipe.FlushAsync(readTimeout.Token);
@@ -355,6 +404,8 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
         _hasActivePresence = false;
         _lastActivityKey = null;
         _connectedClientId = null;
+        Refusal = null;
+        _refusedKey = null;
         try { _pipe?.Dispose(); } catch (Exception ex) { AppLog.Write("Discord RPC pipe kapatılamadı.", ex); }
         _pipe = null;
     }

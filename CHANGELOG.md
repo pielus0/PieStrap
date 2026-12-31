@@ -2,6 +2,24 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.6] - 2027-01-01
+
+### Added
+
+- Discord status can show the game's own picture, a button that opens the game's page and, if you turn it on, a button to PieStrap.
+- Write the two lines of your Discord status yourself, with pieces such as the game, region, FPS and ping.
+- Hide single games from Discord in their Game settings, or show nothing while Roblox is closed.
+- Round the corners of the PieStrap window as much as you like, and switch its buttons to colored dots on the left. Turn it on under Window on the Appearance page.
+
+### Changed
+
+- The Discord page has a new look. Its card shows what is on your profile while you play.
+- Discord's member list shows the game's name instead of "PieStrap".
+
+### Fixed
+
+- The Discord page said "Connected" even when Discord refused the status. It now shows the reason.
+
 ## [0.9.5] - 2026-12-31
 
 ### Added

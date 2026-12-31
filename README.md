@@ -27,6 +27,7 @@
 - Pick one of ten designs. Six have moving backgrounds, such as crows under a red moon or a pagoda in falling blossoms.
 - Use your own picture, GIF or video as the background. It pauses while you play, so it doesn't cost you FPS.
 - Press Customize to change a design's colors, corners, font, spacing, menu, logo and launch button, and see each change right away. You can also edit its file by hand.
+- Round the window's corners and choose where its buttons go.
 - Share a design as a single file, or drag one onto PieStrap to preview and add it.
 - Try the designs in the setup before you install anything.
 
@@ -94,7 +95,8 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 - A crosshair and screen colors that work on top of the game, with their own settings for each game.
 - Sky, cursor, death sound, font and content pack mods, with ready-made ones to pick from. Roblox's rules don't allow changing game files, so these are off by default and put your account at risk.
 - Recent games, favorites and desktop shortcuts.
-- Discord Rich Presence, break reminders and a tray menu.
+- Discord status with the game's picture, your own text and games you can hide.
+- Break reminders and a tray menu.
 - Search for any setting with Ctrl+F.
 - English and Turkish interfaces.
 
@@ -142,6 +144,7 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 
 - At startup, and every few hours while open, it asks GitHub whether a newer version exists.
 - PieStrap asks once whether it may count you as a user. If you say no, you can still join later in Settings. If you agree, it sends an "opened" signal at most once a day to a small Cloudflare server, which only keeps daily and monthly totals. **No user information is collected:** your username, accounts and games are not sent, and your IP address is not saved. The server code is in [`server/usage-count`](server/usage-count).
+- Discord status is off by default. When on, PieStrap passes only what you chose to show to the Discord app on your PC. If the game's picture is on, Discord loads it from Roblox's public address.
 - Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. To open the app with that account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to Roblox. The ticket is not saved.
 - If you save accounts, PieStrap reads the username from the Roblox app's local settings file to show which account the launch button opens. PieStrap doesn't send it anywhere for this.
 - Game names and icons are requested from Roblox using the public place ID. If you save accounts, their usernames are sent to Roblox to get the avatar pictures. You can turn both off in Settings. The address of the picture server is looked up through Google or Cloudflare DNS (DNS-over-HTTPS), so one of them sees that lookup.

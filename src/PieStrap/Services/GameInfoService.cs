@@ -237,6 +237,26 @@ public sealed class GameInfoService
             });
     }
 
+    private static readonly ConcurrentDictionary<string, (string? Url, DateTimeOffset Until)> IconUrls = new(StringComparer.Ordinal);
+
+    /// <summary>Oyun simgesinin herkese açık adresi; Discord resmi bu adresten kendisi alır. Bulunamazsa beş dakika sonra yeniden sorulur.</summary>
+    public async Task<string?> GetIconUrlAsync(string placeId, CancellationToken ct = default)
+    {
+        if (!IsValidPlaceId(placeId)) return null;
+        if (IconUrls.TryGetValue(placeId, out var known) && known.Until > DateTimeOffset.UtcNow) return known.Url;
+        string? url = null;
+        try
+        {
+            var reply = await GetJsonAsync(
+                $"https://thumbnails.roblox.com/v1/places/gameicons?placeIds={placeId}&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false", ct);
+            url = (string?)(reply?["data"] as JsonArray)?.FirstOrDefault()?["imageUrl"];
+            if (url is not null && !IsTrustedImageUrl(url)) url = null;
+        }
+        catch (Exception ex) when (IsNetworkOrParse(ex)) { AppLog.Write($"Oyun simgesinin adresi alınamadı (place {placeId})", ex); }
+        IconUrls[placeId] = (url, DateTimeOffset.UtcNow + (url is null ? TimeSpan.FromMinutes(5) : TimeSpan.FromHours(6)));
+        return url;
+    }
+
     private static bool IsValidPlaceId(string id) =>
         id.Length is > 0 and <= 20 && id.All(char.IsAsciiDigit);
 

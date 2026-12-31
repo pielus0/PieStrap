@@ -38,6 +38,43 @@ public partial class MainWindow
         ShowThemeProblems();
     }
 
+    private WindowFrame? _frame;
+
+    /// <summary>Pencere görünmeden çağrılır; _loading açıktır.</summary>
+    private void InitWindowFrame()
+    {
+        WindowFrameCheck.IsChecked = _settings.OwnWindowFrame;
+        WindowRadiusSlider.Value = Math.Clamp(_settings.WindowRadius, 0, WindowFrame.MaxRadius);
+        WindowButtonsBox.SelectedValue = _settings.WindowButtons == "windows" ? "windows" : "dots";
+        _frame = new WindowFrame(this, WindowRoot, WindowStrip, WindowShade);
+        ShowWindowFrame();
+    }
+
+    private void ShowWindowFrame()
+    {
+        WindowFrameOptions.IsEnabled = _settings.OwnWindowFrame;
+        WindowFrameOptions.Opacity = _settings.OwnWindowFrame ? 1 : 0.5;
+        WindowRadiusText.Text = _settings.WindowRadius.ToString(UiLocalization.Culture);
+        _frame?.Set(_settings.OwnWindowFrame, _settings.WindowRadius, _settings.WindowButtons != "windows");
+    }
+
+    private void WindowFrame_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.OwnWindowFrame = WindowFrameCheck.IsChecked == true;
+        _settings.WindowButtons = WindowButtonsBox.SelectedValue as string ?? "dots";
+        ShowWindowFrame();
+        QueueSettingsSave();
+    }
+
+    private void WindowRadius_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading) return;
+        _settings.WindowRadius = (int)Math.Round(e.NewValue);
+        ShowWindowFrame();
+        QueueSettingsSave();
+    }
+
     private LaunchFace? _launchFace;
     private bool _robloxInstalled;
 
@@ -198,6 +235,7 @@ public partial class MainWindow
         var before = App.Design;
         App.ApplyAppearance(_settings);
         TitleBar.RefreshAll();
+        _frame?.RefreshColors();
         var now = App.Design;
         if (_navButtons.Count == 0 || (before.MenuPosition, before.MenuLabels, before.MenuFloating) !=
             (now.MenuPosition, now.MenuLabels, now.MenuFloating)) BuildMenu();

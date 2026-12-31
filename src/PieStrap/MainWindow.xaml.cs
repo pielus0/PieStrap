@@ -48,6 +48,7 @@ public partial class MainWindow : Window
         _windowsNotifications.UpdateTrayState(false, null, TimeSpan.Zero,
             TimeSpan.FromSeconds(Math.Max(0, _settings.TotalTrackedSeconds)), _settings.FastFlags?.Count ?? 0);
         TitleBar.Attach(this);
+        InitWindowFrame();
         InitNavigation();
         InitSharing();
         StatusBar.Visibility = Visibility.Collapsed;
@@ -96,13 +97,7 @@ public partial class MainWindow : Window
         SpotifyOverlayControlsCheck.IsChecked = _settings.SpotifyOverlayControls;
         SpotifyOverlayControlsCheck.IsEnabled = _settings.ShowSpotifyOverlay;
         EnableNotificationsCheck.IsChecked = _settings.EnableNotifications;
-        EnableDiscordRpcCheck.IsChecked = _settings.EnableDiscordRpc;
-        DiscordShowGameNameCheck.IsChecked = _settings.DiscordShowGameName;
-        DiscordShowElapsedCheck.IsChecked = _settings.DiscordShowElapsed;
-        DiscordShowServerRegionCheck.IsChecked = _settings.DiscordShowServerRegion;
-        DiscordShowSpotifyCheck.IsChecked = _settings.DiscordShowSpotify;
-        DiscordShowProfileCheck.IsChecked = _settings.DiscordShowProfile;
-        DiscordShowPerfCheck.IsChecked = _settings.DiscordShowPerf;
+        InitDiscord();
         _settings.SavedAccountNames ??= new();
         _settings.FavoritePlaceIds ??= new();
         _settings.GameFastFlagProfiles ??= new();
@@ -352,7 +347,6 @@ public partial class MainWindow : Window
         RefreshFlagTexts();
         RefreshProfileDiff();
         ShowAppUpdate();
-        DiscordRpcStatusText.Text = UiLocalization.Translate(_discordRpc.StatusText);
         ServerInfoText.Text = string.Empty; // eski dilde kalmasın; düğmeyle yeniden okunur
         RefreshModPacksList();
         SaveSettingsNow();

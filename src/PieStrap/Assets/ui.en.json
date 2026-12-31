@@ -69,10 +69,6 @@
     "tr": "Ayrıntılı modellerin uzakta hangi kalitede görüneceğini belirler (dört LOD mesafesi, varsayılanın yüzdesi olarak ölçeklenir).",
     "en": "Sets the quality of detailed models at a distance (four LOD distances, scaled as a percentage of the default)."
   },
-  "UiText_5D7CEEE51BFC": {
-    "tr": "Bağlantı durumu",
-    "en": "Connection status"
-  },
   "UiText_E4837DAA1DE3": {
     "tr": "Bağlantı yönlendirme",
     "en": "Protocol routing"
@@ -149,10 +145,6 @@
     "tr": "Discord Rich Presence",
     "en": "Discord Rich Presence"
   },
-  "UiText_9E1ADCA439C6": {
-    "tr": "Discord'da PieStrap ve oyun etkinliğini göster",
-    "en": "Show PieStrap and game activity on Discord"
-  },
   "UiText_382045325AA6": {
     "tr": "Doku kalitesini geçersiz kıl",
     "en": "Override texture quality"
@@ -209,10 +201,6 @@
     "tr": "Etkin",
     "en": "Enabled"
   },
-  "UiText_4D82243B243B": {
-    "tr": "Etkinleştirildiğinde Roblox oynarken oyun durumunu, Roblox kapalıyken PieStrap etkinliğini yerel Discord istemcinde gösterir. Roblox istemcisine veya hesap verilerine dokunmaz.",
-    "en": "When enabled, it shows your game while Roblox is running and PieStrap activity while Roblox is closed in the Discord desktop app. It does not modify Roblox or access account data."
-  },
   "UiText_028DE728F702": {
     "tr": "Etkinlik",
     "en": "Activity"
@@ -245,10 +233,6 @@
     "tr": "FSTRAP",
     "en": "FSTRAP"
   },
-  "UiText_BEA238659DC8": {
-    "tr": "PieStrap Discord uygulaması hazır. Kimlik uygulamanın içinde tanımlı; ayrıca ID girmen gerekmez.",
-    "en": "PieStrap's Discord app is ready. Its Application ID is built in; you don't need to enter one."
-  },
   "UiText_5CD2DADDE8AB": {
     "tr": "PieStrap klasörünü aç",
     "en": "Open PieStrap folder"
@@ -278,10 +262,7 @@
     "tr": "Gece mavisi",
     "en": "Midnight Blue"
   },
-  "UiText_407F2891E4B9": {
-    "tr": "Geçen oturum süresini göster",
-    "en": "Show elapsed session time"
-  },
+  "Discord_ShowElapsed": {"tr": "Ne kadardır oynadığını göster", "en": "Show how long you've been playing"},
   "UiText_0F1322006DC9": {
     "tr": "Genel",
     "en": "General"
@@ -470,10 +451,7 @@
     "tr": "Oynamaya devam et",
     "en": "Continue playing"
   },
-  "UiText_4B79E3AA4D04": {
-    "tr": "Oyun adını Discord'da göster (kapalıysa yalnızca 'Roblox' görünür)",
-    "en": "Show the game name on Discord (otherwise only 'Roblox' is shown)"
-  },
+  "Discord_ShowGame": {"tr": "Oyunun adı", "en": "Game name"},
   "FetchInfo_Check": {
     "tr": "Oyun adlarını, simgelerini ve hesap avatarlarını göster (Roblox'un herkese açık API'lerine istek gönderir)",
     "en": "Show game names, icons and account avatars (sends requests to Roblox's public APIs)"
@@ -773,10 +751,6 @@
   "UiText_B046A7E3847B": {
     "tr": "Oturum geçmişi sıfırlandı.",
     "en": "Session history was reset."
-  },
-  "UiText_B9687A524ECB": {
-    "tr": "PieStrap Discord Application ID geçersiz.",
-    "en": "The PieStrap Discord Application ID is invalid."
   },
   "UiText_DCA8B42ED328": {
     "tr": "Discord istemcisine bağlanılıyor...",
@@ -1611,18 +1585,6 @@
     "tr": "Roblox kuruluyor",
     "en": "Installing Roblox"
   },
-  "Discord_DownloadProgress": {
-    "tr": "İndiriliyor · {0}%",
-    "en": "Downloading · {0}%"
-  },
-  "Discord_InstallProgress": {
-    "tr": "Kurulum · {0}%",
-    "en": "Installing · {0}%"
-  },
-  "Discord_InstalledFastFlags": {
-    "tr": "Roblox kurulu · {0} FastFlag etkin",
-    "en": "Roblox installed · {0} active FastFlags"
-  },
   "Discord_FastFlagsDisabled": {
     "tr": "Roblox kurulu · FastFlag uygulama kapalı",
     "en": "Roblox installed · FastFlags disabled"
@@ -1711,10 +1673,7 @@
     "tr": "Seçili uygulamada çalan şarkıyı ekranda şeffaf göster",
     "en": "Show the selected app's current song in a transparent overlay"
   },
-  "UiText_F199B598D883": {
-    "tr": "Seçili müzik uygulamasını Discord durumunda göster",
-    "en": "Show the selected music app in Discord status"
-  },
+  "Discord_ShowMusic": {"tr": "Çalan müzik", "en": "Music that is playing"},
   "UiText_19595E6670DC": {
     "tr": "Müzik göstergesinde fareyle kontrol tuşlarını göster",
     "en": "Show playback controls on the music overlay"
@@ -1735,18 +1694,9 @@
     "tr": "RAM bilgisi alınamadı",
     "en": "RAM information unavailable"
   },
-  "UiText_5ECF1FD3B56F": {
-    "tr": "Alt satırda tahmini sunucu bölgesini göster",
-    "en": "Show the estimated server region on the second line"
-  },
-  "UiText_B26635018217": {
-    "tr": "Alt satırda aktif FastFlag profilini göster",
-    "en": "Show the active FastFlag profile on the second line"
-  },
-  "UiText_9A5302AC40D7": {
-    "tr": "Alt satırda anlık FPS ve ping özetini göster",
-    "en": "Show the current FPS and ping summary on the second line"
-  },
+  "Discord_ShowRegion": {"tr": "Sunucu bölgesi", "en": "Server region"},
+  "Discord_ShowProfile": {"tr": "FastFlag profili", "en": "FastFlag profile"},
+  "Discord_ShowPerf": {"tr": "FPS ve ping", "en": "FPS and ping"},
   "UiText_F5C580B5052E": {
     "tr": "PieStrap'i aç",
     "en": "Open PieStrap"
@@ -1807,30 +1757,6 @@
     "tr": "Hesap bulunamadı. Bu PieStrap penceresinde Roblox'a giriş yap; normal tarayıcıdaki oturum aktarılmaz. Sonra tekrar dene.",
     "en": "No account found. Sign in to Roblox in this PieStrap window; your regular browser session isn't shared. Then try again."
   },
-  "Discord_PreviewTitle": {
-    "tr": "DISCORD DURUM ÖNİZLEMESİ · ROBLOX AÇIKKEN",
-    "en": "DISCORD ACTIVITY PREVIEW · ROBLOX RUNNING"
-  },
-  "Discord_PreviewHint": {
-    "tr": "Örnek görünüm. Oyun adı ve canlı bilgiler Roblox oynarken güncellenir.",
-    "en": "Example preview. Game name and live details update while you play Roblox."
-  },
-  "Örnek Roblox oyunu": {
-    "tr": "Örnek Roblox oyunu",
-    "en": "Example Roblox game"
-  },
-  "Sunucu bölgesi": {
-    "tr": "Sunucu bölgesi",
-    "en": "Server region"
-  },
-  "Müzik parçası (çalarken)": {
-    "tr": "Müzik parçası (çalarken)",
-    "en": "Music track (when playing)"
-  },
-  "Aktif FastFlag profili": {
-    "tr": "Aktif FastFlag profili",
-    "en": "Active FastFlag profile"
-  },
   "FPS ve ping": {
     "tr": "FPS ve ping",
     "en": "FPS and ping"
@@ -1838,14 +1764,6 @@
   "Roblox oynanıyor": {
     "tr": "Roblox oynanıyor",
     "en": "Playing Roblox"
-  },
-  "Oyun oturumu etkin": {
-    "tr": "Oyun oturumu etkin",
-    "en": "Game session is active"
-  },
-  "00:42 geçti": {
-    "tr": "00:42 geçti",
-    "en": "00:42 elapsed"
   },
   "RobloxStudio_Open": {
     "tr": "Roblox Studio'yu aç",
@@ -2704,5 +2622,58 @@
   "Acc_UseSite": {"tr": "Roblox doğrudan {0} hesabıyla açılamadı. Açılan pencerede bir oyunun sayfasından Oyna'ya bas.", "en": "Roblox could not be opened directly as {0}. In the window that opened, press Play on a game's page."},
   "Acc_Selected": {"tr": "Seçili hesap", "en": "Selected account"},
   "Acc_RemoveAsk": {"tr": "{0} kaldırılsın mı? Bu bilgisayardaki oturumu da silinir.", "en": "Remove {0}? Its session on this computer will be deleted too."},
-  "FetchInfo_Hint": {"tr": "Roblox'a yalnızca oyunun place numarası ve avatar resimleri için kaydettiğin kullanıcı adları gönderilir; şifre veya çerez gönderilmez. Resim sunucusunun adresi Google veya Cloudflare DNS-over-HTTPS ile bulunur, sonuçlar bu bilgisayarda saklanır.", "en": "Only the game's place ID and, for avatar pictures, the usernames you saved are sent to Roblox. No password or cookie is sent. The image server's address is resolved through Google or Cloudflare DNS-over-HTTPS, and results are stored on this device."}
+  "FetchInfo_Hint": {"tr": "Roblox'a yalnızca oyunun place numarası ve avatar resimleri için kaydettiğin kullanıcı adları gönderilir; şifre veya çerez gönderilmez. Resim sunucusunun adresi Google veya Cloudflare DNS-over-HTTPS ile bulunur, sonuçlar bu bilgisayarda saklanır.", "en": "Only the game's place ID and, for avatar pictures, the usernames you saved are sent to Roblox. No password or cookie is sent. The image server's address is resolved through Google or Cloudflare DNS-over-HTTPS, and results are stored on this device."},
+  "Discord_PageHint": {"tr": "Arkadaşların profilinde hangi oyunda olduğunu görsün. Yalnızca bu bilgisayarda açık olan Discord uygulamasıyla çalışır.", "en": "Let your friends see which game you're in on your profile. It works with the Discord app open on this PC."},
+  "Discord_Enable": {"tr": "Discord'da göster", "en": "Show on Discord"},
+  "Discord_EnableHint": {"tr": "Roblox'a ve hesap bilgilerine dokunmaz. Discord, Roblox'u kendisi de algılayıp ayrıca gösterebilir.", "en": "It doesn't touch Roblox or your account. Discord may also detect Roblox by itself and show it separately."},
+  "Discord_PreviewLive": {"tr": "Şu an profilinde görünen", "en": "On your profile right now"},
+  "Discord_PreviewSample": {"tr": "Örnek: bir oyundayken böyle görünür", "en": "Example: how it looks while you're in a game"},
+  "Discord_PreviewHidden": {"tr": "Bu oyunu gizledin, profilinde görünmüyor", "en": "You hid this game, so it isn't on your profile"},
+  "Discord_Elapsed": {"tr": "{0} geçti", "en": "{0} elapsed"},
+  "Discord_Hover": {"tr": "Resmin üstüne gelince: {0}", "en": "When you point at the picture: {0}"},
+  "Discord_Refused": {"tr": "Discord bu kartı kabul etmedi: {0}", "en": "Discord didn't accept this card: {0}"},
+  "Discord_TextTitle": {"tr": "Neler yazsın?", "en": "What should it say?"},
+  "Discord_MusicHint": {"tr": "Müzik çalarken ikinci satırda şarkı yazar; FPS, ping ve profil resmin üstüne gelince görünür.", "en": "While music plays, the second line shows the song. FPS, ping and profile move to the text shown when you point at the picture."},
+  "Discord_Custom": {"tr": "Satırları kendim yazayım", "en": "Write the lines myself"},
+  "Discord_CustomHint": {"tr": "Yukarıdaki kartta nasıl duracağını hemen görürsün.", "en": "The card above shows the result right away."},
+  "Discord_Line1": {"tr": "Birinci satır", "en": "First line"},
+  "Discord_Line2": {"tr": "İkinci satır", "en": "Second line"},
+  "Discord_SampleLine1": {"tr": "{oyun}", "en": "{game}"},
+  "Discord_SampleLine2": {"tr": "{fps} · {ping}", "en": "{fps} · {ping}"},
+  "Discord_TokensHint": {"tr": "Bir parçaya basınca satıra eklenir. Bölümleri · ya da | ile ayır; bilgisi olmayan bölüm yazılmaz.", "en": "Press a piece to add it to the line. Separate parts with · or |. A part without information is left out."},
+  "Discord_LookTitle": {"tr": "Resim ve butonlar", "en": "Picture and buttons"},
+  "Discord_Icon": {"tr": "Oyunun kendi resmini göster", "en": "Show the game's own picture"},
+  "Discord_GameButton": {"tr": "\"Game page\" butonu: oyunun Roblox sayfasını açar", "en": "\"Game page\" button: opens the game's Roblox page"},
+  "Discord_ButtonHint": {"tr": "Butonlara profiline bakan herkes basabilir.", "en": "Anyone who views your profile can press the buttons."},
+  "Discord_DownloadButton": {"tr": "\"Get PieStrap\" butonu: PieStrap'in sayfasını açar", "en": "\"Get PieStrap\" button: opens PieStrap's page"},
+  "Discord_PrivacyTitle": {"tr": "Gizlilik", "en": "Privacy"},
+  "Discord_HideIdle": {"tr": "Roblox kapalıyken hiçbir şey gösterme", "en": "Show nothing while Roblox is closed"},
+  "Discord_HideGameHint": {"tr": "Tek bir oyunu gizlemek için o oyunun ayarlarını aç ve \"Discord'da göster\" seçeneğini kapat.", "en": "To hide a single game, open its Game settings and turn off \"Show on Discord\"."},
+  "Discord_HiddenTitle": {"tr": "Gizlediğin oyunlar", "en": "Games you hid"},
+  "Discord_Unhide": {"tr": "Göster", "en": "Show"},
+  "Discord_SampleGame": {"tr": "Örnek Yarış", "en": "Example Racing"},
+  "Discord_SampleTrack": {"tr": "Örnek Şarkı - Sanatçı", "en": "Example Song - Artist"},
+  "Discord_NeedsActivity": {"tr": "Oyun adı için oyun etkinliği takibi açık olmalı (İstatistikler sayfası).", "en": "The game name needs game activity tracking (Stats page)."},
+  "Discord_NeedsInfo": {"tr": "Oyunun resmi için oyun adlarını ve simgelerini gösterme ayarı açık olmalı (Ayarlar sayfası).", "en": "The game's picture needs game names and icons to be on (Settings page)."},
+  "Discord_NeedsLocation": {"tr": "Sunucu bölgesi için sunucu konumu araması açık olmalı (Sunucular sayfası).", "en": "The server region needs server location lookup (Servers page)."},
+  "Discord_NeedsOverlay": {"tr": "FPS ve ping için oyun içi gösterge açık olmalı (Gösterge sayfası).", "en": "FPS and ping need the in-game overlay (Overlay page)."},
+  "Status_DiscordIdleHidden": {"tr": "Roblox kapalı, Discord'da bir şey görünmüyor.", "en": "Roblox is closed, so nothing is shown on Discord."},
+  "Status_DiscordGameHidden": {"tr": "Bu oyun Discord'da gizli.", "en": "This game is hidden on Discord."},
+  "Game_Discord": {"tr": "Discord'da göster", "en": "Show on Discord"},
+  "Game_DiscordHint": {"tr": "Kapatırsan bu oyundayken Discord'da hiçbir şey görünmez.", "en": "If you turn it off, Discord shows nothing while you're in this game."},
+  "Game_DiscordGeneralOff": {"tr": "Discord durumu şu an kapalı. Discord sayfasından açabilirsin.", "en": "Discord status is off. You can turn it on from the Discord page."},
+  "Game_DiscordOff": {"tr": "Discord'da gizli", "en": "Hidden on Discord"},
+  "Discord_TokenRegion": {"tr": "bölge", "en": "region"},
+  "Discord_TokenMusic": {"tr": "müzik", "en": "music"},
+  "Window_Title": {"tr": "Pencere", "en": "Window"},
+  "Window_Own": {"tr": "Pencerenin köşelerini ve düğmelerini özelleştir", "en": "Customize the window's corners and buttons"},
+  "Window_OwnHint": {"tr": "Kapalıyken Windows'un kendi çerçevesi görünür. Pencereyi büyütünce köşeler düzleşir.", "en": "When off, Windows draws its own frame. Corners go square while the window is maximized."},
+  "Window_Corners": {"tr": "Köşeler", "en": "Corners"},
+  "Window_Buttons": {"tr": "Düğmeler", "en": "Buttons"},
+  "Window_ButtonsDots": {"tr": "Solda renkli noktalar", "en": "Colored dots on the left"},
+  "Window_ButtonsWindows": {"tr": "Sağda, Windows gibi", "en": "On the right, like Windows"},
+  "Window_Close": {"tr": "Kapat", "en": "Close"},
+  "Window_Minimize": {"tr": "Küçült", "en": "Minimize"},
+  "Window_Maximize": {"tr": "Büyüt", "en": "Maximize"},
+  "Window_Restore": {"tr": "Önceki boyuta dön", "en": "Restore"}
 }

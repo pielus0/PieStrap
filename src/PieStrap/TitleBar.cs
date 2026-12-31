@@ -65,6 +65,6 @@ internal static class TitleBar
             Set(hwnd, attribute, c.R | (c.G << 8) | (c.B << 16));
     }
 
-    private static void Set(IntPtr hwnd, int attribute, int value) =>
+    internal static void Set(IntPtr hwnd, int attribute, int value) =>
         _ = DwmSetWindowAttribute(hwnd, attribute, ref value, sizeof(int));
 }

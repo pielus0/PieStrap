@@ -6,7 +6,7 @@ using W = System.Windows.Controls;
 
 namespace PieStrap;
 
-/// <summary>Oyun penceresinin üstündeki "Bu oyunun ayarları" kartı: profil, hesap, nişangâh, ekran rengi ve Anti-AFK.</summary>
+/// <summary>Oyun penceresinin üstündeki "Bu oyunun ayarları" kartı: profil, hesap, nişangâh, ekran rengi, Anti-AFK ve Discord.</summary>
 public partial class MainWindow
 {
     internal static void AssignGameAccount(AppSettings settings, string placeId, string? name)
@@ -30,6 +30,7 @@ public partial class MainWindow
         if (settings.SaveAccountNames && RobloxAccount.ForGame(settings.GameAccounts, placeId, settings.SavedAccountNames, null) is { } account) parts.Add(account);
         if (GamePlaces.Find(settings.GameLooks, placeId) is not null) parts.Add(UiLocalization.TranslateKey("Game_OwnLook"));
         if (settings.AntiAfkEnabled && AntiAfkOffFor(settings, placeId)) parts.Add(UiLocalization.TranslateKey("Game_AfkOff"));
+        if (settings.EnableDiscordRpc && DiscordStatus.IsHidden(settings, placeId)) parts.Add(UiLocalization.TranslateKey("Game_DiscordOff"));
         return string.Join("  •  ", parts);
     }
 
@@ -89,6 +90,14 @@ public partial class MainWindow
             ShowAntiAfkStatus();
         };
         rows.Children.Add(GameRow("Game_Afk", _settings.AntiAfkEnabled ? "Game_AfkHint" : "Game_AfkGeneralOff", afk));
+
+        var discord = new W.CheckBox { IsChecked = !DiscordStatus.IsHidden(_settings, placeId), IsEnabled = _settings.EnableDiscordRpc, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
+        discord.Click += async (_, _) =>
+        {
+            DiscordStatus.SetHidden(_settings, placeId, discord.IsChecked != true);
+            await SaveDiscordAsync();
+        };
+        rows.Children.Add(GameRow("Game_Discord", _settings.EnableDiscordRpc ? "Game_DiscordHint" : "Game_DiscordGeneralOff", discord));
 
         panel.Children.Add(ProfileFpsPanel.Card(rows, false));
         return panel;
