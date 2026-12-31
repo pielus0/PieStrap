@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe"><b>Download PieStrap</b></a> ·
+  <a href="https://piestrap.pages.dev">Website</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="ui-history/README.md">Interface history</a>
 </p>
