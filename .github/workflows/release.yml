@@ -1,0 +1,71 @@
+name: release
+
+# Pushing a tag such as v0.9.8 builds that commit here and prepares a draft release, which is then published by hand.
+# Started by hand it only builds, to check that a release would work.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content src/PieStrap/PieStrap.csproj
+          $version = ($project.Project.PropertyGroup | Where-Object Version | Select-Object -First 1).Version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME but the project says $version." }
+
+      - name: Test
+        run: dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj -c Release
+
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Collect the files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item dist/PieStrap-Setup.exe, dist/SHA256SUMS.txt, publish/PieStrap.exe release
+          foreach ($line in Get-Content release/SHA256SUMS.txt) {
+            $hash, $name = $line -split '\s+', 2
+            if ((Get-FileHash "release/$name").Hash -ne $hash) { throw "$name does not match SHA256SUMS.txt." }
+          }
+
+      - uses: actions/attest-build-provenance@v2
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: release/*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+      - name: Prepare the draft
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          tr -d '\r' < CHANGELOG.md | awk -v start="## [$version]" 'index($0, start) == 1 {on=1; next} /^## \[/ {on=0} on' | sed 's/^### /## /' > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no notes for $version."; exit 1; }
+          gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --title "PieStrap $version" --notes-file notes.md
