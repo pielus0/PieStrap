@@ -2,8 +2,15 @@ namespace PieStrap.Services;
 
 public static class AppPaths
 {
+    /// <summary>Otomatik testler kullanıcının ayarlarına ve kliplerine dokunmasın diye ayrı bir klasör verir.</summary>
+    private static readonly string? TestData = Environment.GetEnvironmentVariable("PIESTRAP_TEST_DATA") is { Length: > 0 } folder ? folder : null;
+
+    public static bool Testing => TestData is not null;
+
     public static string LocalAppData { get; } =
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        TestData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+    public static string Videos { get; } = TestData is null ? Environment.GetFolderPath(Environment.SpecialFolder.MyVideos) : Path.Combine(TestData, "Videos");
 
     /// <summary>PieStrap'in ayar ve günlük dosyaları; eski FStrap verileri ilk açılışta taşınır.</summary>
     public static string BaseDir { get; } = ResolveBaseDir();

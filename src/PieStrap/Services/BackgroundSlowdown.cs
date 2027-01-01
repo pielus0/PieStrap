@@ -32,13 +32,20 @@ internal sealed class BackgroundSlowdown : IDisposable
 
     private readonly Dictionary<int, Client> _clients = new();
 
-    public bool Active => _clients.Values.Any(c => c.Slowdown is not null);
-    public bool Refused => _clients.Values.Any(c => c.Refused);
-    /// <summary>Yavaşlatılan Roblox'un ölçülen FPS'i; henüz ölçülmediyse null.</summary>
-    public double? Fps => _clients.Values.FirstOrDefault(c => c.Slowdown is not null)?.Fps;
-    /// <summary>Kareleri saymaya değer bir istemci arkada bekliyor.</summary>
-    public int? AwayProcess(DateTime now) =>
-        _clients.Where(c => c.Value.AwaySince is { } since && now - since >= AwayBefore && !c.Value.Refused).Select(c => (int?)c.Key).FirstOrDefault();
+    /// <param name="Fps">Yavaşlatılan Roblox'un ölçülen FPS'i; henüz ölçülmediyse null.</param>
+    /// <param name="Away">Karelerini saymaya değer, arkada bekleyen işlem.</param>
+    public sealed record Status(bool Active, bool Refused, double? Fps, int? Away);
+
+    private volatile Status _status = new(false, false, null, null);
+    /// <summary>Son güncellemenin özeti. İstemci listesi başka iş parçacığında değişirken arayüz yalnızca bunu okur.</summary>
+    public Status Now => _status;
+
+    private void Publish(DateTime now)
+    {
+        var slowed = _clients.Values.FirstOrDefault(c => c.Slowdown is not null);
+        _status = new(slowed is not null, _clients.Values.Any(c => c.Refused), slowed?.Fps,
+            _clients.Where(c => c.Value.AwaySince is { } since && now - since >= AwayBefore && !c.Value.Refused).Select(c => (int?)c.Key).FirstOrDefault());
+    }
 
     internal static bool ShouldSlow(double? usual, TimeSpan away, TimeSpan inGame) => usual is > 0 && away >= AwayBefore && inGame >= LoadingTime;
 
@@ -72,6 +79,7 @@ internal sealed class BackgroundSlowdown : IDisposable
             _clients[gone].Slowdown?.Dispose();
             _clients.Remove(gone);
         }
+        Publish(now);
     }
 
     private static void Follow(Client client, Process process, DateTime now, int front, int target, Func<DateTime, bool> inGame, long? frames)
@@ -141,6 +149,7 @@ internal sealed class BackgroundSlowdown : IDisposable
     public void ReleaseAll()
     {
         foreach (var client in _clients.Values) { Release(client); client.AwaySince = null; }
+        Publish(DateTime.UtcNow);
     }
 
     public void Dispose() => ReleaseAll();

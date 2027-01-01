@@ -20,6 +20,9 @@ PieStrap has no accounts, ads or analytics. Your settings, history, saved accoun
 | User count: one "opened" signal a day. Only daily and monthly totals are kept, with no name, ID or version. Your IP address is used in memory for a moment to slow down fake requests and isn't saved. You can leave in Settings. | PieStrap's counter, hosted on Cloudflare. [Its code](server/usage-count) |
 | Discord status: only what you chose to show. Other people can see it on your profile. | The Discord app on your computer, and Discord |
 | Server location: the address of the game server, not yours. | ipinfo.io. Flag pictures come from flagcdn.com. |
+| Connection test: checks whether Roblox answers from your network. | Roblox |
+| Roblox Studio: downloads the official installer when you ask for it. | Roblox |
+| PieStrap update: downloads the new version when you choose to install it. | GitHub |
 | Searching a game's servers, and seeing a server's country before you join. The second one uses your saved account's session to ask Roblox. | Roblox, and ipinfo.io for the country |
 | Ping: small packets toward the game server while you play. | The game server and the routers on the way |
 | Saved accounts: you sign in on Roblox's own page. PieStrap doesn't read your password. | Roblox |

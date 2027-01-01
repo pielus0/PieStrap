@@ -15,7 +15,7 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -66,6 +66,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          tr -d '\r' < CHANGELOG.md | awk -v start="## [$version]" 'index($0, start) == 1 {on=1; next} /^## \[/ {on=0} on' | sed 's/^### /## /' > notes.md
+          tr -d '\r' < CHANGELOG.md | awk -v start="## [$version]" 'index($0, start) == 1 {on=1; next} /^## \[/ {on=0} on' | sed -E 's/^### /## /; s#\]\(([A-Z_]+\.md)\)#](https://github.com/'"$GITHUB_REPOSITORY"'/blob/main/\1)#g' > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no notes for $version."; exit 1; }
           gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag --title "PieStrap $version" --notes-file notes.md
+
+      # Before anyone can download it: the result is in this run's summary. The draft waits either way.
+      - name: Scan the setup on VirusTotal
+        if: github.ref_type == 'tag'
+        continue-on-error: true
+        shell: bash
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          if [ -z "$VT_API_KEY" ]; then echo "::notice::VT_API_KEY is not set, so the setup was not scanned."; exit 0; fi
+          node .github/virustotal.mjs release/PieStrap-Setup.exe "${GITHUB_REF_NAME#v}" virustotal.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('virustotal.json','utf8')); for (const f of r.flagged) console.log('::warning::' + f.engine + ' flagged the setup: ' + f.result)"

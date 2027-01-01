@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-design="classic" data-menu="left" data-labels="true" data-floating="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PieStrap, a Roblox launcher for Windows</title>
+<meta name="description" content="A free, open source Windows launcher for Roblox. Pick its look, choose your servers and save your best moments.">
+<link rel="canonical" href="https://piestrap.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PieStrap">
+<meta property="og:title" content="PieStrap, a Roblox launcher for Windows">
+<meta property="og:description" content="Pick its look, choose your servers and save your best moments. Free and open source.">
+<meta property="og:url" content="https://piestrap.pages.dev/">
+<meta property="og:image" content="https://piestrap.pages.dev/img/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7565FF">
+<link rel="icon" href="img/logo-classic.png">
+<link rel="preload" href="fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#top"><img class="js-logo" src="img/logo-classic.png" alt="" width="36" height="36">PieStrap</a>
+  <nav>
+    <a href="#clips" data-t="navFeatures">Features</a>
+    <a href="#safe" data-t="navSafe">Is it safe?</a>
+    <a href="#faq" data-t="navFaq">Questions</a>
+    <a href="https://github.com/pielus0/PieStrap">GitHub</a>
+  </nav>
+  <button class="lang" type="button" id="lang">Türkçe</button>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="scene" aria-hidden="true">
+    <video id="scene" muted loop playsinline preload="auto"></video>
+    <div id="mark"></div>
+  </div>
+  <div class="hero-text">
+    <h1 data-t="h1">Open Roblox your way</h1>
+    <p class="lead" data-t="lead">PieStrap is a free Windows launcher. Pick its look, choose which servers you stay on and save your best moments.</p>
+    <div class="get">
+      <a class="btn big" href="https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe" data-t="download">Download for Windows</a>
+      <p class="small"><span data-t="version">Version</span> <span class="js-version">0.9.6</span><br><span data-t="needs">Windows 10 or 11, 64-bit</span></p>
+    </div>
+    <p class="count" id="count" hidden></p>
+  </div>
+  <div class="picker">
+    <p id="pickLabel" data-t="pick">Pick a design</p>
+    <div class="logos" role="radiogroup" aria-labelledby="pickLabel" id="picker"></div>
+  </div>
+</section>
+
+<section class="stage" aria-label="PieStrap">
+  <div class="win" id="win">
+    <div class="win-scene" aria-hidden="true"></div>
+    <div class="title"><img class="js-logo" src="img/logo-classic.png" alt="" width="16" height="16"><span>PieStrap</span><svg viewBox="0 0 46 10" width="78"><path d="M1 5h7M19.5 1.5h7v7h-7zM38 1.5l7 7M45 1.5l-7 7"/></svg></div>
+    <div class="body">
+      <div class="menu" id="menu">
+        <p class="menu-brand"><img class="js-logo" src="img/logo-classic.png" alt="" width="30" height="30">PieStrap</p>
+        <button type="button" data-page="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span data-t="mHome">Home</span></button>
+        <button type="button" data-page="servers" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span data-t="mServers">Servers</span></button>
+        <button type="button" data-page="stats" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg><span data-t="mStats">Stats</span></button>
+        <button type="button" data-page="look" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c2 0 2-1.5 1.300-2.600-.8-1.400.2-2.900 1.900-2.900H18c1.600 0 2.5-1.400 2.5-3C20.5 7 16.700 3.5 12 3.5z"/><circle cx="8" cy="11" r=".8"/><circle cx="11.5" cy="7.800" r=".8"/><circle cx="16" cy="9.5" r=".8"/></svg><span data-t="mLook">Appearance</span></button>
+      </div>
+      <div class="pages">
+        <div class="page" data-page="home">
+          <button class="launch" type="button" id="launch"><b data-t="launch">Launch Roblox</b><small data-t="launchSub">Opens with the account PlayerOne</small></button>
+          <h3 data-t="fav">Favorites</h3>
+          <div class="games">
+            <div class="game"><div class="art a1"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4l.5 4a2 2 0 0 1-3.5 1.300L16 15H8l-2 2.300A2 2 0 0 1 2.5 16L3 12a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01"/></svg></div><b data-t="g1">Example Obby</b><small><span data-t="avg">Average</span> 141 FPS</small></div>
+            <div class="game"><div class="art a2"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M6 16v2M18 16v2M7.5 14h.01M16.5 14h.01"/></svg></div><b data-t="g2">Example Racing</b><small><span data-t="avg">Average</span> 120 FPS</small></div>
+            <div class="game"><div class="art a3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><b data-t="g3">Example Adventure</b><small><span data-t="avg">Average</span> 96 FPS</small></div>
+          </div>
+        </div>
+        <div class="page" data-page="servers" hidden>
+          <h3 data-t="srvTitle">Example Racing servers</h3>
+          <p class="hint" data-t="srvHint">Closest first. Block one and PieStrap moves you if you land on it again.</p>
+          <ul class="servers" id="servers"></ul>
+        </div>
+        <div class="page" data-page="stats" hidden>
+          <h3 data-t="stTitle">Which profile runs best?</h3>
+          <p class="hint" data-t="stHint">Average FPS in Example Racing, measured while you play.</p>
+          <dl class="bars">
+            <div><dt data-t="pPerf">Performance</dt><dd style="--w:100%"><span>144</span></dd></div>
+            <div><dt data-t="pBal">Balanced</dt><dd style="--w:82%"><span>118</span></dd></div>
+            <div><dt data-t="pQual">Quality</dt><dd style="--w:62%"><span>89</span></dd></div>
+          </dl>
+          <h3 data-t="stWeek">Played this week</h3>
+          <dl class="bars quiet">
+            <div><dt data-t="g2">Example Racing</dt><dd style="--w:100%"><span data-t="h1t">6 h 10 min</span></dd></div>
+            <div><dt data-t="g1">Example Obby</dt><dd style="--w:47%"><span data-t="h2t">2 h 55 min</span></dd></div>
+          </dl>
+        </div>
+        <div class="page" data-page="look" hidden>
+          <h3 data-t="lookTitle">Designs</h3>
+          <div class="tiles" id="tiles"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note" data-t="note">A small copy of the app with sample data. Click around.</p>
+</section>
+
+<section class="wrap clips" id="clips">
+  <div class="editor">
+    <canvas id="frame" width="960" height="540" role="img" aria-label="Sample clip"></canvas>
+    <div class="strip" id="strip">
+      <canvas id="thumbs" width="1200" height="100" aria-hidden="true"></canvas>
+      <div class="cut l"></div><div class="cut r"></div><div class="range"></div><div class="now"></div>
+      <div class="grip" id="gA" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="30" aria-label="Start"></div>
+      <div class="grip" id="gB" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="30" aria-label="End"></div>
+    </div>
+    <div class="editor-row"><output id="len"></output><button type="button" class="btn quiet" id="save" data-t="save">Save as a new clip</button></div>
+  </div>
+  <div class="copy">
+    <h2 data-t="clipsH">Something good happened? It’s already recorded.</h2>
+    <p data-t="clipsP">Turn clips on, press your shortcut and the last 15, 30 or 60 seconds become a video with the game’s sound. Add your microphone or your friends on Discord if you want them in it.</p>
+    <p data-t="clipsP2">Drag the two handles to trim. The original stays, and the quality doesn’t drop.</p>
+  </div>
+</section>
+
+<section class="wrap games-s">
+  <div class="copy">
+    <h2 data-t="gamesH">Every game keeps its own settings</h2>
+    <p data-t="gamesP">Set a game up once. PieStrap applies the right profile, account and crosshair each time you open it.</p>
+  </div>
+  <ul class="setups">
+    <li><div class="art a1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4l.5 4a2 2 0 0 1-3.5 1.300L16 15H8l-2 2.300A2 2 0 0 1 2.5 16L3 12a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01"/></svg></div><h3 data-t="g1">Example Obby</h3>
+      <dl><div><dt data-t="thProfile">Profile</dt><dd data-t="pPerf">Performance</dd></div><div><dt data-t="thAccount">Account</dt><dd>PlayerOne</dd></div><div><dt data-t="thCross">Crosshair</dt><dd><svg viewBox="0 0 24 24" class="x" role="img" aria-label="•"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></dd></div><div><dt data-t="thAfk">Anti-AFK</dt><dd data-t="off">Off</dd></div></dl></li>
+    <li><div class="art a2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M6 16v2M18 16v2M7.5 14h.01M16.5 14h.01"/></svg></div><h3 data-t="g2">Example Racing</h3>
+      <dl><div><dt data-t="thProfile">Profile</dt><dd data-t="pBal">Balanced</dd></div><div><dt data-t="thAccount">Account</dt><dd>PlayerTwo</dd></div><div><dt data-t="thCross">Crosshair</dt><dd data-t="none">None</dd></div><div><dt data-t="thAfk">Anti-AFK</dt><dd data-t="on">On</dd></div></dl></li>
+    <li><div class="art a3" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><h3 data-t="g3">Example Adventure</h3>
+      <dl><div><dt data-t="thProfile">Profile</dt><dd data-t="pQual">Quality</dd></div><div><dt data-t="thAccount">Account</dt><dd>PlayerOne</dd></div><div><dt data-t="thCross">Crosshair</dt><dd><svg viewBox="0 0 24 24" class="x" role="img" aria-label="+"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></dd></div><div><dt data-t="thAfk">Anti-AFK</dt><dd data-t="on">On</dd></div></dl></li>
+  </ul>
+</section>
+
+<section class="wrap own">
+  <div class="copy">
+    <h2 data-t="ownH">None of the ten feel right? Make your own.</h2>
+    <p data-t="ownP">Try it on this page. In the app you can also change the background, font, spacing, logo and launch button, then share the result as one file.</p>
+  </div>
+  <form class="controls" id="controls">
+    <div class="mini" aria-hidden="true"><div class="mini-menu"><i></i><i></i><i></i></div><div class="mini-page"><b></b><u></u><u></u></div></div>
+    <div class="row" role="group" aria-labelledby="colorLabel"><span id="colorLabel" data-t="cColor">Color</span><div>
+      <div class="swatches" id="swatches"></div>
+      <div class="picker-box" id="pickerBox" hidden>
+        <div class="sv" id="sv" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <input type="range" class="hue" id="hue" min="0" max="359">
+        <div class="hex"><i></i><input type="text" id="hex" maxlength="7" spellcheck="false" autocomplete="off"></div>
+      </div>
+    </div></div>
+    <label><span data-t="cRound">Corners</span><input type="range" id="cRound" min="0" max="32"></label>
+    <fieldset><legend data-t="cMenu">Menu</legend><div class="seg">
+      <label><input type="radio" name="menu" value="left"><span data-t="left">Left</span></label>
+      <label><input type="radio" name="menu" value="top"><span data-t="topp">Top</span></label>
+      <label><input type="radio" name="menu" value="bottom"><span data-t="bottom">Bottom</span></label>
+    </div></fieldset>
+    <button type="button" class="btn quiet" id="reset" data-t="reset">Undo my changes</button>
+  </form>
+</section>
+
+<section class="wrap also">
+  <h2 data-t="alsoH">Also in PieStrap</h2>
+  <dl>
+    <div><svg viewBox="0 0 320 120" aria-hidden="true"><rect x="116" y="8" width="88" height="104" class="c sel"/><g transform="translate(160 50) scale(1)" stroke="none"><circle r="26" class="ac"/><circle cy="-6" r="9" class="at"/><path d="M-15 17a15 13 0 0 1 30 0a26 26 0 0 1-30 0z" class="at"/></g><rect x="138" y="90" width="44" height="7" rx="3.5" class="t"/><g opacity=".7"><rect x="24" y="20" width="76" height="86" class="c"/><g transform="translate(62 54) scale(0.8)" stroke="none"><circle r="26" class="b"/><circle cy="-6" r="9" class="m"/><path d="M-15 17a15 13 0 0 1 30 0a26 26 0 0 1-30 0z" class="m"/></g><rect x="44" y="87" width="36" height="6" rx="3" class="m"/></g><g opacity=".7"><rect x="220" y="20" width="76" height="86" class="c"/><g transform="translate(258 54) scale(0.8)" stroke="none"><circle r="26" class="b"/><circle cy="-6" r="9" class="m"/><path d="M-15 17a15 13 0 0 1 30 0a26 26 0 0 1-30 0z" class="m"/></g><rect x="240" y="87" width="36" height="6" rx="3" class="m"/></g></svg><dt data-t="a1h">Switch accounts</dt><dd data-t="a1">Save up to five and open Roblox with the one you pick.</dd></div>
+    <div><svg viewBox="0 0 320 120" aria-hidden="true"><rect x="30" y="14" width="150" height="86" class="c"/><path d="M80 48h11l15-13v44l-15-13h-11zM120 48l18 18M138 48l-18 18" class="sm"/><rect x="146" y="36" width="144" height="78" class="c up"/><g class="ac eq" stroke="none"><rect x="168" y="66.0" width="8" height="18" rx="4"/><rect x="183" y="57.0" width="8" height="36" rx="4"/><rect x="198" y="50.0" width="8" height="50" rx="4"/><rect x="213" y="61.0" width="8" height="28" rx="4"/><rect x="228" y="53.0" width="8" height="44" rx="4"/><rect x="243" y="64.0" width="8" height="22" rx="4"/><rect x="258" y="58.0" width="8" height="34" rx="4"/></g></svg><dt data-t="a2h">Quiet when you tab out</dt><dd data-t="a2">Roblox goes silent in the background. Your music keeps playing.</dd></div>
+    <div><svg viewBox="0 0 320 120" aria-hidden="true"><rect x="34" y="24" width="252" height="72" class="c"/><rect x="46" y="36" width="48" height="48" class="ac r"/><path d="M64 70V50l16-3v19M64 70a4 4 0 1 1-4-4M80 66a4 4 0 1 1-4-4" class="sa"/><rect x="108" y="40" width="86" height="8" rx="4" class="t"/><rect x="108" y="55" width="54" height="6" rx="3" class="m"/><rect x="108" y="76" width="162" height="5" rx="2.5" class="b"/><rect x="108" y="76" width="70" height="5" rx="2.5" class="ac"/><path d="M226 41v18l-13-9zM240 41v18M248 41v18M262 41v18l13-9z" class="st"/></svg><dt data-t="a3h">Music on top of the game</dt><dd data-t="a3">Control Spotify, Apple Music, SoundCloud or YouTube Music from an overlay.</dd></div>
+    <div><svg viewBox="0 0 320 120" aria-hidden="true"><path d="M84 60h152" class="dash"/><rect x="34" y="34" width="66" height="44" class="c up"/><path d="M54 90h26M67 78v12" class="sm"/><rect x="220" y="26" width="62" height="68" class="c up"/><path d="M234 44h20M234 60h20M234 76h20" class="sm"/><g class="ok" stroke="none"><circle cx="268" cy="44" r="3.5"/><circle cx="268" cy="60" r="3.5"/><circle cx="268" cy="76" r="3.5"/></g><circle cx="160" cy="60" r="19" class="ok" stroke="none"/><path d="m151 60 7 7 12-13" class="cut-s"/></svg><dt data-t="a4h">Connection check</dt><dd data-t="a4">See whether Roblox is reachable from your network, and what is wrong if it isn’t.</dd></div>
+    <div><svg viewBox="0 0 320 120" aria-hidden="true"><rect x="40" y="8" width="240" height="29" class="c"/><rect x="54" y="19" width="104" height="7" rx="3.5" class="t"/><rect x="236" y="15" width="30" height="15" rx="7.5" class="ac"/><circle cx="258.5" cy="22.5" r="5" class="at"/><rect x="40" y="45" width="240" height="29" class="c"/><rect x="54" y="56" width="76" height="7" rx="3.5" class="m"/><rect x="236" y="52" width="30" height="15" rx="7.5" class="b"/><circle cx="243.5" cy="59.5" r="5" class="m"/><rect x="40" y="82" width="240" height="29" class="c"/><rect x="54" y="93" width="128" height="7" rx="3.5" class="t"/><rect x="236" y="89" width="30" height="15" rx="7.5" class="ac"/><circle cx="258.5" cy="96.5" r="5" class="at"/></svg><dt data-t="a5h">FastFlags</dt><dd data-t="a5">Ready-made profiles, or an editor if you know what you’re doing.</dd></div>
+    <div><svg viewBox="0 0 320 120" aria-hidden="true"><rect x="34" y="22" width="252" height="76" class="c"/><g transform="translate(78 60) scale(1)" stroke="none"><circle r="26" class="b"/><circle cy="-6" r="9" class="m"/><path d="M-15 17a15 13 0 0 1 30 0a26 26 0 0 1-30 0z" class="m"/></g><circle cx="98" cy="80" r="9" class="ok ring"/><rect x="118" y="40" width="72" height="8" rx="4" class="t"/><rect x="118" y="57" width="104" height="6" rx="3" class="m"/><rect x="118" y="71" width="58" height="6" rx="3" class="m"/><rect x="236" y="42" width="36" height="36" class="ac r"/><path d="M247 60h14M254 53v14" class="sa"/></svg><dt data-t="a6h">Discord status</dt><dd data-t="a6">Show your friends which game you’re in.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap safe" id="safe">
+  <h2 data-t="safeH">Is it safe?</h2>
+  <div class="cols">
+    <div>
+      <p data-t="s1">All of PieStrap’s code is on GitHub, so anyone can read what it does.</p>
+      <p data-t="s2">You sign in on Roblox’s own page. PieStrap doesn’t read your password, and saved sessions stay on your computer.</p>
+      <p data-t="s3">The user count is optional. If you say yes, it sends one “opened” signal a day with no user information.</p>
+      <p class="links"><a href="https://github.com/pielus0/PieStrap" data-t="sLink">Read the code on GitHub</a> <a href="/privacy" data-t="sPriv">Privacy policy</a></p>
+    </div>
+    <div class="warn">
+      <h3 data-t="wH">Windows may show a warning</h3>
+      <p data-t="w1">The setup isn’t signed yet because a certificate costs money. Windows warns about unsigned apps it hasn’t seen often.</p>
+      <p data-t="w2">Only download PieStrap from its GitHub page. Each release lists a SHA-256 code you can compare your file with.</p>
+      <div class="scan" id="scan" hidden>
+        <h3 data-t="vtH">Scanned on VirusTotal</h3>
+        <p id="scanText"></p>
+        <p><a id="scanLink" href="https://www.virustotal.com" data-t="vtLink">See the current result</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap faq" id="faq">
+  <h2 data-t="faqH">Questions</h2>
+  <div>
+    <details><summary data-t="q1">Is it free?</summary><p data-t="r1">Yes. There is no paid version, and there are no ads.</p></details>
+    <details><summary data-t="q2">Can I get banned for using it?</summary><p data-t="r2">PieStrap doesn’t inject code into Roblox or touch its anti-cheat, but it isn’t made or approved by Roblox, so nobody can promise you zero risk. Mods change game files, which Roblox’s rules don’t allow, and some games forbid Anti-AFK. Both are off until you turn them on.</p></details>
+    <details><summary data-t="q3">Will it give me more FPS?</summary><p data-t="r3">It depends on your computer and the game. PieStrap measures each profile while you play, so you can see for yourself instead of guessing.</p></details>
+    <details><summary data-t="q4">Does it work on a phone or Mac?</summary><p data-t="r4">No. It needs Windows 10 (build 19041) or later on a 64-bit PC.</p></details>
+    <details><summary data-t="q5">How do I remove it?</summary><p data-t="r5">Uninstall it from Windows’ list of apps. It asks whether to delete your settings too. If you installed GoodbyeDPI through PieStrap, remove it on the Connection page first.</p></details>
+  </div>
+</section>
+
+<section class="end">
+  <img class="js-logo" src="img/logo-classic.png" alt="" width="112" height="112">
+  <a class="btn big" href="https://github.com/pielus0/PieStrap/releases/latest/download/PieStrap-Setup.exe" data-t="download">Download for Windows</a>
+</section>
+</main>
+
+<footer>
+  <p data-t="foot">PieStrap isn’t affiliated with Roblox Corporation. Open source under GPL-3.0.</p>
+  <p><a href="https://github.com/pielus0/PieStrap/blob/main/CHANGELOG.md" data-t="fNew">What’s new</a> <a href="/privacy" data-t="fPriv">Privacy</a> <a href="https://github.com/pielus0/PieStrap/blob/main/CODE_SIGNING.md" data-t="fSign">Code signing policy</a> <a href="https://github.com/pielus0/PieStrap/issues" data-t="fBug">Report a problem</a></p>
+</footer>
+<canvas id="fx" aria-hidden="true" hidden></canvas>
+<script src="transitions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

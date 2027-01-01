@@ -148,7 +148,9 @@ public static partial class ServerRegionService
         return inGame;
     }
 
-    internal static string? NewestPlayerLog() => PlayerLogs().FirstOrDefault()?.FullName;
+    internal static string? NewestPlayerLog() => NewestPlayerLog(DateTime.MinValue);
+
+    internal static string? NewestPlayerLog(DateTime minWrittenUtc) => PlayerLogs().FirstOrDefault(f => f.LastWriteTimeUtc >= minWrittenUtc)?.FullName;
 
     private static IEnumerable<FileInfo> PlayerLogs() => !Directory.Exists(AppPaths.RobloxLogsDir)
         ? Array.Empty<FileInfo>()

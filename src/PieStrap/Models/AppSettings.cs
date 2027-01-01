@@ -190,6 +190,11 @@ public class AppSettings
 
 public sealed class ServerEntry
 {
+    /// <summary>Roblox sunucuları günler içinde kapanır; daha eskisine zaten girilemez. Engellenenler silinmez.</summary>
+    internal static readonly TimeSpan KeepFor = TimeSpan.FromDays(14);
+
+    internal static void Trim(List<ServerEntry> history, DateTime nowUtc) => history.RemoveAll(s => s is null || !s.Blocked && nowUtc - s.LastJoinedUtc > KeepFor);
+
     public string JobId { get; set; } = "";
     public string PlaceId { get; set; } = "";
     public DateTime? FirstJoinedUtc { get; set; }

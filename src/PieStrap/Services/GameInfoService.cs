@@ -35,8 +35,10 @@ public sealed class GameInfoService
     private readonly HttpClient _http;
     private readonly string _cacheDir;
     private readonly string _namesFile;
-    private readonly object _namesLock = new();
+    // Servis birçok yerde kısa ömürlü kurulur; adlar her seferinde diskten okunmasın ve biri ötekinin yazdığını ezmesin diye klasör başına tek liste vardır.
+    private static readonly ConcurrentDictionary<string, Lazy<Dictionary<string, CachedNameEntry>>> Stores = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CachedNameEntry> _names;
+    private object _namesLock => _names;
 
     private sealed record CachedNameEntry(string Name, DateTimeOffset CachedAtUtc, string? Root = null);
 
@@ -54,8 +56,9 @@ public sealed class GameInfoService
         _http = http;
         _cacheDir = cacheDir ?? Path.Combine(AppPaths.BaseDir, "cache");
         _namesFile = Path.Combine(_cacheDir, "game-names.json");
-        _names = LoadNames();
-        foreach (var (place, entry) in _names) GamePlaces.Learn(place, entry.Root);
+        _names = Stores.GetOrAdd(Path.GetFullPath(_namesFile), file => new(() => LoadNames(file))).Value;
+        lock (_namesLock)
+            foreach (var (place, entry) in _names) GamePlaces.Learn(place, entry.Root);
     }
 
     private string IconFile(string placeId) => Path.Combine(_cacheDir, $"icon-{placeId}.png");
@@ -400,13 +403,13 @@ public sealed class GameInfoService
         return JsonNode.Parse(text);
     }
 
-    private Dictionary<string, CachedNameEntry> LoadNames()
+    private static Dictionary<string, CachedNameEntry> LoadNames(string file)
     {
         var result = new Dictionary<string, CachedNameEntry>(StringComparer.Ordinal);
         try
         {
-            if (!File.Exists(_namesFile)) return result;
-            using var doc = JsonDocument.Parse(File.ReadAllText(_namesFile));
+            if (!File.Exists(file)) return result;
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return result;
 
             foreach (var prop in doc.RootElement.EnumerateObject())

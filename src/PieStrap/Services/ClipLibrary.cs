@@ -10,7 +10,7 @@ internal static partial class ClipLibrary
 {
     private const string Partial = ".part.mp4", Stamp = "yyyy-MM-dd HH-mm-ss";
 
-    public static string Folder { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "PieStrap");
+    public static string Folder { get; } = Path.Combine(AppPaths.Videos, "PieStrap");
 
     /// <summary>"Oyun adı 2026-12-31 14-05-33.mp4"; aynı ad varsa sonuna numara eklenir.</summary>
     public static string NewFile(string folder, string? game, DateTime now)

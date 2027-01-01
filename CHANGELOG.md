@@ -2,6 +2,18 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.9] - Unreleased
+
+### Changed
+
+- The servers you joined are kept for 14 days. They used to disappear every time PieStrap started.
+- Less disk use while Roblox is in the background and while your Discord status is on.
+
+### Fixed
+
+- Lowering Roblox's FPS in the background could fail if Roblox was starting at the same moment.
+- The privacy policy now lists the connection test and the Roblox Studio download too.
+
 ## [0.9.8] - 2027-01-01
 
 ### Added

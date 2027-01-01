@@ -89,6 +89,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (AppPaths.Testing) return; // pencereyi test açar; açık PieStrap'e haber gitmesin
         DispatcherUnhandledException += (_, args) =>
         {
             AppLog.Write("Yakalanmayan arayüz hatası.", args.Exception);

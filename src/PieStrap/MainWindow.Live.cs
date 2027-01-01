@@ -332,7 +332,7 @@ public partial class MainWindow
     private void AccumulateActiveGameFps()
     {
         if (!_settings.TrackGameActivity || !_settings.ShowPingOverlay ||
-            !DesktopShortcutService.IsValidPlaceId(_activePlaceId) || _slowdown.Active) // bilerek düşürülen FPS istatistiği bozmasın
+            !DesktopShortcutService.IsValidPlaceId(_activePlaceId) || _slowdown.Now.Active) // bilerek düşürülen FPS istatistiği bozmasın
             return;
 
         var sample = _pingOverlay?.CurrentFpsSample;

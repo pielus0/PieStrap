@@ -55,6 +55,11 @@ public partial class MainWindow
 
     private IEnumerable<NavPage> Pages => _navGroups.SelectMany(g => g);
 
+    // Otomatik testler sayfaları buradan dolaşır.
+    internal IReadOnlyList<string> TestPages => Pages.Select(p => p.Tab?.Name ?? "Home").ToList();
+    internal void TestShow(string page) => ShowPage(Pages.First(p => (p.Tab?.Name ?? "Home") == page));
+    internal void TestDesign(string id) => SelectDesign(id);
+
     // ---------- Menü ----------
 
     /// <summary>Menüyü tasarımın istediği yere ve biçime göre baştan kurar.</summary>

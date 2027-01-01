@@ -43,18 +43,28 @@ public partial class MainWindow
         {
             (_slowFront, _slowCheckedUtc) = (front, now);
             var (target, track) = (_settings.BackgroundFps, _settings.TrackGameActivity);
-            CountFramesFor(_slowdown.AwayProcess(now));
+            CountFramesFor(_slowdown.Now.Away);
             var counted = _pingOverlay?.FrameCount ?? (_slowCounter is { Error: null } own ? (own.ProcessId, own.Frames) : null);
             await Task.Run(() =>
             {
                 lock (_slowGate)
                     if (_settings.SlowInBackground)
-                        _slowdown.Update(now, front, target, started => !track || ServerRegionService.IsInGame(started.AddSeconds(-5)), counted);
+                        _slowdown.Update(now, front, target, started => !track || InGameSince(started.AddSeconds(-5)), counted);
             });
             ShowSlowdown();
         }
         catch (Exception ex) { AppLog.Write("Roblox'un arka plan hızı ayarlanamadı.", ex); }
         finally { _slowBusy = false; }
+    }
+
+    private InGameLog? _slowLog;
+    private DateTime _slowLogSince;
+
+    /// <summary>Yalnızca _slowGate içinde çağrılır. İki saniyede bir sorulduğu için günlük baştan okunmaz.</summary>
+    private bool InGameSince(DateTime startedUtc)
+    {
+        if (_slowLog is null || _slowLogSince != startedUtc) (_slowLog, _slowLogSince) = (new InGameLog(() => ServerRegionService.NewestPlayerLog(startedUtc)), startedUtc);
+        return _slowLog.IsInGame();
     }
 
     /// <summary>Gösterge açıksa kareleri zaten sayar; ikinci ölçüm onu durdururdu.</summary>
@@ -73,8 +83,8 @@ public partial class MainWindow
     {
         SlowdownOptions.IsEnabled = _settings.SlowInBackground;
         SlowdownStatus.Text = !_settings.SlowInBackground ? ""
-            : _slowdown.Active ? _slowdown.Fps is { } fps ? UiLocalization.FormatKey("Slow_ActiveFps", Math.Round(fps)) : UiLocalization.TranslateKey("Slow_Active")
-            : _slowdown.Refused ? UiLocalization.TranslateKey("Slow_Refused") : "";
+            : _slowdown.Now.Active ? _slowdown.Now.Fps is { } fps ? UiLocalization.FormatKey("Slow_ActiveFps", Math.Round(fps)) : UiLocalization.TranslateKey("Slow_Active")
+            : _slowdown.Now.Refused ? UiLocalization.TranslateKey("Slow_Refused") : "";
         SlowdownStatus.Visibility = SlowdownStatus.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 

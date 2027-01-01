@@ -85,7 +85,7 @@ PieStrap isn't made or approved by Roblox. It doesn't inject code into the clien
 - Roblox can still place you on a blocked server. PieStrap switches after you connect, at most 3 times in 2 minutes, and Roblox may ignore the server it asks for.
 - Seeing a server's country before you join is off by default. It asks Roblox through your saved account with a request Roblox doesn't document, so heavy use could get the account limited.
 - Ping values marked ~ are estimates. If a server doesn't answer, the last router on the way is measured instead.
-- Server history resets when PieStrap starts. Blocked servers are kept.
+- The servers you joined are kept for 14 days, and blocked ones until you unblock them. Roblox may have closed an older server by the time you go back.
 
 </details>
 

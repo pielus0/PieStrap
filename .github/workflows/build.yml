@@ -7,6 +7,16 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Windows Server 2022 shares its base with Windows 10, which PieStrap also supports.
+  test-older-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj -c Release --blame-hang-timeout 5m
+
   build:
     runs-on: windows-latest
     steps:
@@ -17,7 +27,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test
-        run: dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj -c Release
+        run: dotnet test ./tests/PieStrap.Tests/PieStrap.Tests.csproj -c Release --blame-hang-timeout 5m
 
       - name: Derle ve paketle
         shell: pwsh

@@ -2704,5 +2704,6 @@
   "Usage_Left": {"tr": "Artık sayılmıyorsun. Bundan sonra bilgi gönderilmez.", "en": "You're no longer counted. Nothing more is sent."},
   "Update_Check": {"tr": "PieStrap'in yeni sürümlerini denetle", "en": "Check for new versions of PieStrap"},
   "Update_CheckHint": {"tr": "Açılışta ve açıkken dört saatte bir GitHub'a sorulur. Kapatırsan yeni sürümleri ve güvenlik düzeltmelerini kendin takip etmen gerekir.", "en": "Asks GitHub at startup and every four hours while open. If you turn it off, you need to look for new versions and security fixes yourself."},
-  "Privacy_Open": {"tr": "Gizlilik politikası", "en": "Privacy policy"}
+  "Privacy_Open": {"tr": "Gizlilik politikası", "en": "Privacy policy"},
+  "Servers_Kept": {"tr": "Son 14 gün saklanır. Eski sunucular kapanmış olabilir.", "en": "Kept for 14 days. Older servers may have closed."}
 }

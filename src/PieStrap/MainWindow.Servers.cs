@@ -360,7 +360,7 @@ public partial class MainWindow
             var servers = _settings.ServerHistory.Where(s => GamePlaces.SameGame(s.PlaceId, placeId))
                 .OrderByDescending(s => s.LastJoinedUtc).ToList();
             list.Children.Add(Label(UiLocalization.TranslateKey("Servers_Title"), 20, "", true));
-            list.Children.Add(Label(UiLocalization.FormatKey("Servers_Count", servers.Count), 12));
+            list.Children.Add(Label(UiLocalization.FormatKey("Servers_Count", servers.Count) + "  •  " + UiLocalization.TranslateKey("Servers_Kept"), 12));
 
             foreach (var server in servers)
             {
