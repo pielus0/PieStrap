@@ -93,6 +93,9 @@ public partial class PingOverlayWindow : Window
         Closed += (_, _) => { _positionTimer.Stop(); _statsTimer.Stop(); _etwFps?.Dispose(); _etwFps = null; };
     }
 
+    /// <summary>Ölçüm çalışıyorsa izlenen işlem ve şimdiye kadarki kare sayısı.</summary>
+    public (int ProcessId, long Frames)? FrameCount => _etwFps is { Error: null } etw ? (etw.ProcessId, etw.Frames) : null;
+
     public string? CurrentPerfSummary
     {
         get

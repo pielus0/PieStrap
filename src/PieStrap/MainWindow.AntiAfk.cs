@@ -80,7 +80,7 @@ public partial class MainWindow
 
                 // Roblox'un ana ekranında hareketsizlik sınırı yok; oyunda değilken pencere öne gelmesin.
                 var pressed = (!_settings.TrackGameActivity || await Task.Run(() => ServerRegionService.IsInGame(window.StartedUtc.AddSeconds(-5)))) &&
-                              _settings.AntiAfkEnabled && await Task.Run(() => DesktopInput.NudgeCamera(window.Handle));
+                              _settings.AntiAfkEnabled && await Task.Run(() => { ReleaseSlowdown(); return DesktopInput.NudgeCamera(window.Handle); });
                 if (pressed) clock.Pressed(DateTime.UtcNow); else clock.RetryLater(DateTime.UtcNow);
                 // Kendi bastığımız tuş kullanıcının girdisi sayılmasın.
                 _afkInputTick = DesktopInput.LastInputTick();

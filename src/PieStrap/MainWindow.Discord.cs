@@ -53,7 +53,7 @@ public partial class MainWindow
     private DiscordCard IdleDiscordCard()
     {
         var installed = new RobloxVersionService(AppHttp.Shared, InstallRoot).GetInstalledVersion() is not null;
-        return new DiscordCard("PieStrap", !installed ? "PieStrap launcher is open"
+        return DiscordStatus.OutsideGame(_settings, "PieStrap", !installed ? "PieStrap launcher is open"
             : !_settings.ApplyFastFlagsOnLaunch ? "Roblox installed · FastFlags disabled"
             : $"Roblox installed · {_fastFlagService.BuildEffectiveFlags(_settings).Keys.Count(FastFlagService.AllowedFlags.Contains)} active FastFlags");
     }
@@ -120,7 +120,7 @@ public partial class MainWindow
         try
         {
             await _discordRpc.UpdatePresenceAsync(AppInfo.DiscordApplicationId,
-                new DiscordCard(details, state, StartedUtc: _settings.DiscordShowElapsed ? _discordInstallStartedUtc : null));
+                DiscordStatus.OutsideGame(_settings, details, state, _settings.DiscordShowElapsed ? _discordInstallStartedUtc : null));
             ShowDiscordStatus();
         }
         catch (Exception ex) { AppLog.Write("Discord indirme durumu güncellenemedi.", ex); }

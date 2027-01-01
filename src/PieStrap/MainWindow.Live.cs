@@ -137,6 +137,7 @@ public partial class MainWindow
         _spotifyPollTimer.Stop();
         _afkTimer.Stop();
         StopAutoMute();
+        StopSlowdown();
         StopClips();
         StopGameLook();
         FinishServerPing();
@@ -221,6 +222,7 @@ public partial class MainWindow
                 await FinishSessionAsync(nowUtc);
 
                 await UpdateLiveStatusCardIdleAsync();
+                ShowWeeklySummaryIfDue();
                 UpdateTrayState(false, null, TimeSpan.Zero);
                 await SyncDiscordPresenceAsync(isRunning: false, gameTitle: null);
             }
@@ -330,7 +332,7 @@ public partial class MainWindow
     private void AccumulateActiveGameFps()
     {
         if (!_settings.TrackGameActivity || !_settings.ShowPingOverlay ||
-            !DesktopShortcutService.IsValidPlaceId(_activePlaceId))
+            !DesktopShortcutService.IsValidPlaceId(_activePlaceId) || _slowdown.Active) // bilerek düşürülen FPS istatistiği bozmasın
             return;
 
         var sample = _pingOverlay?.CurrentFpsSample;

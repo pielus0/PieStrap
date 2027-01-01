@@ -61,6 +61,7 @@ public sealed class RobloxEtwFpsService : IDisposable
     private Task _readerTask = Task.CompletedTask;
     private int _disposeStarted;
     private int _fps = -1;
+    private long _total;
     private long _lastFrameTicks;
     private string? _error;
 
@@ -77,9 +78,13 @@ public sealed class RobloxEtwFpsService : IDisposable
     }
 
     public string? Error => Volatile.Read(ref _error);
+    public int ProcessId { get; }
+    /// <summary>Başladığından beri görülen kare sayısı; kesik kesik gelen karelerde iki okuma arasındaki farktan doğru ortalama çıkar.</summary>
+    public long Frames => Interlocked.Read(ref _total);
 
     public RobloxEtwFpsService(int processId)
     {
+        ProcessId = processId;
         StopStaleFStrapSessions();
         var exePath = EnsurePresentMon();
         _process = new Process
@@ -133,6 +138,7 @@ public sealed class RobloxEtwFpsService : IDisposable
                     frameMs <= 0 || frameMs > 10000)
                     continue;
 
+                Interlocked.Increment(ref _total);
                 var now = DateTime.UtcNow;
                 lock (_framesLock)
                 {

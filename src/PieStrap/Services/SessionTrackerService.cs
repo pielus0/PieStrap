@@ -155,6 +155,20 @@ public static class SessionTrackerService
             .Select(g => (g.Key, g.Sum(s => s.Seconds), g.Count()))
             .OrderByDescending(g => g.Item2);
 
+    /// <summary>Bu aralıkta biten oturumların ağırlıklı FPS ortalaması; hiç ölçüm yoksa null.</summary>
+    public static double? GetAverageFps(AppSettings settings, DateTime fromUtc, DateTime untilUtc, string? placeId = null)
+    {
+        long total = 0, samples = 0;
+        foreach (var s in settings.GameSessions ?? new())
+        {
+            if (s.FpsSampleCount <= 0 || s.FpsTotal <= 0 || s.EndedAtUtc < fromUtc || s.EndedAtUtc >= untilUtc ||
+                placeId is not null && !GamePlaces.SameGame(s.PlaceId, placeId)) continue;
+            total += s.FpsTotal;
+            samples += s.FpsSampleCount;
+        }
+        return samples > 0 ? (double)total / samples : null;
+    }
+
     public static IEnumerable<(string PlaceId, long Seconds)> GetLifetimeGameTotals(AppSettings settings) =>
         (settings.GamePlaytimeSeconds ?? new Dictionary<string, long>())
             .Where(pair => DesktopShortcutService.IsValidPlaceId(pair.Key) && pair.Value > 0)

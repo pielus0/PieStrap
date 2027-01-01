@@ -66,6 +66,10 @@ public class AppSettings
 
     /// <summary>Başka pencereye geçince Roblox'un sesini kapatır. Varsayılan: kapalı.</summary>
     public bool AutoMuteEnabled { get; set; }
+    /// <summary>Roblox arkadayken işlemci payı, dolayısıyla FPS'i azaltılır.</summary>
+    public bool SlowInBackground { get; set; }
+    /// <summary>Arkadayken hedeflenen FPS: 30, 15 ya da 5.</summary>
+    public int BackgroundFps { get; set; } = 15;
     /// <summary>PieStrap'in kapattığı bir ses henüz geri açılmadı.</summary>
     public bool AutoMutePending { get; set; }
 
@@ -126,6 +130,10 @@ public class AppSettings
     public List<GameSessionRecord> GameSessions { get; set; } = new();
     /// <summary>Lifetime per-game totals kept separately from the bounded session history; stored locally.</summary>
     public Dictionary<string, long> GamePlaytimeSeconds { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Yeni hafta başlayınca geçen haftanın özeti bildirilir.</summary>
+    public bool WeeklySummary { get; set; } = true;
+    /// <summary>Özeti gösterilmiş ya da atlanmış son haftanın pazartesisi.</summary>
+    public DateTime? WeeklySummarySeen { get; set; }
     public bool BreakReminderEnabled { get; set; }
     public int BreakReminderMinutes { get; set; } = 120;
 

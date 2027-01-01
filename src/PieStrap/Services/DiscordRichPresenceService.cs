@@ -353,27 +353,37 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
     /// <summary>Çerçeveyi gönderir ve Discord'un cevabını döndürür.</summary>
     private async Task<string> SendAndDrainAsync(int opcode, string json, CancellationToken ct)
     {
+        try { return await ExchangeAsync(opcode, json, ct); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // Zaman aşımı iptal değildir: geç gelen cevap bir sonrakiyle karışmasın diye bağlantı yenilenir.
+            throw new IOException("Discord zamanında cevap vermedi.");
+        }
+    }
+
+    private async Task<string> ExchangeAsync(int opcode, string json, CancellationToken ct)
+    {
         if (_pipe is null || !_pipe.IsConnected)
             throw new IOException("Discord IPC borusu bağlı değil.");
 
         var frame = DiscordIpcCodec.EncodeFrame(opcode, json);
-        await _pipe.WriteAsync(frame, ct);
-        await _pipe.FlushAsync(ct);
-
-        using var readTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        readTimeout.CancelAfter(TimeSpan.FromSeconds(2));
+        // Donmuş bir Discord gönderirken de bekletebilir; süre ikisini birden kapsar.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+        await _pipe.WriteAsync(frame, timeout.Token);
+        await _pipe.FlushAsync(timeout.Token);
 
         while (true)
         {
             var header = new byte[8];
-            if (!await ReadExactAsync(_pipe, header, readTimeout.Token))
+            if (!await ReadExactAsync(_pipe, header, timeout.Token))
                 throw new IOException("Discord IPC yanıtı alınamadı.");
 
             if (!DiscordIpcCodec.TryDecodeHeader(header, out var replyOp, out var replyLen))
                 throw new InvalidDataException("Geçersiz Discord IPC çerçeve başlığı.");
 
             var body = new byte[replyLen];
-            if (replyLen > 0 && !await ReadExactAsync(_pipe, body, readTimeout.Token))
+            if (replyLen > 0 && !await ReadExactAsync(_pipe, body, timeout.Token))
                 throw new IOException("Discord IPC yanıt gövdesi eksik.");
 
             if (replyOp == DiscordIpcCodec.OpClose)
@@ -382,8 +392,8 @@ public sealed class DiscordRichPresenceService : IAsyncDisposable
 
             // Araya giren ping cevaplanır, asıl cevap beklenmeye devam eder.
             var pong = DiscordIpcCodec.EncodeFrame(DiscordIpcCodec.OpPong, Encoding.UTF8.GetString(body));
-            await _pipe.WriteAsync(pong, readTimeout.Token);
-            await _pipe.FlushAsync(readTimeout.Token);
+            await _pipe.WriteAsync(pong, timeout.Token);
+            await _pipe.FlushAsync(timeout.Token);
         }
     }
 

@@ -112,12 +112,14 @@ public partial class MainWindow : Window
             ? _settings.BreakReminderMinutes : 120;
         SessionTrackerService.BackfillLifetimeGameTotals(_settings);
         BreakReminderCheck.IsChecked = _settings.BreakReminderEnabled;
+        WeeklySummaryCheck.IsChecked = _settings.WeeklySummary;
         BreakReminderIntervalBox.SelectedValue = _settings.BreakReminderMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
         BreakReminderIntervalBox.IsEnabled = _settings.BreakReminderEnabled;
         SaveAccountNamesCheck.IsChecked = _settings.SaveAccountNames;
         RefreshAccountProfilesUi();
         InitAntiAfk();
         InitAutoMute();
+        InitSlowdown();
         InitClips();
         InitFlagsUi();
         InitModsUi();
@@ -335,6 +337,7 @@ public partial class MainWindow : Window
         RefreshLanguageQuickButton();
         BuildAccountCards();
         ShowAntiAfkStatus();
+        ShowSlowdown();
         BuildGameLook();
         BuildFileMods();
         BuildConnectionPage();

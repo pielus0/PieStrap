@@ -65,9 +65,10 @@ Clips are off by default. Recording needs a graphics card with an H.264 video en
 ### Step away without worrying
 
 - Roblox goes silent when you switch to another window and gets its sound back when you return. Your music keeps playing.
+- Roblox's FPS can drop while it is in the background, so your other apps get more power. It comes back when you return.
 - Anti-AFK turns the camera slightly every 15 minutes so a short break doesn't get you removed from the game. You set a limit of 1, 2 or 4 hours and can turn it off per game.
 
-Both are off by default. Anti-AFK only sends a normal key press, but some games forbid it, so use it at your own risk.
+All of these are off by default. Anti-AFK only sends a normal key press, but some games forbid it, so use it at your own risk.
 
 ### Switch accounts
 
@@ -78,7 +79,7 @@ Both are off by default. Anti-AFK only sends a normal key press, but some games 
 
 - Give each game its own FastFlag profile, account, crosshair and Anti-AFK choice from one window.
 - See which profile gives you the most FPS in each game, measured while you play.
-- Track playtime per game and see average FPS for your favorites.
+- Track playtime and average FPS per game, compare with last week, and get a short summary when a new week starts.
 
 ### Keep your music close
 

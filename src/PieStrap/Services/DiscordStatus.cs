@@ -17,7 +17,7 @@ public sealed record DiscordCard(string Details, string? State = null, string La
 internal static partial class DiscordStatus
 {
     public const int MaxLine = 128;
-    public const string DownloadUrl = "https://github.com/pielus0/PieStrap";
+    public const string DownloadUrl = "https://piestrap.pages.dev";
     /// <summary>Kendi metninde kullanılabilen parçalar; iki dildeki adları da her zaman geçerlidir.</summary>
     public static readonly (string Tr, string En)[] Tokens =
         [("oyun", "game"), ("bölge", "region"), ("fps", "fps"), ("ping", "ping"), ("profil", "profile"), ("müzik", "music")];
@@ -34,11 +34,19 @@ internal static partial class DiscordStatus
         var buttons = new List<DiscordButton>();
         if (settings.DiscordGameButton && game is not null && DesktopShortcutService.IsValidPlaceId(facts.PlaceId))
             buttons.Add(new("Game page", $"https://www.roblox.com/games/{GamePlaces.Root(facts.PlaceId!)}"));
-        if (settings.DiscordDownloadButton) buttons.Add(new("Get PieStrap", DownloadUrl));
+        buttons.AddRange(AlwaysShown(settings));
         return new DiscordCard(Line(details) ?? "Roblox", Line(state), Line(hover) ?? "PieStrap",
             settings.DiscordShowIcon && game is not null ? facts.ImageUrl : null,
             settings.DiscordShowElapsed ? facts.StartedUtc : null, buttons, game is not null);
     }
+
+    /// <summary>Oyuna bağlı olmayan butonlar; Roblox kapalıyken ve indirilirken de görünür.</summary>
+    private static IEnumerable<DiscordButton> AlwaysShown(AppSettings settings) =>
+        settings.DiscordDownloadButton ? [new("Get PieStrap", DownloadUrl)] : [];
+
+    /// <summary>Oyun dışındaki kart.</summary>
+    public static DiscordCard OutsideGame(AppSettings settings, string details, string state, DateTime? startedUtc = null) =>
+        new(details, state, StartedUtc: startedUtc, Buttons: AlwaysShown(settings).ToList());
 
     // Discord metinleri her dilde İngilizce; kendi metnini yazan kendi dilini kullanır.
     private static (string? Details, string? State, string? Hover) Automatic(AppSettings settings, DiscordFacts facts, string? game)

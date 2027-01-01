@@ -47,6 +47,14 @@ public class DiscordTests
         }
     }
 
+    [Fact]
+    public void DownloadButtonAlsoShowsOutsideGames()
+    {
+        Assert.Empty(DiscordStatus.OutsideGame(new AppSettings(), "PieStrap", "Idle").Buttons!);
+        var button = Assert.Single(DiscordStatus.OutsideGame(new AppSettings { DiscordDownloadButton = true }, "PieStrap", "Idle").Buttons!);
+        Assert.Equal("https://piestrap.pages.dev", button.Url);
+    }
+
     [Theory]
     [InlineData("{oyun} · {bölge}", "Crossroads · Frankfurt, DE")]
     [InlineData("{GAME} | {Region}", "Crossroads · Frankfurt, DE")]
@@ -120,5 +128,25 @@ public class DiscordTests
         Assert.Single(settings.DiscordHiddenPlaceIds);
         DiscordStatus.SetHidden(settings, "990001", false);
         Assert.Empty(settings.DiscordHiddenPlaceIds);
+    }
+
+    [Fact]
+    public async Task SilentDiscordCountsAsDisconnectedInsteadOfStoppingTheCaller()
+    {
+        // Bu bilgisayarda gerçek Discord açıksa ilk boru ondadır; denemeye karışmamak için atlanır.
+        System.IO.Pipes.NamedPipeServerStream server;
+        try { server = new("discord-ipc-0", System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous | System.IO.Pipes.PipeOptions.FirstPipeInstance); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { return; }
+        await using var _ = server;
+        var answered = Task.Run(async () =>
+        {
+            await server.WaitForConnectionAsync();
+            await server.ReadAsync(new byte[4096]);
+            await server.WriteAsync(DiscordIpcCodec.EncodeFrame(DiscordIpcCodec.OpFrame, """{"evt":"READY"}""")); // sonra susar
+        });
+        await using var service = new DiscordRichPresenceService();
+        Assert.False(await service.UpdatePresenceAsync("123456789012345678", new DiscordCard("Crossroads")));
+        Assert.False(service.IsShown);
+        await answered;
     }
 }

@@ -2,6 +2,23 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.7] - 2027-01-01
+
+### Added
+
+- PieStrap can lower Roblox to about 30, 15 or 5 FPS while you are in another window and restore it when you return. It is off by default, on the While away page.
+- The Stats page shows your average FPS for the week, the average for each game, and how last week compares.
+- A notification sums up your last week when a new one starts. You can turn it off on the Stats page.
+
+### Changed
+
+- The "Get PieStrap" button on your Discord profile opens the website instead of GitHub.
+
+### Fixed
+
+- When Discord answered late, the live game status and Discord status could skip an update.
+- The "Get PieStrap" button was missing from your Discord profile while Roblox was closed or downloading.
+
 ## [0.9.6] - 2027-01-01
 
 ### Added

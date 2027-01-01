@@ -1267,6 +1267,22 @@
                             </Border>
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
+                                    <TextBlock Text="{DynamicResource Slow_Title}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
+                                    <CheckBox x:Name="SlowdownCheck" Content="{DynamicResource Slow_Enable}" Checked="Slowdown_Changed" Unchecked="Slowdown_Changed" />
+                                    <TextBlock Text="{DynamicResource Slow_How}" Style="{StaticResource CheckHint}" />
+                                    <StackPanel x:Name="SlowdownOptions" Orientation="Horizontal" Margin="26,2,0,4">
+                                        <TextBlock Text="{DynamicResource Slow_Amount}" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <ComboBox x:Name="SlowdownBox" Width="250" SelectedValuePath="Tag" SelectionChanged="Slowdown_Changed" AutomationProperties.Name="{DynamicResource Slow_Amount}">
+                                            <ComboBoxItem Tag="30" Content="{DynamicResource Slow_30}" />
+                                            <ComboBoxItem Tag="15" Content="{DynamicResource Slow_15}" />
+                                            <ComboBoxItem Tag="5" Content="{DynamicResource Slow_5}" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <TextBlock x:Name="SlowdownStatus" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="26,8,0,4" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SettingCard}">
+                                <StackPanel>
                                     <TextBlock Text="Anti-AFK" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
                                     <CheckBox x:Name="AntiAfkCheck" Content="{DynamicResource Afk_Enable}" Checked="AntiAfkCheck_Changed" Unchecked="AntiAfkCheck_Changed" />
                                     <TextBlock Text="{DynamicResource Afk_How}" Style="{StaticResource CheckHint}" />
@@ -1368,8 +1384,8 @@
                                         <CheckBox x:Name="DiscordShowIconCheck" Content="{DynamicResource Discord_Icon}" Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" />
                                         <CheckBox x:Name="DiscordShowElapsedCheck" Content="{DynamicResource Discord_ShowElapsed}" Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" />
                                         <CheckBox x:Name="DiscordGameButtonCheck" Content="{DynamicResource Discord_GameButton}" Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" />
-                                        <TextBlock Text="{DynamicResource Discord_ButtonHint}" Style="{StaticResource CheckHint}" />
                                         <CheckBox x:Name="DiscordDownloadButtonCheck" Content="{DynamicResource Discord_DownloadButton}" Checked="DiscordRpcSetting_Changed" Unchecked="DiscordRpcSetting_Changed" />
+                                        <TextBlock Text="{DynamicResource Discord_ButtonHint}" Style="{StaticResource CheckHint}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource SettingCard}">
@@ -1462,6 +1478,8 @@
                             </Border>
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
+                                    <CheckBox x:Name="WeeklySummaryCheck" Content="{DynamicResource Week_Enable}" Checked="WeeklySummary_Changed" Unchecked="WeeklySummary_Changed" />
+                                    <TextBlock Text="{DynamicResource Week_EnableHint}" Style="{StaticResource CheckHint}" />
                                     <CheckBox x:Name="BreakReminderCheck" Content="{DynamicResource BreakReminder_Enable}"
                                     Checked="BreakReminder_Changed" Unchecked="BreakReminder_Changed" />
                                     <StackPanel Orientation="Horizontal" Margin="26,0,0,4">
