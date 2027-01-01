@@ -1,0 +1,56 @@
+name: virustotal
+
+# Scans each release and refreshes the result every Monday. The website reads virustotal.json from the "status" branch.
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: virustotal
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+    steps:
+      - name: Check for the API key
+        id: key
+        run: |
+          if [ -n "$VT_API_KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "::notice::VT_API_KEY is not set, so nothing was scanned."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ready
+
+      - name: Scan the latest release
+        if: steps.key.outputs.ready
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          gh release download "$tag" --pattern PieStrap-Setup.exe --dir "$RUNNER_TEMP"
+          node .github/virustotal.mjs "$RUNNER_TEMP/PieStrap-Setup.exe" "${tag#v}" "$RUNNER_TEMP/virustotal.json"
+
+      - name: Save the result
+        if: steps.key.outputs.ready
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan status
+          git rm -rfq .
+          cp "$RUNNER_TEMP/virustotal.json" .
+          git add virustotal.json
+          git commit -qm "Update the VirusTotal result"
+          git push --force origin status
+
+      # A failed run makes GitHub send an email, so a worse result doesn't go unnoticed.
+      - name: Warn when several engines flag the setup
+        if: steps.key.outputs.ready
+        run: |
+          count=$(jq '.flagged | length' virustotal.json)
+          if [ "$count" -ge 4 ]; then echo "::error::$count engines flagged the setup."; exit 1; fi
