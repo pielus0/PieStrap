@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status: PieStrap is not code-signed yet.** We plan to apply to the [SignPath Foundation](https://signpath.org), which signs open source projects for free. This page describes how signing will work, and will be updated when that changes.
+**Status: PieStrap is not code-signed yet.** The [SignPath Foundation](https://signpath.org) signs well-known open source projects for free. PieStrap is still too new for that, and we plan to apply again once more people use it. This page describes how signing will work, and will be updated when that changes.
 
 ## What gets signed
 
