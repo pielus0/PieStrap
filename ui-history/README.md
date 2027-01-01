@@ -41,3 +41,9 @@ Menus with icons in four groups, search, a page for servers, nine designs and a 
 Real logos for the music apps, on the overlay too.
 
 <img src="0.7.1-music.png" alt="Music overlay with the real app logos" width="60%">
+
+## 0.9.1 (December 30, 2026)
+
+Ten designs, clips and search, in the animation that was on the main page until 0.9.8.
+
+<img src="0.9.1-demo.gif" alt="PieStrap 0.9.1 switching designs and showing clips, search and ping per country" width="70%">

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: January 1, 2027. Also available [on the website, in English and Turkish](https://piestrap.pages.dev/privacy).
+Last updated: January 1, 2027. A shorter version is [on the website, in English and Turkish](https://piestrap.pages.dev/privacy).
 
 PieStrap has no accounts, ads or analytics. Your settings, history, saved accounts, clips and logs stay on your computer. This page lists every time PieStrap contacts another computer, and how to turn it off.
 
@@ -26,6 +26,15 @@ PieStrap has no accounts, ads or analytics. Your settings, history, saved accoun
 | Connection tools: downloads GoodbyeDPI or Cloudflare WARP when you ask for them. They then handle your internet traffic under their own rules. | GitHub or Cloudflare, and the tool you chose |
 
 Like any website, these services see your IP address when your computer contacts them. Their own privacy policies apply: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Roblox](https://www.roblox.com/info/privacy), [Discord](https://discord.com/privacy), [Cloudflare](https://www.cloudflare.com/privacypolicy/), [Google](https://policies.google.com/privacy), [ipinfo.io](https://ipinfo.io/privacy-policy).
+
+## More detail
+
+- **Saved accounts.** Each account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. Passwords and cookie values are not extracted. To open Roblox with an account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to the Roblox app. The ticket isn't saved.
+- **The account on the launch button.** PieStrap reads the username from the Roblox app's local settings file and doesn't send it anywhere for this.
+- **Country before joining.** PieStrap asks for the server's address with a request Roblox doesn't document, identifying it as the Roblox app, and looks the address up on ipinfo.io. Requests are spaced out, but Roblox could still limit an account that uses this a lot.
+- **Ping.** Only the country and the result are saved, not the server's IP address.
+- **Discord picture.** If the game's picture is on, Discord loads it from Roblox's public address.
+- **Diagnostic ZIP.** It is saved in `Documents\PieStrap Reports`. A Roblox log is included only if you select it, and may contain a user ID or server IP.
 
 ## Stored on your computer
 
