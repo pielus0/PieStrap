@@ -48,15 +48,22 @@ public partial class MainWindow
         return box;
     }
 
-    /// <summary>Yalnızca "Hayır" diyenler görür; fikrini değiştiren buradan katılır.</summary>
-    private void ShowUsageCard() => UsageCard.Visibility = UsageCount.CanJoinLater(_settings) ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>Soru cevaplandıktan sonra görünür; fikrini değiştiren buradan katılır ya da çıkar.</summary>
+    private void ShowUsageCard()
+    {
+        UsageCard.Visibility = UsageCount.CanChange(_settings) ? Visibility.Visible : Visibility.Collapsed;
+        var counted = _settings.ShareUsage == true;
+        UsageCardTitle.Text = UiLocalization.TranslateKey(counted ? "Usage_TitleIn" : "Usage_Title");
+        UsageCardButton.Content = UiLocalization.TranslateKey(counted ? "Usage_Leave" : "Dlg_CountMe");
+    }
 
     private void CountMe_Click(object sender, RoutedEventArgs e)
     {
-        _settings.ShareUsage = true;
+        var join = _settings.ShareUsage != true;
+        _settings.ShareUsage = join; // son sayılan gün kalır: çıkıp yeniden katılan aynı gün iki kez sayılmaz
         SaveSettingsNow();
         ShowUsageCard();
-        SetStatus(UiLocalization.TranslateKey("Usage_Thanks"));
-        _ = CountUsageAsync();
+        SetStatus(UiLocalization.TranslateKey(join ? "Usage_Thanks" : "Usage_Left"));
+        if (join) _ = CountUsageAsync();
     }
 }

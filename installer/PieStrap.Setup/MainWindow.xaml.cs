@@ -47,6 +47,9 @@ public partial class MainWindow : Window
         StartMenuShortcutText.Text = T("Start Menu icon", "Başlat menüsü kısayolu");
         StudioInstallTitle.Text = T("Roblox Studio (optional)", "Roblox Studio (isteğe bağlı)");
         StudioInstallDescription.Text = T("Open Roblox's official Studio download page after setup finishes.", "Kurulum bitince Roblox'un resmi Studio indirme sayfası açılır.");
+        PrivacyText.Text = T("PieStrap asks GitHub for its own new versions, and Roblox for the client, game names and pictures. You can turn off the GitHub check and the names and pictures in Settings.",
+            "PieStrap kendi yeni sürümlerini GitHub'dan, istemciyi, oyun adlarını ve resimlerini Roblox'tan ister. GitHub denetimini, adları ve resimleri Ayarlar'dan kapatabilirsin.") + " ";
+        PrivacyLinkText.Text = T("Privacy policy", "Gizlilik politikası");
         ProgressTitle.Text = _updating is null ? T("Installing PieStrap", "PieStrap kuruluyor") : T("Updating PieStrap", "PieStrap güncelleniyor");
         CompletionTitle.Text = T("PieStrap is ready!", "PieStrap hazır!");
         UpdateCompletionText();
@@ -135,6 +138,12 @@ public partial class MainWindow : Window
         if (error) FooterStatusText.Foreground = Brushes.Salmon;
         else FooterStatusText.SetResourceReference(TextBlock.ForegroundProperty, "MutedText");
         ShowNewer();
+    }
+
+    private void PrivacyLink_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("https://piestrap.pages.dev/privacy") { UseShellExecute = true }); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { SetFooter("https://piestrap.pages.dev/privacy"); } // tarayıcı yoksa adres görünsün
     }
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)

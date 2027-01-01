@@ -2,6 +2,18 @@
 
 All notable user-facing changes to PieStrap are recorded here.
 
+## [0.9.8] - 2027-01-01
+
+### Added
+
+- A [privacy policy](PRIVACY.md) lists everything PieStrap sends and where. The setup and Settings link to it.
+- You can turn off the check for new PieStrap versions in Settings.
+- If you agreed to be counted as a user, you can now stop in Settings.
+
+### Changed
+
+- Releases are built by GitHub from the tagged code. You can verify a download as described in the [code signing policy](CODE_SIGNING.md).
+
 ## [0.9.7] - 2027-01-01
 
 ### Added

@@ -82,6 +82,10 @@
                             <TextBlock x:Name="StudioInstallDescription" FontSize="12" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </ToggleButton>
+                    <TextBlock FontSize="12" Foreground="{DynamicResource MutedText}" TextWrapping="Wrap" LineHeight="18" Margin="2,14,2,0">
+                        <Run x:Name="PrivacyText" />
+                        <Hyperlink Foreground="{DynamicResource PrimaryText}" Click="PrivacyLink_Click"><Run x:Name="PrivacyLinkText" /></Hyperlink>
+                    </TextBlock>
                 </StackPanel>
 
                 <StackPanel x:Name="ProgressPage" Visibility="Collapsed" VerticalAlignment="Center" Width="520">

@@ -16,7 +16,7 @@ public partial class MainWindow
 
     private async Task CheckForAppUpdateAsync()
     {
-        if (Interlocked.Exchange(ref _appUpdateCheckStarted, 1) != 0) return;
+        if (!_settings.CheckForUpdates || Interlocked.Exchange(ref _appUpdateCheckStarted, 1) != 0) return;
 
         try
         {
@@ -35,6 +35,14 @@ public partial class MainWindow
             AppLog.Write("PieStrap güncelleme bilgisi alınamadı.", ex);
         }
         finally { Volatile.Write(ref _appUpdateCheckStarted, 0); }
+    }
+
+    private void CheckForUpdates_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _settings.CheckForUpdates = CheckForUpdatesCheck.IsChecked == true;
+        SaveSettingsNow();
+        _ = CheckForAppUpdateAsync();
     }
 
     private void ShowAppUpdate()

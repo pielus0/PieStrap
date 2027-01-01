@@ -144,8 +144,8 @@ PieStrap does not bundle any of these. Use one at a time. Bypassing blocks may c
 
 PieStrap is not affiliated with Roblox Corporation. It does not inject code into the client or tamper with anti-cheat. Mods change local content files, and FastFlags are limited to Roblox's allowlist.
 
-- At startup, and every few hours while open, it asks GitHub whether a newer version exists.
-- PieStrap asks once whether it may count you as a user. If you say no, you can still join later in Settings. If you agree, it sends an "opened" signal at most once a day to a small Cloudflare server, which only keeps daily and monthly totals. **No user information is collected:** your username, accounts and games are not sent, and your IP address is not saved. The server code is in [`server/usage-count`](server/usage-count).
+- At startup, and every few hours while open, it asks GitHub whether a newer version exists. You can turn this off in Settings.
+- PieStrap asks once whether it may count you as a user. You can change your answer in Settings. If you agree, it sends an "opened" signal at most once a day to a small Cloudflare server, which only keeps daily and monthly totals. **No user information is collected:** your username, accounts and games are not sent, and your IP address is not saved. The server code is in [`server/usage-count`](server/usage-count).
 - Discord status is off by default. When on, PieStrap passes only what you chose to show to the Discord app on your PC. If the game's picture is on, Discord loads it from Roblox's public address.
 - Passwords and cookie values are not extracted. A saved account keeps its browser session in its own folder under `%LOCALAPPDATA%\PieStrap\Accounts` until you remove it. To open the app with that account, PieStrap asks Roblox for a one-time sign-in ticket, the same kind the website uses, and passes it to Roblox. The ticket is not saved.
 - If you save accounts, PieStrap reads the username from the Roblox app's local settings file to show which account the launch button opens. PieStrap doesn't send it anywhere for this.
@@ -157,6 +157,12 @@ PieStrap is not affiliated with Roblox Corporation. It does not inject code into
 - FPS is read from Windows frame events through the bundled PresentMon.
 - Settings, history and logs stay in `%LOCALAPPDATA%\PieStrap`.
 - Diagnostic ZIPs are saved in `Documents\PieStrap Reports`. A Roblox log is included only if you select it, and may contain a user ID or server IP.
+
+The full list is in the [privacy policy](PRIVACY.md).
+
+## Code signing policy
+
+PieStrap is not code-signed yet, so Windows may show a warning. The [code signing policy](CODE_SIGNING.md) explains how releases are built, who approves them and how to check a download.
 
 ## Build from source
 

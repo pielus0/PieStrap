@@ -112,6 +112,7 @@ public partial class MainWindow : Window
             ? _settings.BreakReminderMinutes : 120;
         SessionTrackerService.BackfillLifetimeGameTotals(_settings);
         BreakReminderCheck.IsChecked = _settings.BreakReminderEnabled;
+        CheckForUpdatesCheck.IsChecked = _settings.CheckForUpdates;
         WeeklySummaryCheck.IsChecked = _settings.WeeklySummary;
         BreakReminderIntervalBox.SelectedValue = _settings.BreakReminderMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
         BreakReminderIntervalBox.IsEnabled = _settings.BreakReminderEnabled;

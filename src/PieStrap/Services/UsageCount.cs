@@ -14,8 +14,8 @@ internal static class UsageCount
 
     public static bool ShouldAsk(AppSettings settings, string server = Server) => server.Length > 0 && settings.ShareUsage is null;
 
-    /// <summary>Daha önce "Hayır" denmiş mi.</summary>
-    public static bool CanJoinLater(AppSettings settings, string server = Server) => server.Length > 0 && settings.ShareUsage == false;
+    /// <summary>Soru cevaplanmış mı; cevap Ayarlar'dan değiştirilebilir.</summary>
+    public static bool CanChange(AppSettings settings, string server = Server) => server.Length > 0 && settings.ShareUsage is not null;
 
     /// <summary>Sayılması gerekiyorsa gönderir. Sayıldıysa true döner ve ayarların kaydedilmesi gerekir.</summary>
     public static async Task<bool> SendAsync(AppSettings settings, HttpClient http, DateTime utcNow, string server = Server, CancellationToken ct = default)

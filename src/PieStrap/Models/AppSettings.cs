@@ -32,6 +32,8 @@ public class AppSettings
 
     /// <summary>Kullanıcı sayısına katılma izni; null ise henüz sorulmadı.</summary>
     public bool? ShareUsage { get; set; }
+    /// <summary>Açılışta ve açıkken birkaç saatte bir GitHub'a yeni PieStrap sürümü sorulur.</summary>
+    public bool CheckForUpdates { get; set; } = true;
     /// <summary>En son sayıldığı gün (UTC, yyyy-MM-dd).</summary>
     public string? LastCountedDay { get; set; }
 

@@ -38,9 +38,12 @@ public sealed class UsageCountTests
     }
 
     [Fact]
-    public void OnlyPeopleWhoSaidNoCanJoinLater() =>
-        Assert.Equal((false, true, false, false), (UsageCount.CanJoinLater(new(), Server), UsageCount.CanJoinLater(new() { ShareUsage = false }, Server),
-            UsageCount.CanJoinLater(new() { ShareUsage = true }, Server), UsageCount.CanJoinLater(new() { ShareUsage = false }, "")));
+    public void AnyAnswerCanBeChangedLater() =>
+        Assert.Equal((false, true, true, false), (UsageCount.CanChange(new(), Server), UsageCount.CanChange(new() { ShareUsage = false }, Server),
+            UsageCount.CanChange(new() { ShareUsage = true }, Server), UsageCount.CanChange(new() { ShareUsage = true }, "")));
+
+    [Fact]
+    public void UpdateCheckIsOnUntilTurnedOff() => Assert.True(new AppSettings().CheckForUpdates);
 
     [Fact]
     public async Task SendsNothingWithoutPermissionOrServer()

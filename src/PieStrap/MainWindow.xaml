@@ -1621,6 +1621,8 @@
                             </Border>
                             <Border Style="{StaticResource SettingCard}">
                                 <StackPanel>
+                                    <CheckBox x:Name="CheckForUpdatesCheck" Content="{DynamicResource Update_Check}" Checked="CheckForUpdates_Changed" Unchecked="CheckForUpdates_Changed" />
+                                    <TextBlock Text="{DynamicResource Update_CheckHint}" Style="{StaticResource CheckHint}" />
                                     <CheckBox x:Name="FetchGameInfoCheck" Content="{DynamicResource FetchInfo_Check}" Checked="FetchGameInfoCheck_Changed" Unchecked="FetchGameInfoCheck_Changed" />
                                     <TextBlock Text="{DynamicResource FetchInfo_Hint}" Style="{StaticResource CheckHint}" />
                                     <CheckBox x:Name="AutoRestartCheck" Content="{DynamicResource UiText_36B4B26201C1}" Checked="AutoRestartCheck_Changed" Unchecked="AutoRestartCheck_Changed" Margin="0,0,0,10" />
@@ -1633,12 +1635,12 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,16,0">
-                                        <TextBlock Text="{DynamicResource Usage_Title}" Style="{StaticResource CardTitle}" />
+                                        <TextBlock x:Name="UsageCardTitle" Text="{DynamicResource Usage_Title}" Style="{StaticResource CardTitle}" />
                                         <TextBlock Text="{DynamicResource Usage_SettingHint}" Style="{StaticResource CardHint}" />
                                         <TextBlock Text="{DynamicResource Usage_NoData}" Foreground="{DynamicResource GoodBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
                                         <TextBlock Text="{DynamicResource Usage_NoDataDetail}" Style="{StaticResource CardHint}" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="{DynamicResource Dlg_CountMe}" VerticalAlignment="Center" Click="CountMe_Click" />
+                                    <Button x:Name="UsageCardButton" Grid.Column="1" Content="{DynamicResource Dlg_CountMe}" VerticalAlignment="Center" Click="CountMe_Click" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource SettingCard}">
@@ -1709,6 +1711,7 @@
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource About_Legal}" Style="{StaticResource CardTitle}" />
                                     <TextBlock Text="{DynamicResource UiText_2C8D0B298162}" Style="{StaticResource CardHint}" />
+                                    <Button Content="{DynamicResource Privacy_Open}" HorizontalAlignment="Left" Margin="0,12,0,0" Tag="https://piestrap.pages.dev/privacy" Click="AboutLink_Click" />
                                 </StackPanel>
                             </Border>
                             <Button x:Name="NavUninstall" HorizontalAlignment="Left" Foreground="#F09A9A" Margin="0,10,0,0"

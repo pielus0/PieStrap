@@ -2560,7 +2560,7 @@
   "Afk_StatusPressed": {"tr": "Son tuş: {0}. Sen uzaktayken {1} kez basıldı.", "en": "Last key press: {0}. Presses while you were away: {1}."},
   "Afk_Stopped": {"tr": "{0} saatlik sınır doldu. Roblox'a dönene kadar tuşa basılmayacak.", "en": "The {0}-hour limit was reached. No more key presses until you return to Roblox."},
   "Usage_Title": {"tr": "Seni de sayalım mı?", "en": "Can we count you?"},
-  "Usage_Ask": {"tr": "PieStrap'in web sitesinde kaç kişinin kullandığını göstermek istiyoruz.\n\nKabul edersen PieStrap günde en fazla bir kez \"açıldı\" bilgisi gönderir ve sayı bir artar.\n\nBu soru bir kez sorulur. Hayır dersen sonradan Ayarlar'dan katılabilirsin. Seni de sayalım mı?", "en": "We want to show on the PieStrap website how many people use it.\n\nIf you agree, PieStrap sends an \"opened\" signal at most once a day and the count goes up by one.\n\nWe only ask this once. If you say no, you can still join later in Settings. Can we count you?"},
+  "Usage_Ask": {"tr": "PieStrap'in web sitesinde kaç kişinin kullandığını göstermek istiyoruz.\n\nKabul edersen PieStrap günde en fazla bir kez \"açıldı\" bilgisi gönderir ve sayı bir artar.\n\nBu soru bir kez sorulur. Fikrini sonradan Ayarlar'dan değiştirebilirsin. Seni de sayalım mı?", "en": "We want to show on the PieStrap website how many people use it.\n\nIf you agree, PieStrap sends an \"opened\" signal at most once a day and the count goes up by one.\n\nWe only ask this once. You can change your answer later in Settings. Can we count you?"},
   "Usage_SettingHint": {"tr": "PieStrap günde en fazla bir kez \"açıldı\" bilgisi gönderir.", "en": "PieStrap sends an \"opened\" signal at most once a day."},
   "Usage_NoData": {"tr": "Hiçbir kullanıcı bilgisi alınmaz.", "en": "No user information is collected."},
   "Usage_NoDataDetail": {"tr": "Adın, hesapların ve oyunların gönderilmez. IP adresin kaydedilmez. Yalnızca toplam sayı tutulur.", "en": "Your name, accounts and games are not sent. Your IP address is not saved. Only the total count is kept."},
@@ -2698,5 +2698,11 @@
   "Week_Top": {"tr": "En çok: {0} ({1})", "en": "Most played: {0} ({1})"},
   "Week_Fps": {"tr": "Ortalama {0} FPS", "en": "Average: {0} FPS"},
   "Week_Enable": {"tr": "Hafta başında geçen haftanın özetini bildir", "en": "Send me a summary of last week when a new week starts"},
-  "Week_EnableHint": {"tr": "Haftada bir kez, oyunda değilken gelir: ne kadar oynadığın, en çok oynadığın oyun ve FPS ortalaman.", "en": "Comes once a week while you are not in a game: your playtime, most played game and average FPS."}
+  "Week_EnableHint": {"tr": "Haftada bir kez, oyunda değilken gelir: ne kadar oynadığın, en çok oynadığın oyun ve FPS ortalaman.", "en": "Comes once a week while you are not in a game: your playtime, most played game and average FPS."},
+  "Usage_TitleIn": {"tr": "Sen de sayılıyorsun", "en": "You're being counted"},
+  "Usage_Leave": {"tr": "Beni sayma", "en": "Stop counting me"},
+  "Usage_Left": {"tr": "Artık sayılmıyorsun. Bundan sonra bilgi gönderilmez.", "en": "You're no longer counted. Nothing more is sent."},
+  "Update_Check": {"tr": "PieStrap'in yeni sürümlerini denetle", "en": "Check for new versions of PieStrap"},
+  "Update_CheckHint": {"tr": "Açılışta ve açıkken dört saatte bir GitHub'a sorulur. Kapatırsan yeni sürümleri ve güvenlik düzeltmelerini kendin takip etmen gerekir.", "en": "Asks GitHub at startup and every four hours while open. If you turn it off, you need to look for new versions and security fixes yourself."},
+  "Privacy_Open": {"tr": "Gizlilik politikası", "en": "Privacy policy"}
 }
